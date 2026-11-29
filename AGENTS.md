@@ -39,3 +39,4 @@
 - Smart weeks balance the loaded recipe library locally against a daily target, never relax exclusions, and report shortfalls; fridge sheets and storage guidance use the same saved slots and recipe storage fields to avoid invented shelf lives.
 - Keep the legacy Claude endpoint at `/api/public/mcp` and its path-specific discovery metadata compatible; the SDK-managed `/mcp` endpoint uses Supabase OAuth and caller-scoped clients with a boss-role check, so new assistants never inherit service-role access.
 - Content tool factories accept a database-client provider so legacy and SDK connections share edits, SEO and rollback logic without sharing credentials; long-running generation remains in AI Studio on the SDK connection.
+- Do not alias `entities` in vite.config.ts; htmlparser2 resolves its own nested entities 4.x, and forcing the top-level copy breaks the build.
