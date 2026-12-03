@@ -40,3 +40,4 @@
 - Keep the legacy Claude endpoint at `/api/public/mcp` and its path-specific discovery metadata compatible; the SDK-managed `/mcp` endpoint uses Supabase OAuth and caller-scoped clients with a boss-role check, so new assistants never inherit service-role access.
 - Content tool factories accept a database-client provider so legacy and SDK connections share edits, SEO and rollback logic without sharing credentials; long-running generation remains in AI Studio on the SDK connection.
 - Do not alias `entities` in vite.config.ts; htmlparser2 resolves its own nested entities 4.x, and forcing the top-level copy breaks the build.
+- Keep admin AI writing in dedicated full-page workspaces inside the authenticated admin shell; persist briefs locally and guard active generations against accidental navigation so refreshes do not erase inputs.
