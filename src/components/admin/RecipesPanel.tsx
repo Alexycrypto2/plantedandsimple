@@ -169,7 +169,7 @@ function AiRecipeModal({ onClose, onDone, initialIdea = "" }: { onClose: () => v
             </div>
             <label className="flex items-center gap-2 text-sm text-charcoal/70">
               <input type="checkbox" checked={brief.withImages} onChange={(e) => setBrief({ ...brief, withImages: e.target.checked })} />
-              Shoot the photos too (hero, ingredients flat-lay, step shots)
+              Shoot the photos too (finished dish + ingredient flat-lay)
             </label>
             {error && <p className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>}
             <button onClick={go} disabled={!brief.idea.trim()} className={btnCls}>

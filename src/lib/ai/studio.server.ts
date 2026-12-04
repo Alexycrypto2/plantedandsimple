@@ -3,7 +3,7 @@ import { generateImageBase64 } from "./gateway.server";
 
 /** One consistent photography brief so every image in an article matches. */
 export const PHOTO_STYLE =
-  "Shot on a Canon R5 with an 85mm f/1.4 lens: ultra-realistic professional food photography, magazine editorial quality, soft directional window light with gentle falloff, shallow depth of field, real crumbs, steam and imperfect edges, matte linen, ceramic and warm cream surfaces, muted olive and warm beige palette, natural soft shadows, styled by a food stylist for a premium cookbook. It must look like a real photograph from a home kitchen: natural lens aperture f/2.2, true-to-life muted earth tones, uneven seared edges, cracked pepper, a few stray herbs or crumbs, slight steam, real wood grain, linen creases and cast-iron patina, slightly imperfect plating. The food must be exactly the dish described — correct ingredients, colours and portion size. Absolutely no text, no lettering, no captions, no logos, no watermarks, no borders, no collage, no split frames, no illustration, no 3D render, no CGI or plastic-looking food, no extra hands or distorted cutlery, no oversaturated colours.";
+  "Photorealistic editorial food photography for a premium plant-based food publisher, soft natural window light, believable home-kitchen setting, true-to-life color led by the exact ingredients, appetizing real food texture, gentle natural shadows, thoughtfully chosen ceramic and wood props, restrained styling, crisp detail on the dish, and slightly imperfect plating. Show the described food faithfully: match its ingredients, color, texture, portion size, and serving style. Keep one clear food subject and a clean, uncluttered composition.";
 
 export const PIN_STYLES = [
   "top-banner",
@@ -56,7 +56,7 @@ export const FRAMING = {
   hero: "wide 1.9:1 landscape hero composition, generous negative space, safe social crop",
   section: "3:2 landscape composition, close editorial crop",
   flatlay: "overhead 4:5 flat-lay of raw ingredients arranged with intention",
-  step: "45-degree angle close-up of a single cooking step, hands optional",
+  step: "45-degree editorial close-up of the food at this exact cooking stage, focused on its visible texture in a believable home kitchen",
   finished: "45-degree hero angle of the finished plated dish",
   pin: "vertical 2:3 Pinterest composition (1000x1500), tall frame, clean empty space at the top third for a text overlay",
   social: "1.91:1 landscape social sharing composition, subject center-left",

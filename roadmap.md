@@ -3,6 +3,7 @@
 - [ ] Reorder the mobile `/free` signup hero and add truthful trust details.
 - [ ] Add an admin-priced cookbook offer and direct checkout path on `/free-cookbook`.
 - [ ] Keep recipe and blog AI writing in dedicated admin workspaces with saved briefs and accidental-refresh protection.
+- [ ] Improve food-photo prompt quality and add resilient bulk recipe/blog generation queues.
 
 ## Checkout bundles and assistant completion
 - [ ] Add single-product, discounted pair and $30.99 full-bundle checkout without sales-page pricing tiers.

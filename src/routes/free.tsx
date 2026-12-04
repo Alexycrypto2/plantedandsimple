@@ -71,7 +71,7 @@ function SignupForm({ id }: { id: string }) {
         </button>
       </form>
       {err && <p className="mt-3 text-sm text-destructive">{err}</p>}
-      <p className="mt-3 text-xs text-charcoal/55">Instant download on screen + a copy to your inbox. No spam, unsubscribe anytime.</p>
+            <p className="mt-3 text-xs text-charcoal/55">Instant download on screen and a backup copy by email. No spam; unsubscribe anytime.</p>
     </div>
   );
 }
@@ -81,7 +81,7 @@ function FreePage() {
     <SiteLayout>
       <section className="mx-auto max-w-6xl px-5 pb-16 pt-8 md:pt-16">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-14">
-          <div className="order-1 overflow-hidden rounded-[2rem] bg-cream-warm shadow-card lg:order-2">
+          <div className="order-2 overflow-hidden rounded-[2rem] bg-cream-warm shadow-card lg:order-2">
             <img
               src={freeBundle}
               alt="20-Minute Plant Protein Kitchen free cookbook on a tablet, phone and printed pages"
@@ -90,7 +90,7 @@ function FreePage() {
               height={900}
             />
           </div>
-          <div className="order-2 lg:order-1">
+          <div className="order-1 lg:order-1">
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.25em] text-sage">Free PDF cookbook</p>
             <h1 className="mt-3 font-display text-4xl italic leading-[1.05] text-forest-deep md:text-6xl">
               High-protein plant meals in 20 minutes. Free.
