@@ -110,22 +110,49 @@ Non-negotiable rules:
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
+    // Save the complete recipe before asking image providers to work. A slow or
+    // interrupted photo request must never erase the written draft.
+    const { data: row, error } = await (supabaseAdmin as any)
+      .from("recipes")
+      .insert({
+        slug,
+        title: out.title,
+        subtitle: out.subtitle,
+        description: out.description,
+        ingredients: out.ingredients,
+        instructions: out.instructions.map((s) => ({ title: cleanStepText(s.title), body: cleanStep(s.body) })),
+        nutrition: fixCalories(out.nutrition.map((n) => ({ ...n, label: usNutritionLabel(n.label) }))),
+        tips: out.tips.map(cleanTip).filter(Boolean),
+        prep_minutes: Math.max(0, Math.round(out.prep_minutes)),
+        cook_minutes: Math.max(0, Math.round(out.cook_minutes)),
+        servings: cleanServings(out.servings) || cleanServings(data.servings),
+        difficulty: ["easy", "medium", "advanced"].includes(out.difficulty) ? out.difficulty : data.difficulty,
+        tags: Array.from(new Set([...out.tags, out.cuisine, out.category].map((t) => t.toLowerCase().trim()).filter(Boolean))),
+        seo_title: out.seo_title?.trim() || out.title,
+        seo_description: out.seo_description.replace(/\b([a-z]+)-style\b/gi, (m) => m.charAt(0).toUpperCase() + m.slice(1)),
+        pinterest_description: out.pinterest_description,
+        hero_image_id: null,
+        gallery_ids: [],
+        status: "draft",
+        author_id: context.userId,
+      })
+      .select("id, slug, title")
+      .single();
+    if (error) throw new Error(error.message);
+
     /* ------------------------------- imagery ------------------------------- */
     const gallery: string[] = [];
     let heroId: string | null = null;
     let heroUrl: string | null = null;
-    const stepImages: Record<number, string> = {};
 
     if (data.withImages) {
       const jobs = [
         { prompt: out.hero_image_prompt, framing: FRAMING.finished, alt: out.hero_image_alt, hero: true },
         { prompt: out.ingredients_image_prompt, framing: FRAMING.flatlay, alt: `${out.title} ingredients`, hero: false },
-        ...out.step_image_prompts.slice(0, 4).map((s) => ({ prompt: s.prompt, framing: FRAMING.step, alt: s.alt, hero: false, step: Math.round(s.step) - 1 })),
-      ] as { prompt: string; framing: any; alt: string; hero: boolean; step?: number }[];
+      ] as { prompt: string; framing: any; alt: string; hero: boolean }[];
       for (const job of jobs) {
-        const r = await renderImageSafe(`${out.title}. ${job.prompt}`, `recipes/${slug}`, job.framing);
+        const r = await renderImageSafe(`${out.title}. ${job.prompt}`, `recipes/${slug}`, job.framing, { feature: "recipe-studio" });
         if (!r?.url) continue;
-        if (job.step !== undefined && out.instructions[job.step]) stepImages[job.step] = r.url;
         const { data: m } = await (supabaseAdmin as any)
           .from("media")
           .insert({
@@ -149,33 +176,11 @@ Non-negotiable rules:
       }
     }
 
-    const { data: row, error } = await (supabaseAdmin as any)
+    const { error: imageUpdateError } = await (supabaseAdmin as any)
       .from("recipes")
-      .insert({
-        slug,
-        title: out.title,
-        subtitle: out.subtitle,
-        description: out.description,
-        ingredients: out.ingredients,
-        instructions: out.instructions.map((s, i) => ({ title: cleanStepText(s.title), body: cleanStep(s.body), ...(stepImages[i] ? { image_url: stepImages[i] } : {}) })),
-        nutrition: fixCalories(out.nutrition.map((n) => ({ ...n, label: usNutritionLabel(n.label) }))),
-        tips: out.tips.map(cleanTip).filter(Boolean),
-        prep_minutes: Math.max(0, Math.round(out.prep_minutes)),
-        cook_minutes: Math.max(0, Math.round(out.cook_minutes)),
-        servings: cleanServings(out.servings) || cleanServings(data.servings),
-        difficulty: ["easy", "medium", "advanced"].includes(out.difficulty) ? out.difficulty : data.difficulty,
-        tags: Array.from(new Set([...out.tags, out.cuisine, out.category].map((t) => t.toLowerCase().trim()).filter(Boolean))),
-        seo_title: out.seo_title?.trim() || out.title,
-        seo_description: out.seo_description.replace(/\b([a-z]+)-style\b/gi, (m) => m.charAt(0).toUpperCase() + m.slice(1)),
-        pinterest_description: out.pinterest_description,
-        hero_image_id: heroId,
-        gallery_ids: gallery,
-        status: "draft",
-        author_id: context.userId,
-      })
-      .select("id, slug, title")
-      .single();
-    if (error) throw new Error(error.message);
+      .update({ hero_image_id: heroId, gallery_ids: gallery })
+      .eq("id", row.id);
+    if (imageUpdateError) throw new Error(imageUpdateError.message);
 
     return {
       ok: true,

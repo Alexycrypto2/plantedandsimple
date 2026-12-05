@@ -77,15 +77,47 @@ const STAGES = [
   "Writing SEO & Pinterest copy…",
 ];
 
-function AiRecipeModal({ onClose, onDone, initialIdea = "" }: { onClose: () => void; onDone: () => void; initialIdea?: string }) {
+type RecipeQueueItem = { title: string; status: "waiting" | "working" | "done" | "saved" | "failed"; note?: string };
+
+function AiRecipeWorkspace({ onClose, onDone, initialIdea = "", existingRows = [] }: { onClose: () => void; onDone: () => void; initialIdea?: string; existingRows?: Recipe[] }) {
   const [brief, setBrief] = useState({
     idea: initialIdea, cuisine: "", diet: "plant-based / vegan", mealType: "Dinner",
     difficulty: "easy", servings: "4", maxMinutes: 45, withImages: true,
   });
+  const [queueText, setQueueText] = useState(initialIdea);
+  const [queue, setQueue] = useState<RecipeQueueItem[]>([]);
+  const [restored, setRestored] = useState(false);
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState(0);
-  const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<any>(null);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("ps_ai_recipe_workspace_v1");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed?.brief) setBrief((current) => ({ ...current, ...parsed.brief }));
+        if (typeof parsed?.queueText === "string") setQueueText(initialIdea.trim() || parsed.queueText);
+      }
+    } catch { /* ignore malformed local drafts */ }
+    if (initialIdea.trim()) setQueueText(initialIdea.trim());
+    setRestored(true);
+  }, []);
+
+  useEffect(() => {
+    if (!restored) return;
+    try { window.localStorage.setItem("ps_ai_recipe_workspace_v1", JSON.stringify({ brief, queueText })); } catch { /* storage may be unavailable */ }
+  }, [brief, queueText, restored]);
+
+  useEffect(() => {
+    if (!busy) return;
+    const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warnBeforeLeaving);
+    return () => window.removeEventListener("beforeunload", warnBeforeLeaving);
+  }, [busy]);
 
   useEffect(() => {
     if (!busy) return;
@@ -94,64 +126,76 @@ function AiRecipeModal({ onClose, onDone, initialIdea = "" }: { onClose: () => v
   }, [busy]);
 
   const go = async () => {
-    if (!brief.idea.trim()) return;
+    const ideas = Array.from(new Set(queueText.split("\n").map((title) => title.trim()).filter(Boolean))).slice(0, 20);
+    if (!ideas.length) return;
     if (busy) return;
-    setBusy(true); setError(null); setStage(0);
+    const existingIds = new Set(existingRows.map((row) => row.id));
+    setQueue(ideas.map((title) => ({ title, status: "waiting" })));
+    setBusy(true); setStage(0); setResult(null);
     try {
-      const res: any = await generateStudioRecipe({ data: brief });
-      setResult(res);
+      for (let index = 0; index < ideas.length; index += 1) {
+        const title = ideas[index];
+        if (!title) continue;
+        setQueue((items) => items.map((item, itemIndex) => itemIndex === index ? { ...item, status: "working", note: undefined } : item));
+        try {
+          const res: any = await generateStudioRecipe({ data: { ...brief, idea: title } });
+          setResult(res);
+          setQueue((items) => items.map((item, itemIndex) => itemIndex === index ? { ...item, status: "done", note: "Draft saved with its generated photos." } : item));
+        } catch (e) {
+          let partialTitle: string | null = null;
+          try {
+            const refreshed = await adminListEntity({ data: { entity: "recipes" } }) as Recipe[];
+            const partial = refreshed.find((row) => String(row.title ?? "").trim().toLowerCase() === title.toLowerCase() && !existingIds.has(row.id));
+            if (partial) partialTitle = String(partial.title);
+          } catch { /* keep the original generation error */ }
+          setQueue((items) => items.map((item, itemIndex) => itemIndex === index ? {
+            ...item,
+            status: partialTitle ? "saved" : "failed",
+            note: partialTitle ? "Draft was saved; its photos may be incomplete. Review it in Recipes." : e instanceof Error ? e.message : "Generation failed.",
+          } : item));
+        }
+      }
       onDone();
-    } catch (e: any) {
-      setError(e?.message ?? "Generation failed — try again.");
     } finally {
       setBusy(false);
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-charcoal/50 p-0 backdrop-blur-sm sm:p-6 duration-200 animate-in fade-in">
-      <div className="h-[100dvh] w-full max-w-4xl overflow-y-auto sm:h-auto sm:max-h-[94vh] sm:rounded-[1.75rem] border border-white/60 bg-white p-6 shadow-2xl duration-300 animate-in zoom-in-95 slide-in-from-bottom-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="flex items-center gap-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.24em] text-[var(--ws-accent)]">
-              <Sparkles className="size-3" /> AI recipe developer
-            </p>
-            <h3 className="mt-1 font-display text-2xl italic text-forest-deep">Let the AI cook it for you</h3>
-          </div>
-          <button onClick={onClose} className="grid size-9 place-items-center rounded-full text-charcoal/40 hover:bg-forest/5">
-            <X className="size-4" />
-          </button>
-        </div>
-
-        {result ? (
-          <div className="mt-5 space-y-4">
-            {result.hero_url && <img src={result.hero_url} alt={result.title} className="w-full rounded-2xl duration-500 animate-in fade-in" />}
-            <div className="rounded-2xl border border-forest/10 bg-cream-warm/50 p-4">
-              <p className="font-display text-xl italic text-forest-deep">{result.title}</p>
-              <p className="mt-1 text-xs text-charcoal/60">
-                Saved as a draft recipe with {result.images} photo{result.images === 1 ? "" : "s"}. Open it to review, then publish.
-              </p>
-            </div>
-            <button onClick={onClose} className={btnCls}>Done</button>
-          </div>
-        ) : busy ? (
-          <div className="mt-8 space-y-3 pb-4">
-            {STAGES.map((s, i) => (
-              <div key={s} className={`flex items-center gap-3 transition-all duration-500 ${i <= stage ? "opacity-100" : "opacity-30"}`}>
-                <span className={`size-2 rounded-full ${i < stage ? "bg-[var(--ws-accent)]" : i === stage ? "animate-live bg-[var(--ws-accent)]" : "bg-charcoal/20"}`} />
-                <span className="text-sm text-charcoal/70">{s}</span>
+  const workspace = (
+    <div className="fixed inset-0 z-[100] overflow-y-auto bg-cream">
+      <div className="min-h-[100dvh] w-full bg-cream">
+        <header className="sticky top-0 z-10 border-b border-forest/10 bg-white/95 px-4 py-4 backdrop-blur sm:px-8">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 place-items-center rounded-xl bg-forest text-cream"><Sparkles className="size-5" /></span>
+              <div>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-sage">Admin recipe workspace</p>
+                <h2 className="font-display text-xl italic text-forest-deep sm:text-2xl">AI Recipe Developer</h2>
               </div>
-            ))}
-            <p className="pt-2 text-xs text-charcoal/40">This takes 1–2 minutes when photos are on. Keep this window open.</p>
+            </div>
+            <button type="button" onClick={onClose} disabled={busy} className="inline-flex items-center gap-2 rounded-xl border border-forest/15 px-3 py-2 text-xs font-semibold text-forest hover:bg-forest/5 disabled:opacity-50" title={busy ? "Wait for the queue to finish" : "Back to recipes"}>
+              <ArrowLeft className="size-4" /> Back to recipes
+            </button>
           </div>
-        ) : (
-          <div className="mt-5 space-y-3">
-            <textarea
-              className={inputCls} rows={2}
-              placeholder="Recipe title (kept exactly), e.g. Smoky Tofu Noodle Bowl"
-              value={brief.idea}
-              onChange={(e) => setBrief({ ...brief, idea: e.target.value })}
-            />
+        </header>
+
+        <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-8 sm:py-8">
+          <div>
+            <p className="text-sm text-charcoal/65">Write one recipe or paste a list of titles. Each one is saved as a draft before its photos are generated.</p>
+          </div>
+          <section className="rounded-2xl border border-forest/10 bg-white p-5 shadow-sm sm:p-7">
+            <div className="mb-4">
+              <label htmlFor="recipe-queue" className="text-sm font-semibold text-forest-deep">Recipe title or titles</label>
+              <textarea
+                id="recipe-queue"
+                className={`${inputCls} mt-2`}
+                rows={Math.min(7, Math.max(3, queueText.split("\n").length))}
+                placeholder="One recipe title per line"
+                value={queueText}
+                onChange={(e) => setQueueText(e.target.value)}
+              />
+              <p className="mt-1 text-[11px] text-charcoal/50">Up to 20 titles per run · {queueText.split("\n").filter((line) => line.trim()).length} entered</p>
+            </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <input className={inputCls} placeholder="Cuisine (optional)" value={brief.cuisine} onChange={(e) => setBrief({ ...brief, cuisine: e.target.value })} />
               <input className={inputCls} placeholder="Diet" value={brief.diet} onChange={(e) => setBrief({ ...brief, diet: e.target.value })} />
@@ -167,19 +211,45 @@ function AiRecipeModal({ onClose, onDone, initialIdea = "" }: { onClose: () => v
                 <input className={inputCls} type="number" value={brief.maxMinutes} onChange={(e) => setBrief({ ...brief, maxMinutes: Number(e.target.value) })} />
               </label>
             </div>
-            <label className="flex items-center gap-2 text-sm text-charcoal/70">
+            <label className="mt-4 flex items-center gap-2 text-sm text-charcoal/70">
               <input type="checkbox" checked={brief.withImages} onChange={(e) => setBrief({ ...brief, withImages: e.target.checked })} />
               Shoot the photos too (finished dish + ingredient flat-lay)
             </label>
-            {error && <p className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>}
-            <button onClick={go} disabled={!brief.idea.trim()} className={btnCls}>
-              <Wand2 className="size-3.5" /> Create the recipe
+            <button type="button" onClick={go} disabled={busy || !queueText.trim()} className={`${btnCls} mt-5`}>
+              <Wand2 className="size-3.5" /> {busy ? `Creating ${queue.find((item) => item.status === "working")?.title ?? "recipes"}…` : queueText.split("\n").filter((line) => line.trim()).length > 1 ? `Start queue (${Math.min(20, queueText.split("\n").filter((line) => line.trim()).length)})` : "Create the recipe"}
             </button>
-          </div>
-        )}
+          </section>
+
+          {busy && (
+            <section className="rounded-2xl border border-forest/10 bg-white p-5">
+              <p className="text-sm font-semibold text-forest-deep">{STAGES[stage]}</p>
+              <p className="mt-1 text-xs text-charcoal/55">Keep this page open while the current recipe finishes. Your brief is saved on this device.</p>
+            </section>
+          )}
+
+          {queue.length > 0 && (
+            <section aria-live="polite" className="rounded-2xl border border-forest/10 bg-white p-5">
+              <h3 className="font-semibold text-forest-deep">Generation queue</h3>
+              <ul className="mt-3 space-y-2">
+                {queue.map((item, index) => (
+                  <li key={`${item.title}-${index}`} className="flex flex-col gap-1 border-t border-forest/10 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <span className="text-sm font-medium text-charcoal">{index + 1}. {item.title}</span>
+                    <span className={`text-xs ${item.status === "failed" ? "text-destructive" : item.status === "done" || item.status === "saved" ? "text-forest" : "text-charcoal/55"}`}>
+                      {item.status === "working" ? "In progress" : item.status === "done" ? "Draft saved" : item.status === "saved" ? "Saved; review photos" : item.status === "failed" ? "Could not generate" : "Waiting"}{item.note ? ` · ${item.note}` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {result?.hero_url && <img src={result.hero_url} alt={result.title} className="max-h-96 w-full rounded-2xl object-cover" />}
+        </main>
       </div>
     </div>
   );
+
+  return typeof document !== "undefined" ? createPortal(workspace, document.body) : workspace;
 }
 
 export function RecipesSection() {
@@ -191,15 +261,31 @@ export function RecipesSection() {
   const [aiOpen, setAiOpen] = useState(false);
   const [aiSeed, setAiSeed] = useState("");
 
+  const openAi = () => {
+    setAiOpen(true);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", "recipes");
+    url.searchParams.set("writer", "recipe");
+    window.history.replaceState(window.history.state, "", url.toString());
+  };
+  const closeAi = () => {
+    setAiOpen(false);
+    setAiSeed("");
+    const url = new URL(window.location.href);
+    url.searchParams.delete("writer");
+    window.history.replaceState(window.history.state, "", url.toString());
+  };
+
   // A topic handed over from the Research Engine opens the AI recipe writer pre-filled.
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("writer") === "recipe") setAiOpen(true);
     const raw = sessionStorage.getItem("ps_ai_recipe_seed");
     if (!raw) return;
     sessionStorage.removeItem("ps_ai_recipe_seed");
     try {
       const seed = JSON.parse(raw);
       setAiSeed([seed.topic, seed.keywords].filter(Boolean).join(" — ").slice(0, 240));
-      setAiOpen(true);
+      openAi();
     } catch { /* ignore malformed handoff */ }
   }, []);
 
@@ -468,19 +554,19 @@ export function RecipesSection() {
 
   return (
     <>
-    {aiOpen && <AiRecipeModal initialIdea={aiSeed} onClose={() => { setAiOpen(false); setAiSeed(""); }} onDone={load} />}
+    {aiOpen && <AiRecipeWorkspace initialIdea={aiSeed} existingRows={rows ?? []} onClose={closeAi} onDone={load} />}
     <PanelCard
       title="Recipe CMS"
       icon={ChefHat}
       action={
         <div className="flex gap-2">
-          <button onClick={() => setAiOpen(true)} className={btnCls}><Sparkles className="size-3.5" /> Create with AI</button>
+          <button onClick={openAi} className={btnCls}><Sparkles className="size-3.5" /> Create with AI</button>
           <button onClick={openNew} className="inline-flex items-center gap-1.5 rounded-xl border border-forest/15 px-4 py-2.5 text-xs font-semibold text-forest hover:bg-forest/5"><Plus className="size-3.5" /> Blank</button>
         </div>
       }
     >
       {!rows ? <SkeletonList rows={4} /> : rows.length === 0 ? (
-        <EmptyState title="No recipes yet" hint="Describe a dish and the AI develops the full recipe, nutrition and photography for you." action={<button onClick={() => setAiOpen(true)} className={btnCls}><Sparkles className="size-3.5" /> Create with AI</button>} />
+        <EmptyState title="No recipes yet" hint="Describe a dish and the AI develops the full recipe, nutrition and photography for you." action={<button onClick={openAi} className={btnCls}><Sparkles className="size-3.5" /> Create with AI</button>} />
       ) : (
         <ul className="space-y-2">
           {rows.map((r) => (
