@@ -7,13 +7,19 @@ import { Mail } from "lucide-react";
 import freeBundle from "@/assets/free-cookbook-bundle.jpg";
 import freeCookbookAsset from "@/assets/free-cookbook.pdf.asset.json";
 import { trackEvent } from "@/lib/analytics";
+import { getPublishedProductBySlug } from "@/lib/products.functions";
 
 export const Route = createFileRoute("/free-cookbook")({
+  loader: async () => {
+    try { return await getPublishedProductBySlug({ data: { slug: "high-protein-cookbook" } }); }
+    catch { return null; }
+  },
   head: () => pageHead("/free-cookbook", "20-Minute Plant Protein Kitchen \u2014 Free Cookbook | PlantedAndSimple", "Read and download your free 20-Minute Plant Protein Kitchen cookbook: 12 fast high-protein meals, then explore our full collection of high-protein plant-based meals."),
   component: FreeCookbookPage,
 });
 
 function FreeCookbookPage() {
+  const product = Route.useLoaderData();
   useEffect(() => {
     void trackEvent("free_cookbook_view");
   }, []);
@@ -120,14 +126,21 @@ function FreeCookbookPage() {
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.25em] text-sage">When you are ready for more</p>
             <h2 className="mt-3 font-display text-4xl italic text-forest-deep md:text-5xl">The free guide gets you started. The full cookbook makes it effortless.</h2>
             <p className="mt-5 max-w-xl leading-relaxed text-charcoal/70">Build a complete week of simple meals with 30 recipes, a seven-day meal plan, grocery lists, and practical prep guides designed to keep healthy eating moving.</p>
-            <Link
-              to="/shop/$slug"
-              params={{ slug: "high-protein-cookbook" }}
-              onClick={() => void trackEvent("upsell_click", { refSlug: "high-protein-cookbook", metadata: { source: "free_cookbook" } })}
-              className="mt-8 inline-flex rounded-full bg-forest px-7 py-4 text-xs font-bold uppercase tracking-[0.2em] text-cream transition hover:bg-forest-deep"
-            >
-              Explore the full cookbook
-            </Link>
+            {product?.paddle_price_external_id ? (
+              <Button asChild size="lg" className="mt-8">
+                <Link
+                  to="/checkout"
+                  search={{ price: product.paddle_price_external_id, slug: product.slug }}
+                  onClick={() => void trackEvent("upsell_click", { refId: product.id, refSlug: product.slug, metadata: { source: "free_cookbook", price: product.price_cents } })}
+                >
+                  Get the full cookbook — ${product.price_display}
+                </Link>
+              </Button>
+            ) : (
+              <Link to="/shop/$slug" params={{ slug: "high-protein-cookbook" }} className="mt-8 inline-flex text-sm font-semibold text-forest underline-offset-4 hover:underline">
+                Explore the full cookbook
+              </Link>
+            )}
           </div>
           <div className="border border-forest/15 bg-cream-warm p-7">
             <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-4 text-sm">

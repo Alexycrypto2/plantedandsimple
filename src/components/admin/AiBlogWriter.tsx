@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Sparkles, X, Globe, HelpCircle, TrendingUp, ListChecks, Image as ImageIcon, Search, Wand2, Target, Loader2, Check, ShieldCheck, AlertTriangle, RefreshCw } from "lucide-react";
+import { createPortal } from "react-dom";
+import { Sparkles, ArrowLeft, Globe, HelpCircle, TrendingUp, ListChecks, Image as ImageIcon, Search, Wand2, Target, Loader2, Check, ShieldCheck, AlertTriangle, RefreshCw } from "lucide-react";
 import {
   generateStudioBlog,
   researchTopic,
@@ -98,17 +99,51 @@ export function AiBlogWriterModal({
   const [keywords, setKeywords] = useState("");
   const [tone, setTone] = useState<string>("Editorial");
   const [wordCount, setWordCount] = useState(1500);
+  const [bulkTopics, setBulkTopics] = useState("");
+  const [batchResults, setBatchResults] = useState<Array<{ title: string; status: "waiting" | "working" | "queued" | "failed"; note?: string }>>([]);
+  const [restored, setRestored] = useState(false);
   const [titles, setTitles] = useState<string[]>([]);
-  const [busy, setBusy] = useState<null | "titles" | "generate" | "rewrite">(null);
+  const [busy, setBusy] = useState<null | "titles" | "generate" | "rewrite" | "batch">(null);
   const [stage, setStage] = useState(-1);
   const [err, setErr] = useState<string | null>(null);
   const [result, setResult] = useState<any>(null);
 
   useEffect(() => {
     if (!open) return;
+    setRestored(false);
+    try {
+      const saved = window.localStorage.getItem("ps_ai_blog_workspace_v1");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed.topic === "string") setTopic(parsed.topic);
+        if (typeof parsed.category === "string") setCategory(parsed.category);
+        if (typeof parsed.keywords === "string") setKeywords(parsed.keywords);
+        if (typeof parsed.tone === "string") setTone(parsed.tone);
+        if (typeof parsed.wordCount === "number") setWordCount(parsed.wordCount);
+        if (typeof parsed.bulkTopics === "string") setBulkTopics(parsed.bulkTopics);
+      }
+    } catch { /* ignore malformed local drafts */ }
     if (initialTopic) setTopic(initialTopic);
     if (initialKeywords) setKeywords(initialKeywords);
+    setRestored(true);
   }, [open, initialTopic, initialKeywords]);
+
+  useEffect(() => {
+    if (!open || !restored) return;
+    try {
+      window.localStorage.setItem("ps_ai_blog_workspace_v1", JSON.stringify({ topic, category, keywords, tone, wordCount, bulkTopics }));
+    } catch { /* storage may be unavailable */ }
+  }, [open, restored, topic, category, keywords, tone, wordCount, bulkTopics]);
+
+  useEffect(() => {
+    if (!open || !busy) return;
+    const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warnBeforeLeaving);
+    return () => window.removeEventListener("beforeunload", warnBeforeLeaving);
+  }, [open, busy]);
 
   if (!open) return null;
 
@@ -179,6 +214,54 @@ export function AiBlogWriterModal({
     }
   };
 
+  const doGenerateBatch = async () => {
+    const topics = Array.from(new Set(bulkTopics.split("\n").map((title) => title.trim()).filter(Boolean))).slice(0, 20);
+    if (!topics.length || busy) return;
+    setBatchResults(topics.map((title) => ({ title, status: "waiting" })));
+    setErr(null);
+    setBusy("batch");
+    for (let index = 0; index < topics.length; index += 1) {
+      const title = topics[index];
+      if (!title) continue;
+      setBatchResults((items) => items.map((item, itemIndex) => itemIndex === index ? { ...item, status: "working" } : item));
+      try {
+        let research: unknown = null;
+        try {
+          research = await researchTopic({ data: { topic: title, primaryKeyword: keywords.split(",")[0]?.trim() || undefined } });
+        } catch { research = null; }
+        const generated: any = await generateStudioBlog({
+          data: {
+            topic: title,
+            category: category || undefined,
+            primaryKeyword: keywords.split(",")[0]?.trim() || undefined,
+            secondaryKeywords: keywords || undefined,
+            tone,
+            wordCount,
+            includeRecipe: true,
+            includeFaq: true,
+            includeToc: true,
+            includeInternalLinks: true,
+            includeProduct: true,
+            includeCta: true,
+            research,
+          },
+        });
+        setBatchResults((items) => items.map((item, itemIndex) => itemIndex === index ? {
+          ...item,
+          status: "queued",
+          note: generated.blocked ? "Saved for review; quality check needs attention." : "Saved to the approval queue.",
+        } : item));
+      } catch (error) {
+        setBatchResults((items) => items.map((item, itemIndex) => itemIndex === index ? {
+          ...item,
+          status: "failed",
+          note: error instanceof Error ? error.message : "Generation failed.",
+        } : item));
+      }
+    }
+    setBusy(null);
+  };
+
   const doRewrite = async () => {
     if (!result?.id) return;
     setBusy("rewrite");
@@ -194,9 +277,10 @@ export function AiBlogWriterModal({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-charcoal/50 p-0 backdrop-blur-sm sm:items-center sm:p-6">
-      <div className="h-[100dvh] w-full max-w-4xl overflow-y-auto sm:h-auto sm:max-h-[94vh] rounded-none bg-cream p-6 shadow-2xl duration-300 animate-in fade-in slide-in-from-bottom-4 sm:rounded-3xl sm:p-8">
+  const workspace = (
+    <div className="fixed inset-0 z-[100] overflow-y-auto bg-cream">
+      <div className="min-h-[100dvh] w-full bg-cream p-4 sm:p-8">
+        <div className="mx-auto max-w-5xl">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-4">
             <span className="grid h-14 w-14 place-items-center rounded-2xl bg-forest text-cream">
@@ -204,8 +288,8 @@ export function AiBlogWriterModal({
             </span>
             <h2 className="font-display text-3xl italic text-forest-deep">AI Blog Writer</h2>
           </div>
-          <button onClick={onClose} className="rounded-full p-2 text-charcoal/50 hover:bg-forest/10">
-            <X className="h-5 w-5" />
+          <button type="button" onClick={onClose} disabled={busy !== null} className="inline-flex items-center gap-2 rounded-xl border border-forest/15 px-3 py-2 text-xs font-semibold text-forest hover:bg-forest/5 disabled:opacity-50" title={busy ? "Wait for generation to finish" : "Back to posts"}>
+            <ArrowLeft className="h-4 w-4" /> Back to posts
           </button>
         </div>
 
@@ -227,6 +311,26 @@ export function AiBlogWriterModal({
         {err && <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{err}</p>}
 
         <div className="mt-6 space-y-5">
+          <section className="rounded-2xl border border-forest/10 bg-white p-4 sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 className="font-semibold text-forest-deep">Bulk blog queue</h3>
+                <p className="mt-1 text-xs text-charcoal/55">Paste up to 20 titles, one per line. Each post runs separately and continues if another title fails.</p>
+              </div>
+              <button type="button" onClick={doGenerateBatch} disabled={busy !== null || !bulkTopics.trim()} className="rounded-full bg-forest px-4 py-2.5 text-xs font-semibold text-cream hover:bg-forest-deep disabled:opacity-50">
+                {busy === "batch" ? "Generating queue…" : "Start blog queue"}
+              </button>
+            </div>
+            <textarea value={bulkTopics} onChange={(e) => setBulkTopics(e.target.value)} rows={4} placeholder={"Vegan Soup Recipes: 12 Cozy High-Protein Ideas\nBreakfast Ideas: 15 High-Protein Vegan Recipes"} className="mt-3 w-full rounded-xl border border-forest/20 bg-cream/40 px-4 py-3 text-sm outline-none focus:border-forest" />
+            {batchResults.length > 0 && <ul aria-live="polite" className="mt-3 divide-y divide-forest/10">
+              {batchResults.map((item, index) => <li key={`${item.title}-${index}`} className="flex flex-col gap-1 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                <span className="font-medium text-charcoal">{index + 1}. {item.title}</span>
+                <span className={`text-xs ${item.status === "failed" ? "text-destructive" : item.status === "queued" ? "text-forest" : "text-charcoal/55"}`}>
+                  {item.status === "working" ? "In progress" : item.status === "queued" ? "In approval queue" : item.status === "failed" ? "Could not generate" : "Waiting"}{item.note ? ` · ${item.note}` : ""}
+                </span>
+              </li>)}
+            </ul>}
+          </section>
           <div>
             <label className="text-sm font-semibold text-forest-deep">Article title (kept exactly as typed) *</label>
             <textarea
@@ -357,7 +461,7 @@ export function AiBlogWriterModal({
             )}
           </div>
 
-          {busy === "generate" || busy === "rewrite" ? (
+              {busy === "generate" || busy === "rewrite" ? (
             <div className="rounded-2xl border border-forest/15 bg-white p-5">
               <p className="flex items-center gap-2 text-sm font-semibold text-forest-deep">
                 <Sparkles className="h-4 w-4 animate-pulse" />
@@ -430,6 +534,9 @@ export function AiBlogWriterModal({
           )}
         </div>
       </div>
+      </div>
     </div>
   );
+
+  return typeof document !== "undefined" ? createPortal(workspace, document.body) : workspace;
 }

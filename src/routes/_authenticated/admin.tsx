@@ -2477,6 +2477,21 @@ function BlogPanel() {
   const [aiOpen, setAiOpen] = useState(false);
   const [aiSeed, setAiSeed] = useState<{ topic: string; keywords: string }>({ topic: "", keywords: "" });
 
+  const openAiWriter = () => {
+    setAiOpen(true);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", "blogs");
+    url.searchParams.set("writer", "blog");
+    window.history.replaceState(window.history.state, "", url.toString());
+  };
+  const closeAiWriter = () => {
+    setAiOpen(false);
+    setAiSeed({ topic: "", keywords: "" });
+    const url = new URL(window.location.href);
+    url.searchParams.delete("writer");
+    window.history.replaceState(window.history.state, "", url.toString());
+  };
+
   const load = () =>
     adminListPosts()
       .then(setPosts)
@@ -2488,13 +2503,14 @@ function BlogPanel() {
 
   // A topic handed over from the Trend Radar opens the AI writer pre-filled.
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("writer") === "blog") setAiOpen(true);
     const raw = sessionStorage.getItem("ps_ai_blog_seed");
     if (!raw) return;
     sessionStorage.removeItem("ps_ai_blog_seed");
     try {
       const seed = JSON.parse(raw);
       setAiSeed({ topic: seed.topic ?? "", keywords: seed.keywords ?? "" });
-      setAiOpen(true);
+      openAiWriter();
     } catch {
       /* ignore malformed handoff */
     }
@@ -2565,7 +2581,7 @@ function BlogPanel() {
         <h2 className="font-display text-3xl italic text-forest-deep">Blog</h2>
         <div className="grid grid-cols-2 gap-2 sm:flex">
           <button
-            onClick={() => setAiOpen(true)}
+            onClick={openAiWriter}
             className="flex items-center gap-2 rounded-full bg-gradient-to-r from-forest to-sage px-5 py-2 text-xs font-bold uppercase tracking-[0.2em] text-cream shadow-sm hover:opacity-90"
           >
             <Sparkles className="h-3.5 w-3.5" /> Write with AI
@@ -2582,7 +2598,7 @@ function BlogPanel() {
 
       <AiBlogWriterModal
         open={aiOpen}
-        onClose={() => setAiOpen(false)}
+        onClose={closeAiWriter}
         initialTopic={aiSeed.topic}
         initialKeywords={aiSeed.keywords}
         categories={Array.from(new Set(posts.map((p) => p.category).filter(Boolean) as string[]))}

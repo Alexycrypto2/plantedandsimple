@@ -7,4 +7,7 @@ describe("cleanPhotoPrompt", () => {
     expect(out).not.toMatch(/step 3/i);
     expect(out).toContain("no text");
   });
+  it("preserves a dish name before a colon", () => {
+    expect(cleanPhotoPrompt("Vegan Cranberry Brie Bites: flaky pastry with ruby cranberry sauce and soft vegan brie")).toContain("Vegan Cranberry Brie Bites");
+  });
 });
