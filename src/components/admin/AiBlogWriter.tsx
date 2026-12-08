@@ -217,26 +217,25 @@ export function AiBlogWriterModal({
   const doGenerateBatch = async () => {
     const topics = Array.from(new Set(bulkTopics.split("\n").map((title) => title.trim()).filter(Boolean))).slice(0, 20);
     if (!topics.length || busy) return;
-    setBatchResults(topics.map((title) => ({ title, status: "waiting" })));
+    const { parseBlogQueueLine } = await import("@/lib/ai/bulk-briefs");
+    const blogBriefs = topics.map((line) => parseBlogQueueLine(line, { category, keywords, wordCount }, categories));
+    setBatchResults(blogBriefs.map(({ topic: title }) => ({ title, status: "waiting" })));
     setErr(null);
     setBusy("batch");
     for (let index = 0; index < topics.length; index += 1) {
-      const title = topics[index];
-      if (!title) continue;
+      const blogBrief = blogBriefs[index];
+      if (!blogBrief) continue;
+      const title = blogBrief.topic;
       setBatchResults((items) => items.map((item, itemIndex) => itemIndex === index ? { ...item, status: "working" } : item));
       try {
         let research: unknown = null;
         try {
-          research = await researchTopic({ data: { topic: title, primaryKeyword: keywords.split(",")[0]?.trim() || undefined } });
+          research = await researchTopic({ data: { topic: title, primaryKeyword: blogBrief.primaryKeyword } });
         } catch { research = null; }
         const generated: any = await generateStudioBlog({
           data: {
-            topic: title,
-            category: category || undefined,
-            primaryKeyword: keywords.split(",")[0]?.trim() || undefined,
-            secondaryKeywords: keywords || undefined,
+            ...blogBrief,
             tone,
-            wordCount,
             includeRecipe: true,
             includeFaq: true,
             includeToc: true,
@@ -315,7 +314,7 @@ export function AiBlogWriterModal({
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="font-semibold text-forest-deep">Bulk blog queue</h3>
-                <p className="mt-1 text-xs text-charcoal/55">Paste up to 20 titles, one per line. Each post runs separately and continues if another title fails.</p>
+                <p className="mt-1 text-xs text-charcoal/55">Up to 20 titles. Each gets its own keyword research, category, format, and length. Optional: Title | Primary keyword | Category | Words.</p>
               </div>
               <button type="button" onClick={doGenerateBatch} disabled={busy !== null || !bulkTopics.trim()} className="rounded-full bg-forest px-4 py-2.5 text-xs font-semibold text-cream hover:bg-forest-deep disabled:opacity-50">
                 {busy === "batch" ? "Generating queue…" : "Start blog queue"}

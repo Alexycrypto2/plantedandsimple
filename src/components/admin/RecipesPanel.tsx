@@ -81,8 +81,8 @@ type RecipeQueueItem = { title: string; status: "waiting" | "working" | "done" |
 
 function AiRecipeWorkspace({ onClose, onDone, initialIdea = "", existingRows = [] }: { onClose: () => void; onDone: () => void; initialIdea?: string; existingRows?: Recipe[] }) {
   const [brief, setBrief] = useState({
-    idea: initialIdea, cuisine: "", diet: "plant-based / vegan", mealType: "Dinner",
-    difficulty: "easy", servings: "4", maxMinutes: 45, withImages: true,
+    idea: initialIdea, cuisine: "", diet: "plant-based / vegan", mealType: "Auto-detect",
+    difficulty: "Auto-detect", servings: "", maxMinutes: 0, withImages: true,
   });
   const [queueText, setQueueText] = useState(initialIdea);
   const [queue, setQueue] = useState<RecipeQueueItem[]>([]);
@@ -96,7 +96,17 @@ function AiRecipeWorkspace({ onClose, onDone, initialIdea = "", existingRows = [
       const saved = window.localStorage.getItem("ps_ai_recipe_workspace_v1");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed?.brief) setBrief((current) => ({ ...current, ...parsed.brief }));
+        if (parsed?.brief) {
+          const savedBrief = parsed.brief;
+          setBrief((current) => ({
+            ...current,
+            ...savedBrief,
+            mealType: String(savedBrief.mealType ?? "").toLowerCase() === "dinner" ? "Auto-detect" : savedBrief.mealType ?? current.mealType,
+            difficulty: String(savedBrief.difficulty ?? "").toLowerCase() === "easy" ? "Auto-detect" : savedBrief.difficulty ?? current.difficulty,
+            servings: String(savedBrief.servings ?? "") === "4" ? "" : String(savedBrief.servings ?? ""),
+            maxMinutes: Number(savedBrief.maxMinutes ?? 0) === 45 ? 0 : Number(savedBrief.maxMinutes ?? current.maxMinutes),
+          }));
+        }
         if (typeof parsed?.queueText === "string") setQueueText(initialIdea.trim() || parsed.queueText);
       }
     } catch { /* ignore malformed local drafts */ }
@@ -129,16 +139,19 @@ function AiRecipeWorkspace({ onClose, onDone, initialIdea = "", existingRows = [
     const ideas = Array.from(new Set(queueText.split("\n").map((title) => title.trim()).filter(Boolean))).slice(0, 20);
     if (!ideas.length) return;
     if (busy) return;
+    const { parseRecipeQueueLine } = await import("@/lib/ai/bulk-briefs");
+    const recipeBriefs = ideas.map((line) => parseRecipeQueueLine(line, brief));
     const existingIds = new Set(existingRows.map((row) => row.id));
-    setQueue(ideas.map((title) => ({ title, status: "waiting" })));
+    setQueue(recipeBriefs.map(({ idea }) => ({ title: idea, status: "waiting" })));
     setBusy(true); setStage(0); setResult(null);
     try {
       for (let index = 0; index < ideas.length; index += 1) {
-        const title = ideas[index];
-        if (!title) continue;
+        const recipeBrief = recipeBriefs[index];
+        if (!recipeBrief) continue;
+        const title = recipeBrief.idea;
         setQueue((items) => items.map((item, itemIndex) => itemIndex === index ? { ...item, status: "working", note: undefined } : item));
         try {
-          const res: any = await generateStudioRecipe({ data: { ...brief, idea: title } });
+          const res: any = await generateStudioRecipe({ data: { ...brief, ...recipeBrief } });
           setResult(res);
           setQueue((items) => items.map((item, itemIndex) => itemIndex === index ? { ...item, status: "done", note: "Draft saved with its generated photos." } : item));
         } catch (e) {
@@ -194,21 +207,23 @@ function AiRecipeWorkspace({ onClose, onDone, initialIdea = "", existingRows = [
                 value={queueText}
                 onChange={(e) => setQueueText(e.target.value)}
               />
-              <p className="mt-1 text-[11px] text-charcoal/50">Up to 20 titles per run · {queueText.split("\n").filter((line) => line.trim()).length} entered</p>
+                <p className="mt-1 text-[11px] text-charcoal/50">Up to 20 titles. Auto-detects course, servings, time, and difficulty. Optional: Title | Course | Servings | Minutes | Difficulty · {queueText.split("\n").filter((line) => line.trim()).length} entered</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <input className={inputCls} placeholder="Cuisine (optional)" value={brief.cuisine} onChange={(e) => setBrief({ ...brief, cuisine: e.target.value })} />
               <input className={inputCls} placeholder="Diet" value={brief.diet} onChange={(e) => setBrief({ ...brief, diet: e.target.value })} />
               <select className={inputCls} value={brief.mealType} onChange={(e) => setBrief({ ...brief, mealType: e.target.value })}>
-                {["Breakfast", "Lunch", "Dinner", "Snack", "Dessert", "Drink"].map((m) => <option key={m}>{m}</option>)}
+                <option value="Auto-detect">Auto-detect for each title</option>
+                {["Breakfast", "Lunch", "Dinner", "Snack", "Appetizer", "Side", "Dessert", "Drink"].map((m) => <option key={m}>{m}</option>)}
               </select>
               <select className={inputCls} value={brief.difficulty} onChange={(e) => setBrief({ ...brief, difficulty: e.target.value })}>
+                <option value="Auto-detect">Auto-detect for each title</option>
                 {DIFFICULTY.map((d) => <option key={d} value={d}>{d}</option>)}
               </select>
-              <input className={inputCls} placeholder="Servings" value={brief.servings} onChange={(e) => setBrief({ ...brief, servings: e.target.value })} />
+              <input className={inputCls} placeholder="Servings (auto-detected)" value={brief.servings} onChange={(e) => setBrief({ ...brief, servings: e.target.value })} />
               <label className="flex items-center gap-2 text-xs font-semibold text-charcoal/60">
                 Max total minutes
-                <input className={inputCls} type="number" value={brief.maxMinutes} onChange={(e) => setBrief({ ...brief, maxMinutes: Number(e.target.value) })} />
+                <input className={inputCls} type="number" placeholder="Auto" value={brief.maxMinutes || ""} onChange={(e) => setBrief({ ...brief, maxMinutes: Number(e.target.value) })} />
               </label>
             </div>
             <label className="mt-4 flex items-center gap-2 text-sm text-charcoal/70">
