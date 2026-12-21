@@ -311,7 +311,7 @@ export const adminUpsertProduct = createServerFn({ method: "POST" })
       for (const env of ["sandbox", "live"] as const) {
         try {
           const look = await gatewayFetch(env, `/prices?external_id=${encodeURIComponent(ext)}`);
-          const id = (await look.json())?.data?.[0]?.id;
+          const rows = (await look.json())?.data ?? []; const id = (rows.find((r: any) => !r.status || r.status === 'active') ?? rows[0])?.id;
           if (!id) continue;
           const patch = await gatewayFetch(env, `/prices/${id}`, {
             method: "PATCH",

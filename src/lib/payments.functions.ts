@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { BUNDLE_OFFERS, PACKAGES, RECOVERY_PRICE, packageTotal, type PackageId } from './bundle-offers';
+import { BUNDLE_OFFERS, PACKAGES, RECOVERY_PRICE, packageTotal, selectPaddlePrice, type PackageId } from './bundle-offers';
 import {
   gatewayFetch,
   type PaddleEnv,
@@ -25,8 +25,9 @@ export const resolvePaddlePrice = createServerFn({ method: "GET" })
       `/prices?external_id=${encodeURIComponent(data.priceId)}`,
     );
     const json = await res.json();
-    if (!json?.data?.length) throw new Error("Price not found");
-    return json.data[0].id as string;
+    const price = selectPaddlePrice(json?.data);
+    if (!price?.id) throw new Error("Price not found");
+    return price.id as string;
   });
 
 type PaidProduct = "cookbook" | "prep" | "kit" | "bundle";
@@ -191,7 +192,11 @@ export const preparePackageCheckout = createServerFn({ method: 'POST' })
     if (!quote.priceId || (data.products.length > 1 && quote.savings <= 0)) throw new Error('This bundle offer needs a price update. Choose individual products or contact support.');
     const res = await gatewayFetch(data.environment, `/prices?external_id=${encodeURIComponent(quote.priceId)}`);
     if (!res.ok) throw new Error('Payment provider is temporarily unavailable.');
-    const price = (await res.json()).data?.[0];
-    if (!price || Number(price.unit_price?.amount) !== quote.total || price.unit_price?.currency_code !== 'USD') throw new Error('Checkout pricing is being updated. Please try again shortly.');
+    const candidates = (await res.json()).data;
+    const price = selectPaddlePrice(candidates, quote.total);
+    if (!price?.id) {
+      console.error('[checkout] Paddle price mismatch', { externalId: quote.priceId, expectedCents: quote.total, catalogCents: prices, candidates: (candidates ?? []).map((p: any) => ({ status: p.status, amount: p.unit_price?.amount, currency: p.unit_price?.currency_code })) });
+      throw new Error('Checkout pricing is being updated. Please try again shortly.');
+    }
     return { priceId: String(price.id), total: quote.total, products: data.products };
   });
