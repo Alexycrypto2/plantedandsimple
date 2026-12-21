@@ -10,7 +10,7 @@ import { PACKAGES, type PackageId } from '@/lib/bundle-offers';
 import { CheckoutOrder } from '@/components/site/CheckoutOrder';
 import { loadCreemEmbed, getCreemSession, forgetCreemSession, warmCreemCheckout, CREEM_HEAD_LINKS } from '@/lib/creem-embed';
 import { Button } from '@/components/ui/button';
-import { ShieldCheck, Download, LockKeyhole } from 'lucide-react';
+import { LockKeyhole } from 'lucide-react';
 
 const checkoutCatalog = queryOptions({ queryKey: ['checkout-catalog'], queryFn: () => listPublishedProducts({ data: {} }) });
 
@@ -208,12 +208,11 @@ function CheckoutPage() {
 
   return (
     <SiteLayout>
-      <section className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.3em] text-sage">Secure checkout</p>
-        <h1 className="mt-2 font-display text-4xl italic text-forest-deep">Complete your order</h1>
-        <p className="mt-3 text-sm text-charcoal/60">
-          Payments are processed securely by our payment provider. Your download unlocks instantly after payment.
-        </p>
+      <section className="mx-auto w-full max-w-xl px-4 py-6 sm:py-8">
+        <h1 className="flex items-center gap-2 text-sm font-semibold text-forest-deep">
+          <LockKeyhole className="size-4" /> Secure checkout
+          <span className="font-normal text-charcoal/50">· instant delivery</span>
+        </h1>
 
         {base && <CheckoutOrder selected={selected} prices={prices} onChange={setSelected} recovery={recovery} />}
         {recoveryOpen && <div role="dialog" aria-label="Complete bundle offer" className="mt-5 rounded-lg border border-border bg-muted p-5">
@@ -250,8 +249,8 @@ function CheckoutPage() {
             </div>
           </div>
         ) : (
-          <div className="mt-8 border-t border-border pt-5">
-            <div className="relative mx-auto w-full max-w-[560px]">
+          <div className="mt-4">
+            <div className="relative mx-auto w-full max-w-[560px] overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
               {phase === "loading" && (
                 <div aria-live="polite" className="absolute inset-0 z-10 h-[820px] animate-pulse rounded-2xl border border-border bg-white p-6">
                   <p className="flex items-center gap-2 text-sm font-medium text-charcoal/70">
@@ -279,12 +278,10 @@ function CheckoutPage() {
           </div>
         )}
 
-        <p className="mt-6 text-center text-xs text-charcoal/50">
-          60-day money-back guarantee · Instant digital delivery ·{" "}
+        <p className="mt-4 text-center text-xs text-charcoal/50">
+          60-day money-back guarantee ·{" "}
           <Link to="/refund" className="underline underline-offset-2 hover:text-forest">Refund policy</Link>
         </p>
-        <div className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-3 text-xs text-muted-foreground"><span className="flex items-center gap-2"><ShieldCheck className="size-4" />60-day guarantee</span><span className="flex items-center gap-2"><Download className="size-4" />Instant digital delivery</span><span className="flex items-center gap-2"><LockKeyhole className="size-4" />Secure payment</span></div>
-        {base && <div className="mt-6 text-center"><Button variant="ghost" onClick={() => { recoveryShown.current = true; setRecoveryOpen(true); }}>Continue shopping</Button></div>}
       </section>
     </SiteLayout>
   );
