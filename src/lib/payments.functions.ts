@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { BUNDLE_OFFERS, PACKAGES, RECOVERY_PRICE, packageTotal, selectPaddlePrice, type PackageId } from './bundle-offers';
+import { BUNDLE_OFFERS, PACKAGES, RECOVERY_PRICE, knownLivePaddlePriceId, packageTotal, selectPaddleBundlePrice, selectPaddlePrice, type PackageId } from './bundle-offers';
 import {
   gatewayFetch,
   type PaddleEnv,
@@ -20,12 +20,14 @@ export const resolvePaddlePrice = createServerFn({ method: "GET" })
       const { data: product, error } = await supabaseAdmin.from("products").select("id").eq("status", "published").eq("paddle_price_external_id", data.priceId).limit(1).maybeSingle();
       if (error || !product) throw new Error("Price not available");
     }
+    const knownPriceId = knownLivePaddlePriceId(data.priceId, data.environment);
+    if (knownPriceId) return knownPriceId;
     const res = await gatewayFetch(
       data.environment,
       `/prices?external_id=${encodeURIComponent(data.priceId)}`,
     );
     const json = await res.json();
-    const price = selectPaddlePrice(json?.data);
+    const price = selectPaddlePrice(json?.data, undefined, data.priceId);
     if (!price?.id) throw new Error("Price not found");
     return price.id as string;
   });
@@ -190,10 +192,34 @@ export const preparePackageCheckout = createServerFn({ method: 'POST' })
     }
     const quote = packageTotal(data.products, prices, data.recovery);
     if (!quote.priceId || (data.products.length > 1 && quote.savings <= 0)) throw new Error('This bundle offer needs a price update. Choose individual products or contact support.');
-    const res = await gatewayFetch(data.environment, `/prices?external_id=${encodeURIComponent(quote.priceId)}`);
-    if (!res.ok) throw new Error('Payment provider is temporarily unavailable.');
-    const candidates = (await res.json()).data;
-    const price = selectPaddlePrice(candidates, quote.total);
+    const knownPriceId = knownLivePaddlePriceId(quote.priceId, data.environment);
+    if (knownPriceId) return { priceId: knownPriceId, total: quote.total, products: data.products };
+
+    let candidates: any[] = [];
+    let price: ReturnType<typeof selectPaddlePrice>;
+    try {
+      const res = await gatewayFetch(data.environment, `/prices?external_id=${encodeURIComponent(quote.priceId)}`);
+      if (res.ok) {
+        candidates = (await res.json()).data ?? [];
+        price = selectPaddlePrice(candidates, quote.total, quote.priceId)
+          ?? selectPaddleBundlePrice(candidates, quote.total, quote.priceId, data.products);
+      }
+    } catch {
+      // Fall through to the catalog query below; a missing/rotated API key
+      // must not block known single-product prices handled above.
+    }
+    if (!price?.id) {
+      try {
+        const catalogRes = await gatewayFetch(data.environment, '/prices?status=active&include=product&per_page=200');
+        if (catalogRes.ok) {
+          candidates = (await catalogRes.json()).data ?? [];
+          price = selectPaddlePrice(candidates, quote.total, quote.priceId)
+            ?? selectPaddleBundlePrice(candidates, quote.total, quote.priceId, data.products);
+        }
+      } catch {
+        // Report the pricing error below without exposing provider details.
+      }
+    }
     if (!price?.id) {
       console.error('[checkout] Paddle price mismatch', { externalId: quote.priceId, expectedCents: quote.total, catalogCents: prices, candidates: (candidates ?? []).map((p: any) => ({ status: p.status, amount: p.unit_price?.amount, currency: p.unit_price?.currency_code })) });
       throw new Error('Checkout pricing is being updated. Please try again shortly.');
