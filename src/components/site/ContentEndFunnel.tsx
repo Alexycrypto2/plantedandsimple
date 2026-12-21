@@ -68,7 +68,7 @@ export function ContentEndFunnel({ source }: { source: "recipe" | "blog" }) {
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.25em] text-sage">Ready for the full collection?</p>
           <h2 className="mt-1 font-display text-2xl italic text-forest-deep sm:text-3xl">30 High-Protein Plant-Based Meals</h2>
           <ul className="mt-3 space-y-1.5 text-sm text-charcoal/75">
-            {["30 tested recipes with macros", "Weekly meal plans & grocery lists", "60-day money-back guarantee"].map((t) => (
+            {["30 recipes with estimated nutrition", "Weekly meal plans & grocery lists", "60-day money-back guarantee"].map((t) => (
               <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 text-forest" />{t}</li>
             ))}
           </ul>
@@ -76,7 +76,6 @@ export function ContentEndFunnel({ source }: { source: "recipe" | "blog" }) {
             <Button asChild size="lg" onClick={() => trackEvent("cta_click", { metadata: { action: "content_cookbook_click", source } })}>
               <Link to="/shop/$slug" params={{ slug: "high-protein-cookbook" }}>Get the cookbook — <CookbookPrice /></Link>
             </Button>
-            <span className="text-xs text-charcoal/50 line-through"><CookbookPrice compare /></span>
           </div>
         </div>
       </section>

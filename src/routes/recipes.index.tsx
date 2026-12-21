@@ -49,8 +49,7 @@ function RecipesIndex() {
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-sage">The Library</p>
         <h1 className="mt-3 font-display text-5xl italic text-forest-deep md:text-6xl">Recipe Library</h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-charcoal/65">
-          Every recipe here is cooked, photographed and refined in our kitchen before it is published. Full collections
-          live inside our cookbooks.
+          Practical plant-based recipes with clear steps and everyday ingredients. Some content and food images are AI-assisted or illustrative; nutrition values are estimates. Full collections live inside our cookbooks.
         </p>
 
         <div className="sticky top-16 z-20 -mx-6 mt-10 bg-background/95 px-6 py-3 backdrop-blur">
@@ -104,7 +103,7 @@ function RecipesIndex() {
           <div className="mt-14 rounded-[2rem] border border-dashed border-forest/20 bg-white p-14 text-center">
             <p className="font-display text-2xl italic text-forest-deep">{q || tag ? "No recipes match that search." : "The first recipes are on their way."}</p>
             <p className="mx-auto mt-3 max-w-md text-sm text-charcoal/60">
-              In the meantime, our flagship cookbook has 30 tested plant-based recipes ready to download today.
+              In the meantime, our flagship cookbook has 30 plant-based recipes ready to download today.
             </p>
             <Link
               to="/shop"

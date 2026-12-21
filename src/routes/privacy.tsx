@@ -9,11 +9,11 @@ export const Route = createFileRoute("/privacy")({
 
 function PrivacyPage() {
   return (
-    <LegalShell title="Privacy Notice" updated="Effective July 1, 2026">
+    <LegalShell title="Privacy Notice" updated="Updated December 21, 2026">
       <p>
         This Privacy Notice describes how <strong>Plantedandsimple</strong>{" "}
         ("we", "us", "our") collects, uses, shares, and protects personal data
-        when you visit our website or purchase our digital cookbook.
+        when you visit our website or purchase our digital products.
         Plantedandsimple is the data controller for the personal data described
         below.
       </p>
@@ -38,12 +38,17 @@ function PrivacyPage() {
           <strong>Support communications</strong> — messages you send us and our
           replies.
         </li>
+        <li>
+          <strong>Email signup and account data</strong> — email address and
+          signup source for the free guide or mailing list, and account
+          identifiers if you sign in with email or Google.
+        </li>
       </ul>
 
       <h2>2. Purposes and legal basis</h2>
       <ul>
         <li>
-          Providing the cookbook and download access — <em>performance of a
+          Providing digital products, download access and any included member tools — <em>performance of a
           contract</em>.
         </li>
         <li>
@@ -79,11 +84,12 @@ function PrivacyPage() {
           </a>
           .
         </li>
-        <li>
-          <strong>Service providers</strong> — hosting, database, email
-          delivery, and analytics vendors acting on our instructions as
-          processors.
-        </li>
+        <li><strong>Cloudflare</strong> — website hosting, content delivery and security.</li>
+        <li><strong>Supabase</strong> — database, file storage and account authentication.</li>
+        <li><strong>Brevo</strong> — transactional email, free-guide delivery and mailing-list management.</li>
+        <li><strong>Google</strong> — Google Analytics measurement and optional Google sign-in.</li>
+        <li><strong>Pinterest</strong> — Pinterest Tag measurement of page views, signups and purchases referred from Pinterest.</li>
+        <li><strong>AI service providers</strong> — tools used to create or edit some recipes, articles, copy and images. Customer payment details are not sent to these providers.</li>
         <li>
           <strong>Professional advisers and authorities</strong> — where
           required by law or to establish, exercise, or defend legal claims.
@@ -129,9 +135,11 @@ function PrivacyPage() {
 
       <h2>8. Cookies</h2>
       <p>
-        We use strictly necessary cookies to operate checkout and the download
-        flow. If we introduce analytics or marketing cookies, we will request
-        your consent first.
+        We use necessary storage for checkout, downloads and sign-in. We also
+        use Google Analytics, the Pinterest Tag and our own site analytics to
+        understand page views, signups and purchases. Those tools may set
+        cookies or similar identifiers. You can block or delete cookies in
+        your browser, although some site features may then work less well.
       </p>
 
       <h2>9. Changes</h2>

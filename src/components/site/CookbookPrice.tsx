@@ -6,8 +6,8 @@ export function useCookbookPricing() {
   return useQuery({ queryKey: ["public-pricing"], queryFn: () => getPublicPricing(), staleTime: 60_000 }).data;
 }
 
-export function CookbookPrice({ compare = false }: { compare?: boolean }) {
+export function CookbookPrice() {
   const p = useCookbookPricing();
   if (!p) return <span className="inline-block w-10" aria-hidden="true">&nbsp;</span>;
-  return <>${compare ? p.compare_at_display : p.price_display}</>;
+  return <>${p.price_display}</>;
 }
