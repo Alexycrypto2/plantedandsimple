@@ -3,6 +3,7 @@ import { GuaranteeCard } from "@/components/site/GuaranteeCard";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
+import { withCreemPreload, preloadCreemEmbedIdle, creemWarmHandlers } from "@/lib/creem-embed";
 import { trackEvent } from "@/lib/analytics";
 import kitCover from "@/assets/kit-page-1.jpg";
 import kitWeek from "@/assets/kit-page-3.jpg";
@@ -13,7 +14,7 @@ const PRICE = "4.99";
 
 export const Route = createFileRoute("/planning-kit")({
   component: PlanningKitPage,
-  head: () => pageHead("/planning-kit", "Printable Plant-Based Meal Planning Kit | PlantedAndSimple", "Plan meals, organise groceries and prep ahead with a 12-page printable plant-based planning kit. One-time $4.99 purchase with instant PDF download.", "product"),
+  head: () => withCreemPreload(pageHead("/planning-kit", "Printable Plant-Based Meal Planning Kit | PlantedAndSimple", "Plan meals, organise groceries and prep ahead with a 12-page printable plant-based planning kit. One-time $4.99 purchase with instant PDF download.", "product")),
 });
 
 const PAGES = [
@@ -38,6 +39,7 @@ const FAQ = [
 
 function PlanningKitPage() {
   const [sticky, setSticky] = useState(false);
+  useEffect(() => { preloadCreemEmbedIdle(); }, []);
   useEffect(() => {
     const on = () => setSticky(window.scrollY > 600);
     on();
@@ -51,7 +53,7 @@ function PlanningKitPage() {
   };
 
   const Buy = ({ label, cta, className = "" }: { label: string; cta: string; className?: string }) => (
-    <button type="button" onClick={() => buy(cta)}
+    <button type="button" onClick={() => buy(cta)} {...creemWarmHandlers(["kit"])}
       className={`inline-flex min-h-12 items-center justify-center rounded-full bg-forest px-8 py-3 text-sm font-bold uppercase tracking-[0.14em] text-cream shadow-lg transition hover:-translate-y-0.5 hover:bg-forest-deep ${className}`}>
       {label}
     </button>
