@@ -1,4 +1,5 @@
 import { trackPurchaseConversion } from "@/lib/ad-events";
+import { CREEM_PRODUCT_LINKS } from "@/lib/creem-links";
 import { CookbookPrice } from "@/components/site/CookbookPrice";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -415,7 +416,7 @@ function UnpaidView({ reason }: { reason: string }) {
       <p className="mx-auto mt-4 max-w-md text-charcoal/70">{reason}</p>
       <div className="mt-8 flex flex-col items-center gap-3">
         <a
-          href="/checkout?price=high_protein_cookbook_onetime&slug=high-protein-cookbook"
+          href={CREEM_PRODUCT_LINKS["high-protein-cookbook"]}
           className="inline-flex items-center justify-center gap-2 rounded-full bg-forest px-8 py-4 font-semibold text-cream shadow-lg transition hover:bg-forest-deep"
         >
           Try checkout again

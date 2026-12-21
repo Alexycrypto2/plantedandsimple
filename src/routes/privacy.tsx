@@ -27,7 +27,7 @@ function PrivacyPage() {
         <li>
           <strong>Purchase data</strong> — order confirmation, product
           purchased, transaction identifier. Payment card details are collected
-          and processed by Paddle, not by us.
+          and processed by Creem or Paddle, depending on the product, not by us.
         </li>
         <li>
           <strong>Usage and device data</strong> — IP address, browser type,
@@ -72,9 +72,14 @@ function PrivacyPage() {
       <h2>3. How we share data</h2>
       <ul>
         <li>
-          <strong>Paddle.com Market Ltd. (Merchant of Record)</strong> — handles
+          <strong>Creem (Merchant of Record for standalone PDF products)</strong> — handles
           checkout, payment processing, invoicing, tax compliance, refunds, and
-          related customer service. See Paddle's{" "}
+          download delivery for the standalone cookbook and planning kit.
+        </li>
+        <li>
+          <strong>Paddle.com Market Ltd. (Merchant of Record for the Meal Prep app and bundles)</strong> — handles
+          checkout, payment processing, invoicing, tax compliance, refunds, and
+          related customer service for those products. See Paddle's{" "}
           <a
             href="https://www.paddle.com/legal/privacy"
             target="_blank"

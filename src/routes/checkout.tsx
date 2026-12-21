@@ -8,6 +8,7 @@ import { listPublishedProducts } from '@/lib/products.functions';
 import { preparePackageCheckout } from '@/lib/payments.functions';
 import { PACKAGES, type PackageId } from '@/lib/bundle-offers';
 import { CheckoutOrder } from '@/components/site/CheckoutOrder';
+import { creemLinkForSlug } from '@/lib/creem-links';
 import { Button } from '@/components/ui/button';
 import { ShieldCheck, Download, LockKeyhole } from 'lucide-react';
 
@@ -73,6 +74,11 @@ function CheckoutPage() {
       if (!price) {
         setPhase("error");
         setMessage("This product isn't ready for sale yet — its price hasn't been configured.");
+        return;
+      }
+      const standaloneCreem = selected.length === 1 && base && base.id !== 'prep' ? creemLinkForSlug(base.slug) : undefined;
+      if (standaloneCreem) {
+        window.location.assign(standaloneCreem);
         return;
       }
       try {

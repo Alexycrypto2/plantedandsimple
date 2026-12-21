@@ -8,6 +8,7 @@ import freeBundle from "@/assets/free-cookbook-bundle.jpg";
 import freeCookbookAsset from "@/assets/free-cookbook.pdf.asset.json";
 import { trackEvent } from "@/lib/analytics";
 import { getPublishedProductBySlug } from "@/lib/products.functions";
+import { CREEM_PRODUCT_LINKS } from "@/lib/creem-links";
 
 export const Route = createFileRoute("/free-cookbook")({
   loader: async () => {
@@ -126,15 +127,14 @@ function FreeCookbookPage() {
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.25em] text-sage">When you are ready for more</p>
             <h2 className="mt-3 font-display text-4xl italic text-forest-deep md:text-5xl">The free guide gets you started. The full cookbook makes it effortless.</h2>
             <p className="mt-5 max-w-xl leading-relaxed text-charcoal/70">Build a complete week of simple meals with 30 recipes, a seven-day meal plan, grocery lists, and practical prep guides designed to keep healthy eating moving.</p>
-            {product?.paddle_price_external_id ? (
+            {product ? (
               <Button asChild size="lg" className="mt-8">
-                <Link
-                  to="/checkout"
-                  search={{ price: product.paddle_price_external_id, slug: product.slug }}
-                  onClick={() => void trackEvent("upsell_click", { refId: product.id, refSlug: product.slug, metadata: { source: "free_cookbook", price: product.price_cents } })}
+                <a
+                  href={CREEM_PRODUCT_LINKS["high-protein-cookbook"]}
+                  onClick={() => void trackEvent("upsell_click", { refId: product.id, refSlug: product.slug, metadata: { source: "free_cookbook", price: product.price_cents, provider: "creem" } })}
                 >
                   Get the full cookbook — ${product.price_display}
-                </Link>
+                </a>
               </Button>
             ) : (
               <Link to="/shop/$slug" params={{ slug: "high-protein-cookbook" }} className="mt-8 inline-flex text-sm font-semibold text-forest underline-offset-4 hover:underline">
