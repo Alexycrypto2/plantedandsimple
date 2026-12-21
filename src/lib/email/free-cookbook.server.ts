@@ -3,9 +3,6 @@ import { render } from "react-email";
 import { template } from "@/lib/email-templates/free-cookbook";
 import freeCookbookAsset from "@/assets/free-cookbook.pdf.asset.json";
 
-const SITE_NAME = "PlantedAndSimple";
-const SENDER_DOMAIN = "notify.primedownloads.store";
-const FROM_DOMAIN = "notify.primedownloads.store";
 
 function randomToken() {
   const bytes = new Uint8Array(32);
@@ -30,7 +27,7 @@ export async function enqueueFreeCookbookEmail(email: string) {
     .select("id")
     .eq("template_name", "free-cookbook")
     .eq("recipient_email", normalizedEmail)
-    .in("status", ["pending", "sent", "delivered"])
+    .in("status", ["sent", "delivered"])
     .limit(1)
     .maybeSingle();
   if (sentBefore) return { queued: false, reason: "already_queued" as const };
@@ -66,57 +63,25 @@ export async function enqueueFreeCookbookEmail(email: string) {
   const element = React.createElement(template.component, { downloadUrl: cookbookPageUrl });
   const html = await render(element);
   const text = await render(element, { plainText: true });
-  const messageId = crypto.randomUUID();
   // This template uses a fixed subject. Keeping it as a string also avoids
   // narrowing a `satisfies TemplateEntry` literal through an impossible branch.
   const subject: string = template.subject;
 
-  const { brevoSendEmail } = await import("@/lib/brevo.server");
-  if (await brevoSendEmail({ to: normalizedEmail, subject, html, text, tags: ["free-cookbook"] })) {
-    await supabaseAdmin.from("email_send_log").insert({
-      message_id: messageId,
-      template_name: "free-cookbook",
-      recipient_email: normalizedEmail,
-      status: "sent",
-    });
-    return { queued: true, reason: "sent" as const };
-  }
-
-
-  const { error: logError } = await supabaseAdmin.from("email_send_log").insert({
-    message_id: messageId,
-    template_name: "free-cookbook",
-    recipient_email: normalizedEmail,
-    status: "pending",
+  // Brevo direct only — the Lovable email queue has no processor off
+  // Lovable, so queueing there would silently lose the email. The instant
+  // download on /free-cookbook remains available either way.
+  const { deliverTransactional, deterministicMessageId } = await import(
+    "@/lib/email/transactional.server"
+  );
+  const ok = await deliverTransactional(supabaseAdmin, {
+    email: normalizedEmail,
+    templateName: "free-cookbook",
+    subject,
+    html,
+    text,
+    messageId: await deterministicMessageId(idempotencyKey),
   });
-  if (logError) throw new Error("We couldn't queue your confirmation email. Please try again.");
-
-  const { error: enqueueError } = await (supabaseAdmin as any).rpc("enqueue_email", {
-    queue_name: "transactional_emails",
-    payload: {
-      message_id: messageId,
-      to: normalizedEmail,
-      from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
-      sender_domain: SENDER_DOMAIN,
-      subject,
-      html,
-      text,
-      purpose: "transactional",
-      label: "free-cookbook",
-      idempotency_key: idempotencyKey,
-      unsubscribe_token: unsubscribeToken,
-      queued_at: new Date().toISOString(),
-    },
-  });
-  if (enqueueError) {
-    await supabaseAdmin.from("email_send_log").insert({
-      message_id: messageId,
-      template_name: "free-cookbook",
-      recipient_email: normalizedEmail,
-      status: "failed",
-      error_message: "Failed to enqueue email",
-    });
-    throw new Error("Your guide is ready, but the email could not be queued. Use the download page now.");
-  }
-  return { queued: true as const };
+  return ok
+    ? { queued: true, reason: "sent" as const }
+    : { queued: false, reason: "send_failed" as const };
 }

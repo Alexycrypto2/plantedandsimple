@@ -10,10 +10,12 @@ import {
 import { template as cookbookTemplate } from "@/lib/email-templates/cookbook-download";
 import { template as prepTemplate } from "@/lib/email-templates/prep-access";
 import { PACKAGES, type PackageId } from '@/lib/bundle-offers';
+import {
+  alreadySent,
+  deliverTransactional,
+  deterministicMessageId,
+} from "@/lib/email/transactional.server";
 
-const SITE_NAME = "PlantedAndSimple";
-const SENDER_DOMAIN = "notify.primedownloads.store";
-const FROM_DOMAIN = "notify.primedownloads.store";
 const PUBLIC_ORIGIN = "https://plantedandsimple.com";
 
 type SupabaseAdminClient = any;
@@ -120,88 +122,37 @@ async function emailGuard(
   return null;
 }
 
-async function queueEmail(
+/** Renders a template and sends it via Brevo direct (no Lovable queue). */
+async function sendTemplateEmail(
   supabase: SupabaseAdminClient,
   opts: {
     email: string;
-    unsubscribeToken: string;
     templateName: string;
     element: React.ReactElement;
     idempotencyKey: string;
     subjectData: Record<string, any>;
   },
 ): Promise<boolean> {
-  const { email, unsubscribeToken, templateName, element, idempotencyKey, subjectData } =
-    opts;
+  const { email, templateName, element, idempotencyKey, subjectData } = opts;
   const template =
     templateName === "prep-access" ? prepTemplate : cookbookTemplate;
   const html = await render(element);
   const text = await render(element, { plainText: true });
-
-  const messageId = crypto.randomUUID();
   const rawSubject = template.subject as
     | string
     | ((data: Record<string, any>) => string);
   const subject =
     typeof rawSubject === "function" ? rawSubject(subjectData) : rawSubject;
-  return deliver(supabase, { email, unsubscribeToken, templateName, idempotencyKey, subject, html, text, messageId });
-}
-
-/** Sends via Brevo first; falls back to the built-in email queue. */
-async function deliver(
-  supabase: SupabaseAdminClient,
-  o: { email: string; unsubscribeToken: string; templateName: string; idempotencyKey: string; subject: string; html: string; text: string; messageId: string },
-): Promise<boolean> {
-  const { email, unsubscribeToken, templateName, idempotencyKey, subject, html, text, messageId } = o;
-  const { brevoSendEmail } = await import("@/lib/brevo.server");
-  if (await brevoSendEmail({ to: email, subject, html, text, tags: [templateName] })) {
-    await supabase.from("email_send_log").insert({
-      message_id: messageId,
-      template_name: templateName,
-      recipient_email: email,
-      status: "sent",
-    });
-    return true;
-  }
-
-
-  await supabase.from("email_send_log").insert({
-    message_id: messageId,
-    template_name: templateName,
-    recipient_email: email,
-    status: "pending",
+  const messageId = await deterministicMessageId(idempotencyKey);
+  if (await alreadySent(supabase, messageId)) return true;
+  return deliverTransactional(supabase, {
+    email,
+    templateName,
+    subject,
+    html,
+    text,
+    messageId,
   });
-
-  const { error: enqueueError } = await (supabase as any).rpc("enqueue_email", {
-    queue_name: "transactional_emails",
-    payload: {
-      message_id: messageId,
-      to: email,
-      from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
-      sender_domain: SENDER_DOMAIN,
-      subject,
-      html,
-      text,
-      purpose: "transactional",
-      label: templateName,
-      idempotency_key: idempotencyKey,
-      unsubscribe_token: unsubscribeToken,
-      queued_at: new Date().toISOString(),
-    },
-  });
-
-  if (enqueueError) {
-    console.error("Failed to enqueue confirmation email", enqueueError);
-    await supabase.from("email_send_log").insert({
-      message_id: messageId,
-      template_name: templateName,
-      recipient_email: email,
-      status: "failed",
-      error_message: "Failed to enqueue email",
-    });
-    return false;
-  }
-  return true;
 }
 
 /** Prep System purchase flow — records the sale and sends the access email. */
@@ -212,19 +163,17 @@ async function handlePrepPurchase(
   email: string | null,
   environment: PaddleEnv,
 ): Promise<Response> {
-  // Idempotency — the unique constraint on transaction_id makes this insert
-  // succeed exactly once per purchase; ignored duplicates return no rows.
-  const { data: inserted } = await supabase
+  // Idempotency — unique transaction_id; a webhook retry after a failed
+  // email must still reach the send below, so duplicates are ignored here
+  // and the sent-log check in sendTemplateEmail prevents double emails.
+  const { error: prepError } = await supabase
     .from("prep_purchases")
-    .insert({
-      transaction_id: transactionId,
-      email,
-      environment,
-    })
-    .select("id");
-
-  if (!inserted || inserted.length === 0) {
-    return Response.json({ ok: true, already_sent: true });
+    .upsert(
+      { transaction_id: transactionId, email, environment },
+      { onConflict: "transaction_id", ignoreDuplicates: true },
+    );
+  if (prepError) {
+    return Response.json({ error: "Access could not be recorded." }, { status: 503 });
   }
 
   if (email) {
@@ -256,17 +205,17 @@ async function handlePrepPurchase(
     accessUrl,
     orderId: transactionId,
   });
-  const ok = await queueEmail(supabase, {
+  const ok = await sendTemplateEmail(supabase, {
     email,
-    unsubscribeToken,
     templateName: "prep-access",
     element,
     idempotencyKey: `prep-access-${transactionId}`,
     subjectData: { accessUrl, orderId: transactionId },
   });
 
-  return Response.json(ok ? { ok: true, queued: true } : { error: "enqueue_failed" }, {
-    status: ok ? 200 : 500,
+  // Non-200 on email failure so Paddle retries the webhook.
+  return Response.json(ok ? { ok: true, sent: true } : { error: "email_failed" }, {
+    status: ok ? 200 : 503,
   });
 }
 
@@ -287,16 +236,11 @@ async function handleKitPurchase(
 ): Promise<Response> {
   if (!email) return Response.json({ ok: true, skipped: "no_email" });
   const templateName = "planning-kit-download";
-  const { data: sent } = await supabase
-    .from("email_send_log")
-    .select("id")
-    .eq("template_name", templateName)
-    .eq("recipient_email", email)
-    .eq("status", "sent")
-    .limit(1)
-    .maybeSingle();
+  const messageId = await deterministicMessageId(`kit-${transactionId}`);
   await syncBuyer(email, "planning-kit");
-  if (sent) return Response.json({ ok: true, already_sent: true });
+  if (await alreadySent(supabase, messageId)) {
+    return Response.json({ ok: true, already_sent: true });
+  }
   const unsubscribeToken = await emailGuard(supabase, email);
   if (!unsubscribeToken) return Response.json({ ok: true, suppressed: true });
   const url = `${PUBLIC_ORIGIN}/thank-you?_ptxn=${encodeURIComponent(transactionId)}`;
@@ -307,17 +251,17 @@ async function handleKitPurchase(
 <p><a href="${url}" style="background:#2E5E3B;color:#FAF8F3;padding:14px 22px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Download my Planning Kit</a></p>
 <p style="color:#7d7d7d;font-size:12px">Order reference: ${transactionId}<br/>Questions? Reply or write to support@plantedandsimple.com.</p></div>`;
   const text = `Your Weekly Meal Planning Kit is ready. Download: ${url}\nOrder: ${transactionId}`;
-  const ok = await deliver(supabase, {
+  const ok = await deliverTransactional(supabase, {
     email,
-    unsubscribeToken,
     templateName,
-    idempotencyKey: `kit-${transactionId}`,
     subject: "Your Weekly Meal Planning Kit is ready 🌱",
     html,
     text,
-    messageId: crypto.randomUUID(),
+    messageId,
   });
-  return Response.json({ ok: true, queued: ok });
+  return Response.json(ok ? { ok: true, sent: true } : { error: "email_failed" }, {
+    status: ok ? 200 : 503,
+  });
 }
 
 async function handleBundlePurchase(supabase: SupabaseAdminClient, tx: any, transactionId: string, email: string | null, environment: PaddleEnv, products: PackageId[]) {
@@ -334,22 +278,19 @@ async function handleBundlePurchase(supabase: SupabaseAdminClient, tx: any, tran
   await supabase.from('subscribers').upsert({ email, source: 'bundle_purchase', stripe_session_id: transactionId }, { onConflict: 'email', ignoreDuplicates: true });
   await attributeAffiliate(supabase, tx, transactionId, 'bundle');
   await syncBuyer(email, 'bundle');
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`bundle-${transactionId}`));
-  const hex = Array.from(new Uint8Array(digest)).slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
-  const messageId = `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
-  const { data: sent } = await supabase.from('email_send_log').select('id').eq('message_id', messageId).in('status', ['sent', 'pending']).limit(1).maybeSingle();
-  if (sent) return Response.json({ ok: true, already_sent: true });
+  const messageId = await deterministicMessageId(`bundle-${transactionId}`);
+  if (await alreadySent(supabase, messageId)) return Response.json({ ok: true, already_sent: true });
   const unsubscribeToken = await emailGuard(supabase, email);
   if (!unsubscribeToken) return Response.json({ ok: true, suppressed: true });
   const url = `${PUBLIC_ORIGIN}/thank-you?_ptxn=${encodeURIComponent(transactionId)}`;
   const titles = PACKAGES.filter(p => products.includes(p.id)).map(p => p.title);
-  const ok = await deliver(supabase, {
-    email, unsubscribeToken, templateName: 'bundle-access', idempotencyKey: `bundle-${transactionId}`, messageId,
+  const ok = await deliverTransactional(supabase, {
+    email, templateName: 'bundle-access', messageId,
     subject: 'Your Planted & Simple package is ready',
     html: `<h1>Your package is ready</h1><p>Thank you for your purchase. Your order includes:</p><ul>${titles.map(t => `<li>${t.replace(/&/g, '&amp;')}</li>`).join('')}</ul><p><a href="${url}">Open your downloads and access page</a></p><p>Use your purchase email to sign in to the Meal Prep System when included. Questions? support@plantedandsimple.com</p>`,
     text: `Your package is ready: ${titles.join(', ')}. Open your downloads and access page: ${url}. Questions? support@plantedandsimple.com`,
   });
-  return Response.json(ok ? { ok: true, queued: true } : { error: 'Delivery is retrying.' }, { status: ok ? 200 : 503 });
+  return Response.json(ok ? { ok: true, sent: true } : { error: 'Delivery is retrying.' }, { status: ok ? 200 : 503 });
 }
 
 export const Route = createFileRoute("/api/public/payments/webhook")({
@@ -487,9 +428,8 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
           downloadUrl,
           orderId: transactionId,
         });
-        const ok = await queueEmail(supabaseAdmin, {
+        const ok = await sendTemplateEmail(supabaseAdmin, {
           email,
-          unsubscribeToken,
           templateName: "cookbook-download",
           element,
           idempotencyKey: `cookbook-download-${transactionId}`,
@@ -497,7 +437,8 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
         });
 
         if (!ok) {
-          return Response.json({ error: "enqueue_failed" }, { status: 500 });
+          // confirmation_email_sent_at stays unset; Paddle retry resends.
+          return Response.json({ error: "email_failed" }, { status: 503 });
         }
 
         await supabaseAdmin
@@ -505,7 +446,7 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
           .update({ confirmation_email_sent_at: new Date().toISOString() })
           .eq("stripe_session_id", transactionId);
 
-        return Response.json({ ok: true, queued: true });
+        return Response.json({ ok: true, sent: true });
       },
     },
   },

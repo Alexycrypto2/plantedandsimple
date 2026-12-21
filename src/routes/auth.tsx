@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { oauthReturnPath } from '@/lib/oauth-return-path';
 
 export const Route = createFileRoute("/auth")({
@@ -89,20 +88,22 @@ function AuthPage() {
     setErr(null);
     setBusy(true);
     try {
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: new URL(dest, window.location.origin).href,
-        extraParams: { prompt: "select_account" },
+      // Supabase Auth Google OAuth directly (the Lovable auth broker only
+      // works on Lovable hosting). Requires the Google provider enabled in
+      // Supabase Auth; redirect returns here so the session is picked up
+      // and onAuthStateChange navigates to `dest`.
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth?next=${encodeURIComponent(dest)}`,
+          queryParams: { prompt: "select_account" },
+        },
       });
-      if (result.error) {
-        setErr(
-          result.error instanceof Error
-            ? result.error.message
-            : "Google sign-in failed",
-        );
+      if (error) {
+        setErr(error.message || "Google sign-in failed");
         return;
       }
-      if (result.redirected) return;
-      navigate({ to: dest });
+      // Browser redirects to Google; nothing more to do here.
     } finally {
       setBusy(false);
     }
