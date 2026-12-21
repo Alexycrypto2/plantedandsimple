@@ -287,15 +287,14 @@ function CookbookPaidView({
         <p className="mx-auto mt-2 max-w-md text-sm text-charcoal/70">
           The Plant-Based Meal Prep &amp; Kitchen System turns your cookbook
           into full weeks of meals — one plan, one grocery list, one calm prep
-          session. Launch price:{" "}
+          session. Price:{" "}
           <strong className="text-charcoal">$27</strong>{" "}
-          <span className="line-through opacity-60">$54</span>.
         </p>
         <a
           href="/prep"
           className="mt-5 inline-flex items-center justify-center rounded-full bg-forest px-8 py-3 text-sm font-semibold text-cream shadow-sm transition hover:bg-forest-deep"
         >
-          See the Meal Prep System — save 50%
+          See the Meal Prep System
         </a>
       </div>
 
@@ -309,7 +308,6 @@ function CookbookPaidView({
         <p className="mx-auto mt-2 max-w-md text-sm text-charcoal/70">
           Weekly planner, aisle-sorted grocery list, pantry check and batch-prep sheets —
           made to sit next to your new cookbook.{" "}
-          <span className="line-through opacity-60">$14.99</span>
         </p>
         <a
           href="/planning-kit"

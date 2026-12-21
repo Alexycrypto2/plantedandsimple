@@ -156,11 +156,6 @@ function ProductCard({ p }: { p: PublicProduct }) {
             <span className="font-display text-2xl font-bold text-forest-deep">
               ${p.price_display}
             </span>
-            {p.compare_at_cents > p.price_cents && (
-              <span className="ml-2 text-xs text-charcoal/40 line-through">
-                ${p.compare_at_display}
-              </span>
-            )}
           </div>
           <span className="text-xs font-semibold text-forest group-hover:underline">
             View →

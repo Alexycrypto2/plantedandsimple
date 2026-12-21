@@ -10,7 +10,6 @@ import kitGrocery from "@/assets/kit-page-5.jpg";
 import kitPrep from "@/assets/kit-page-8.jpg";
 
 const PRICE = "4.99";
-const COMPARE = "14.99";
 
 export const Route = createFileRoute("/planning-kit")({
   component: PlanningKitPage,
@@ -72,7 +71,7 @@ function PlanningKitPage() {
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-16 pt-14 md:grid-cols-2 md:pt-20">
           <div>
             <span className="inline-block rounded-full bg-forest/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-widest text-forest">
-              🔥 Save 67% · Launch price
+              Instant digital download
             </span>
             <h1 className="mt-5 font-display text-5xl italic leading-[1.05] text-forest-deep sm:text-6xl">
               The cookbook brings the recipes. This kit makes them happen.
@@ -83,7 +82,6 @@ function PlanningKitPage() {
             </p>
             <div className="mt-7 flex items-baseline gap-3">
               <span className="font-display text-5xl text-forest-deep">${PRICE}</span>
-              <span className="text-xl text-charcoal/40 line-through">${COMPARE}</span>
             </div>
             <Buy label="Get the Planning Kit" cta="hero" className="mt-6 w-full sm:w-auto" />
             <p className="mt-3 font-mono text-[11px] uppercase tracking-widest text-charcoal/50">
@@ -164,7 +162,6 @@ function PlanningKitPage() {
             </ul>
             <div className="mt-6 flex items-baseline justify-center gap-3">
               <span className="font-display text-5xl text-forest-deep">${PRICE}</span>
-              <span className="text-xl text-charcoal/40 line-through">${COMPARE}</span>
             </div>
             <Buy label="Get instant access" cta="offer" className="mt-6 w-full" />
             <div className="mt-6"><GuaranteeCard compact body="If it doesn't make your week easier, email us for a full refund." /></div>
@@ -188,7 +185,7 @@ function PlanningKitPage() {
       {sticky && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-forest/10 bg-cream/95 px-4 py-3 backdrop-blur">
           <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
-            <p className="text-sm text-charcoal/80"><strong className="text-forest-deep">${PRICE}</strong> <span className="line-through opacity-50">${COMPARE}</span> · Planning Kit</p>
+            <p className="text-sm text-charcoal/80"><strong className="text-forest-deep">${PRICE}</strong> · Planning Kit</p>
             <Buy label="Get it now" cta="sticky" className="min-h-10 px-5 py-2 text-xs" />
           </div>
         </div>

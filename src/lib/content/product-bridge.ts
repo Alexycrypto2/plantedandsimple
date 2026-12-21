@@ -27,7 +27,7 @@ export const OFFERS: Record<OfferKey, Offer> = {
     key: "cookbook",
     eyebrow: "Liked this one?",
     title: "30 High-Protein Plant-Based Meals",
-    pitch: "Thirty tested recipes with exact macros, built for real weeknights. Instant PDF download.",
+    pitch: "Thirty recipes with estimated nutrition, built for real weeknights. Instant PDF download.",
     cta: "Get the cookbook",
     href: "/shop/high-protein-cookbook",
   },

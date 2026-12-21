@@ -4,14 +4,14 @@ import { LegalShell, BackLink } from "@/components/LegalShell";
 
 export const Route = createFileRoute("/refund")({
   component: RefundPage,
-  head: () => pageHead("/refund", "Refund Policy & 60-Day Guarantee | PlantedAndSimple", "Read the 60-day money-back guarantee for the PlantedAndSimple cookbook and learn how to request a refund through Paddle."),
+  head: () => pageHead("/refund", "Refund Policy & 60-Day Guarantee | PlantedAndSimple", "Read the 60-day money-back guarantee for PlantedAndSimple digital products and learn how to request a refund through Paddle."),
 });
 
 function RefundPage() {
   return (
-    <LegalShell title="Refund Policy" updated="Effective July 1, 2026">
+    <LegalShell title="Refund Policy" updated="Updated December 21, 2026">
       <p>
-        <strong>Plantedandsimple</strong> stands behind every cookbook we sell.
+        <strong>Plantedandsimple</strong> stands behind the digital products we sell.
         If it isn't the right fit for you, we offer a straightforward
         money-back guarantee.
       </p>
@@ -20,7 +20,7 @@ function RefundPage() {
       <p>
         You may request a full refund of your purchase within{" "}
         <strong>60 days</strong> of your order date, for any reason. This
-        applies to the digital cookbook and any bundled bonuses.
+        applies to our digital cookbook, meal-prep system, weekly planning kit, bundles and included bonuses.
       </p>
 
       <h2>2. How to request a refund</h2>
@@ -58,7 +58,7 @@ function RefundPage() {
 
       <h2>3. After a refund</h2>
       <p>
-        Once a refund is issued, your license to the cookbook ends and any
+        Once a refund is issued, your license to the refunded product ends and any
         download links associated with your order will be deactivated. Please
         delete downloaded copies from your devices.
       </p>

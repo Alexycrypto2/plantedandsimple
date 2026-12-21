@@ -4,17 +4,17 @@ import { LegalShell, BackLink } from "@/components/LegalShell";
 
 export const Route = createFileRoute("/terms")({
   component: TermsPage,
-  head: () => pageHead("/terms", "Terms & Conditions | PlantedAndSimple", "Terms for using PlantedAndSimple and purchasing our digital cookbook, including product licensing, payments and the refund policy."),
+  head: () => pageHead("/terms", "Terms & Conditions | PlantedAndSimple", "Terms for using PlantedAndSimple and purchasing our digital products, including product licensing, payments and the refund policy."),
 });
 
 function TermsPage() {
   return (
-    <LegalShell title="Terms & Conditions" updated="Effective July 1, 2026">
+    <LegalShell title="Terms & Conditions" updated="Updated December 21, 2026">
       <h2>1. Who we are</h2>
       <p>
         These Terms & Conditions ("Terms") are a binding agreement between you
-        and <strong>Plantedandsimple</strong> ("we", "us", "our"), the seller
-        of the digital cookbook and related content available at this website
+        and <strong>Plantedandsimple</strong> ("we", "us", "our"), the operator
+        of this website and seller of the digital products and related content available at this website
         (the "Service"). By accessing or using the Service, or purchasing our
         products, you agree to these Terms. If you do not agree, do not use
         the Service.
@@ -22,10 +22,12 @@ function TermsPage() {
 
       <h2>2. The product</h2>
       <p>
-        The Service provides a downloadable digital cookbook —{" "}
-        <em>30 High-Protein Plant-Based Meals</em> — together with optional
-        bonus guides. Access is delivered electronically as a PDF file after
-        a successful purchase.
+        The Service provides free recipes and articles and paid digital
+        products, including <em>30 High-Protein Plant-Based Meals</em>, the
+        Meal Prep &amp; Kitchen System, the Weekly Meal Planning Kit, bundles
+        and bonus guides. Paid access is delivered electronically, normally as
+        PDF downloads and, where included, online member tools, after a
+        successful purchase.
       </p>
 
       <h2>3. Eligibility and accounts</h2>
@@ -54,10 +56,10 @@ function TermsPage() {
         location.
       </p>
 
-      <h2>5. License to use the cookbook</h2>
+      <h2>5. License to use digital products</h2>
       <p>
         On successful payment, we grant you a limited, non-exclusive,
-        non-transferable, revocable license to download and use the cookbook
+        non-transferable, revocable license to download and use the purchased digital product
         for your personal, non-commercial use. You may print copies for your
         personal kitchen use. You may not resell, redistribute, sublicense,
         publicly post, or share the file, and you may not remove any
@@ -66,7 +68,7 @@ function TermsPage() {
 
       <h2>6. Intellectual property</h2>
       <p>
-        All content, recipes, photography, text, design, and branding remain
+        All content, recipes, images, text, design, and branding remain
         the property of Plantedandsimple or its licensors and are protected
         by copyright and other intellectual property laws.
       </p>
@@ -84,14 +86,18 @@ function TermsPage() {
 
       <h2>8. Refunds</h2>
       <p>
-        We offer a 60-day money-back guarantee on the cookbook. See our{" "}
+        We offer a 60-day money-back guarantee on our paid digital products and bundles. See our{" "}
         <a href="/refund">Refund Policy</a> for how to request a refund.
       </p>
 
       <h2>9. Disclaimers</h2>
       <p>
-        The cookbook is provided for general informational purposes only and is
-        not medical, nutritional, or dietary advice. Consult a qualified
+        Recipes and guides are provided for general informational purposes
+        only and are not medical, nutritional, or dietary advice. Some
+        content and food images are AI-assisted or illustrative and may not
+        show the exact finished dish. Nutrition and macro values are
+        estimates and vary with ingredients, brands, substitutions and
+        portions. Consult a qualified
         professional before making significant changes to your diet. The
         Service is provided "as is" without warranties of any kind, express or
         implied, to the fullest extent permitted by law.
@@ -126,10 +132,8 @@ function TermsPage() {
 
       <h2>13. Governing law</h2>
       <p>
-        These Terms are governed by the laws applicable at the seller's
-        place of business. Disputes shall be resolved in the competent courts
-        of that jurisdiction, without prejudice to any mandatory consumer
-        rights available to you under local law.
+        Nothing in these Terms limits mandatory consumer rights available to
+        you under the law where you live.
       </p>
 
       <h2>14. Contact</h2>

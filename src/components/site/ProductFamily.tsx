@@ -48,15 +48,12 @@ export function FlagshipWithCompanions({ product }: { product: PublicProduct }) 
           <h3 className="mt-4 font-display text-3xl italic leading-tight text-forest-deep sm:text-4xl">{product.title}</h3>
           {product.subtitle ? <p className="mt-3 text-charcoal/65">{product.subtitle}</p> : null}
           <ul className="mt-5 space-y-2 text-sm text-charcoal/75">
-            <li>✓ 30 high-protein recipes, 20g+ protein each</li>
+            <li>✓ 30 high-protein recipes with estimated nutrition</li>
             <li>✓ 7-day meal plan & grocery list</li>
             <li>✓ Instant download · 60-day guarantee</li>
           </ul>
           <p className="mt-6 flex items-baseline gap-2">
             <span className="font-display text-3xl font-bold text-forest-deep">${product.price_display}</span>
-            {product.compare_at_cents > product.price_cents ? (
-              <span className="text-sm text-charcoal/40 line-through">${product.compare_at_display}</span>
-            ) : null}
           </p>
           <span className="mt-5 inline-block rounded-full bg-forest px-7 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-cream transition group-hover:bg-forest-deep">
             Get the cookbook →

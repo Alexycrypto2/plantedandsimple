@@ -142,7 +142,7 @@ const BENEFITS = [
 const FAQ = [
   { q: "Is this a physical book or digital?", a: "It's a beautifully designed PDF — instantly downloadable after checkout, readable on phone, tablet, or printable at home." },
   { q: "Do I need special ingredients?", a: "No. Every recipe uses whole, easy-to-find ingredients from your regular grocery store." },
-  { q: "How much protein per meal?", a: "Every main is 20g+ of plant protein, engineered to keep you satisfied and support active bodies." },
+  { q: "How much protein per meal?", a: "Recipes list estimated protein per serving. Values vary with ingredients, brands and portions." },
   { q: "What if I don't love it?", a: "You're covered by our 60-day, no-questions-asked money-back guarantee. Cook the recipes — if you're not thrilled, we refund every cent." },
   { q: "Can I access it on my phone?", a: "Yes. The PDF opens on any device and looks stunning in the kitchen — no extra app needed." },
 ];
@@ -192,9 +192,6 @@ function ProductDetail() {
   };
 
 
-  const save = p.compare_at_cents > p.price_cents
-    ? ((p.compare_at_cents - p.price_cents) / 100).toFixed(2)
-    : null;
 
   return (
     <SiteLayout>
@@ -240,8 +237,6 @@ function ProductDetail() {
 
             <div className="mt-6 flex flex-wrap items-baseline gap-3">
               <span className="font-display text-4xl font-bold text-forest-deep">${p.price_display}</span>
-              {save && <span className="text-lg text-charcoal/40 line-through">${p.compare_at_display}</span>}
-              {save && <span className="rounded-full bg-sage/20 px-3 py-1 text-xs font-semibold text-forest">🔥 Save 50% – Limited Launch Offer</span>}
             </div>
 
             <button
@@ -379,7 +374,6 @@ function ProductDetail() {
             <p className="truncate font-display text-sm italic text-forest-deep sm:text-base">{p.title}</p>
             <p className="text-xs text-charcoal/60">
               <span className="font-bold text-forest-deep">${p.price_display}</span>
-              {save && <span className="ml-2 line-through">${p.compare_at_display}</span>}
             </p>
           </div>
           <button

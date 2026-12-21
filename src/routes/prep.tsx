@@ -85,9 +85,7 @@ function PriceTag({ className = "" }: { className?: string }) {
   return (
     <div className={`flex flex-wrap items-center gap-3 ${className}`}>
       <span className="font-display text-5xl font-bold text-forest-deep">$27</span>
-      <span className="text-2xl text-charcoal/40 line-through">$54</span>
       <span className="rounded-full bg-sage/20 px-3 py-1 text-xs font-semibold text-forest">
-        🔥 Save 50% – Limited Launch Offer
       </span>
     </div>
   );
@@ -436,7 +434,6 @@ function PrepSalesPage() {
               </Link>
             </div>
             <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.18em] text-charcoal/50">
-              Launch offer — save 50% while it lasts
             </p>
           </div>
         </section>
@@ -452,7 +449,6 @@ function PrepSalesPage() {
               </p>
               <p className="text-xs text-charcoal/60">
                 <span className="font-bold text-forest-deep">$27</span>{" "}
-                <span className="line-through">$54</span> · one-time payment
               </p>
             </div>
             <BuyButton label="Buy now" cta="sticky_bar" className="shrink-0 px-6 py-2.5" />

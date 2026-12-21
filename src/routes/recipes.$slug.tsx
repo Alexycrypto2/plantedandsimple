@@ -135,7 +135,8 @@ function RecipeDetail() {
 
         {(r.nutrition ?? []).length ? (
           <section className="mt-14 rounded-[2rem] bg-cream-warm p-8">
-            <h2 className="font-display text-2xl italic text-forest-deep">Nutrition per serving</h2>
+            <h2 className="font-display text-2xl italic text-forest-deep">Estimated nutrition per serving</h2>
+            <p className="mt-2 text-sm text-charcoal/60">Estimates only. Actual values vary with ingredients, brands, substitutions and portion size.</p>
             <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
               {(r.nutrition ?? []).map((n) => (
                 <div key={n.label}>

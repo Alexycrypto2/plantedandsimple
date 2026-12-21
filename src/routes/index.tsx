@@ -36,7 +36,7 @@ type LoaderData = {
 
 const FALLBACK_SECTIONS: HomepageSection[] = [
   { id: "fallback-hero", kind: "hero", title: null, subtitle: "Simple plant-based meals. Powerful nutrition.", config: {}, sort_order: 0, enabled: true },
-  { id: "fallback-recipes", kind: "featured_collections", title: "Recipes to cook this week", subtitle: "Plant-forward plates, photographed and tested in our kitchen.", config: {}, sort_order: 1, enabled: true },
+  { id: "fallback-recipes", kind: "featured_collections", title: "Recipes to cook this week", subtitle: "Plant-forward plates for busy weeknights.", config: {}, sort_order: 1, enabled: true },
   { id: "fallback-products", kind: "featured_products", title: "Cookbooks for the intentional kitchen", subtitle: "Thoughtful digital guides for simple, nourishing meals.", config: {}, sort_order: 2, enabled: true },
   { id: "fallback-blog", kind: "latest_blogs", title: "From the kitchen", subtitle: "A slow read on plant-based cooking and gentle kitchen rituals.", config: {}, sort_order: 3, enabled: true },
   { id: "fallback-newsletter", kind: "newsletter", title: "Join the table", subtitle: "Get the free recipe guide and a little more ease in your inbox.", config: {}, sort_order: 4, enabled: true },
@@ -70,7 +70,7 @@ export const Route = createFileRoute("/")({
     };
   },
   head: () => ({
-    ...withImage(pageHead("/", "Easy High Protein Vegan Meals & Recipes | Planted & Simple", "Easy high protein vegan meals ready in 20–30 minutes: tofu, tempeh, lentil and chickpea recipes with 20g+ protein, a free 12-recipe guide and meal prep cookbooks."), `${SITE_URL}/og-image.jpg`),
+    ...withImage(pageHead("/", "Easy High Protein Vegan Meals & Recipes | Planted & Simple", "Easy high protein vegan meals ready in 20–30 minutes: tofu, tempeh, lentil and chickpea recipes with estimated protein values, a free 12-recipe guide and meal prep cookbooks."), `${SITE_URL}/og-image.jpg`),
     scripts: [
       jsonLd({ "@context": "https://schema.org", "@type": "Organization", name: SITE_NAME, url: SITE_URL, email: "support@plantedandsimple.com" }),
       jsonLd({
@@ -139,7 +139,7 @@ function HomePage() {
 }
 
 const FAQ = [
-  ["What are easy high protein vegan meals?", "Meals built around tofu, tempeh, lentils, chickpeas, black beans or edamame that deliver 20g+ protein per serving with simple steps and everyday ingredients."],
+  ["What are easy high protein vegan meals?", "Meals built around tofu, tempeh, lentils, chickpeas, black beans or edamame with estimated protein values listed per serving with simple steps and everyday ingredients."],
   ["How fast are these recipes?", "Most of our weeknight recipes take 20–30 minutes, and many can be batch-cooked on Sunday for quick lunches all week."],
   ["Do I need protein powder?", "No. Every recipe in our free guide hits its protein from whole foods — no powders required."],
   ["Where should I start?", "Grab the free 12-recipe guide, then move to the 30-meal cookbook when you want a full plan."],
@@ -197,8 +197,8 @@ function HighProteinGuide() {
 }
 
 function CookbookValueBadges() {
-  const badges = ["Instant digital download", "Phone, tablet & print friendly", "Full calorie & macro breakdown", "30 dinners, most under 30 min"];
-  const inside = ["30 high-protein plant-based recipes", "Ingredient lists & step-by-step method", "Prep and cook times on every page", "Nutrition per serving"];
+  const badges = ["Instant digital download", "Phone, tablet & print friendly", "Estimated calories & macros", "30 dinners, most under 30 min"];
+  const inside = ["30 high-protein plant-based recipes", "Ingredient lists & step-by-step method", "Prep and cook times on every page", "Estimated nutrition per serving"];
   return (
     <section aria-label="What you get" className="bg-cream-warm px-5 py-10">
       <div className="mx-auto max-w-5xl">
@@ -307,8 +307,8 @@ function FreeCookbookStrip() {
             Get our free plant-protein starter guide
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-charcoal/65">
-            Quick, tested plant-based recipes you can cook tonight — a free PDF, instant download.
-            The full 30-recipe cookbook with exact macros is the one above.
+            Quick plant-based recipes you can cook tonight — a free PDF, instant download.
+            The full 30-recipe cookbook with estimated nutrition is the one above.
           </p>
           <form onSubmit={submit} className="mt-5 flex flex-col gap-2 sm:flex-row">
             <input
@@ -485,9 +485,6 @@ function ProductsSection({ section, products }: { section: HomepageSection; prod
                   {p.subtitle ? <p className="mt-2 text-sm text-charcoal/55">{p.subtitle}</p> : null}
                   <p className="mt-4 flex items-baseline gap-2">
                     <span className="text-lg font-semibold text-forest-deep">${p.price_display}</span>
-                    {p.compare_at_cents > p.price_cents ? (
-                      <span className="text-sm text-charcoal/40 line-through">${p.compare_at_display}</span>
-                    ) : null}
                   </p>
                 </div>
               </Link>
@@ -517,7 +514,7 @@ function RecipesSection({
         <SectionHeader
           eyebrow="Recipes"
           title={isFeature ? "Recipes To Cook This Week" : (section.title ?? "Fresh From The Kitchen")}
-          subtitle={isFeature ? (section.subtitle ?? "Plant-forward plates, photographed and tested in our kitchen.") : section.subtitle}
+          subtitle={isFeature ? (section.subtitle ?? "Plant-forward plates for busy weeknights.") : section.subtitle}
           align={isFeature ? "center" : "left"}
           action={
             <Link to="/recipes" className="text-[11px] font-bold uppercase tracking-[0.2em] text-forest hover:underline">
