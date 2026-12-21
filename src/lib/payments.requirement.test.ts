@@ -3,6 +3,7 @@ const provider = vi.hoisted(() => ({ gateway: vi.fn() }));
 vi.mock('@tanstack/react-start', () => ({ createServerFn: () => ({ inputValidator: () => ({ handler: (handler: any) => handler }) }) }));
 vi.mock('@/lib/paddle.server', () => ({ gatewayFetch: provider.gateway }));
 import { verifyCookbookPayment } from './payments.functions';
+import { selectPaddlePrice } from './bundle-offers';
 beforeEach(() => provider.gateway.mockReset());
 describe('A bundle purchase unlocks only the products paid for', () => {
   it('A buyer of all three packages receives cookbook, prep and kit access', async () => {
@@ -19,5 +20,16 @@ describe('A bundle purchase unlocks only the products paid for', () => {
     provider.gateway.mockResolvedValue(Response.json({ data: { status: 'completed', custom_data: { productSlug: 'bundle-full' }, items: [{ price: { import_meta: { external_id: 'planning_kit_onetime' } } }] } }));
     const result = await verifyCookbookPayment({ data: { transactionId: 'txn_kit', environment: 'sandbox' } });
     expect(result).toMatchObject({ paid: true, products: ['kit'] });
+  });
+});
+describe('Paddle price lookup', () => {
+  it('skips archived/stale first result and selects active matching amount', () => {
+    const prices = [
+      { id: 'old', status: 'archived', unit_price: { amount: '399', currency_code: 'USD' } },
+      { id: 'stale', status: 'active', unit_price: { amount: '399', currency_code: 'USD' } },
+      { id: 'current', status: 'active', unit_price: { amount: '499', currency_code: 'USD' } },
+    ];
+    expect(selectPaddlePrice(prices, 499)?.id).toBe('current');
+    expect(selectPaddlePrice(prices, 999)).toBeUndefined();
   });
 });

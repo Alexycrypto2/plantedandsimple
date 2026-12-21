@@ -20,3 +20,10 @@ export function packageTotal(selected: PackageId[], prices: Partial<Record<Packa
   const total = offer ? offer.cents - (recovery && selected.length === 3 ? 300 : 0) : subtotal;
   return { subtotal, total, savings: subtotal - total, priceId: offer ? (recovery && selected.length === 3 ? RECOVERY_PRICE : offer.priceId) : PACKAGES.find(p => p.id === selected[0])?.priceId };
 }
+export type PaddlePriceCandidate = { id?: string; status?: string; unit_price?: { amount?: string; currency_code?: string } };
+/** Paddle external_id lookup can return archived/older prices first; never blindly take data[0]. */
+export function selectPaddlePrice(prices: PaddlePriceCandidate[] | undefined, expectedCents?: number) {
+  const active = (prices ?? []).filter(p => !p.status || p.status === 'active');
+  if (expectedCents !== undefined) return active.find(p => Number(p.unit_price?.amount) === expectedCents && p.unit_price?.currency_code === 'USD');
+  return active[0];
+}

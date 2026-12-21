@@ -106,7 +106,7 @@ async function updatePaddlePriceAmount(
     );
     if (!lookup.ok) return { ok: false, error: `lookup ${lookup.status}` };
     const j = await lookup.json();
-    const priceId = j?.data?.[0]?.id as string | undefined;
+    const rows = j?.data ?? []; const priceId = (rows.find((r: any) => !r.status || r.status === 'active') ?? rows[0])?.id as string | undefined;
     if (!priceId) return { ok: false, error: "Paddle price not found" };
     const patch = await gatewayFetch(env, `/prices/${priceId}`, {
       method: "PATCH",
