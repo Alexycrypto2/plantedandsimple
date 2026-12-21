@@ -13,6 +13,7 @@ import { SiteLayout } from "@/components/SiteLayout";
 import { GuaranteeCard } from "@/components/site/GuaranteeCard";
 import { NewsletterPopup } from "@/components/NewsletterPopup";
 import { fallbackProduct } from "@/lib/fallback-content";
+import { creemLinkForSlug } from "@/lib/creem-links";
 import actionKitchen from "@/assets/product-action-kitchen.jpg";
 import actionMealPrep from "@/assets/product-action-meal-prep.jpg";
 import actionBowl from "@/assets/product-action-bowl.jpg";
@@ -177,14 +178,19 @@ function ProductDetail() {
     void trackEvent("product_view", { refId: p.id, refSlug: p.slug });
   }, [p.id, p.slug]);
 
+  const creemLink = creemLinkForSlug(p.slug);
   const onBuy = () => {
-    if (!p.paddle_price_external_id) return;
+    if (!creemLink && !p.paddle_price_external_id) return;
     const ref = getStoredAffiliateRef();
-    void trackEvent("checkout_start", { refId: p.id, refSlug: p.slug, metadata: { cta: "product_page", price: p.price_cents } });
+    void trackEvent("checkout_start", { refId: p.id, refSlug: p.slug, metadata: { cta: "product_page", price: p.price_cents, provider: creemLink ? "creem" : "paddle" } });
+    if (creemLink) {
+      window.location.assign(creemLink);
+      return;
+    }
     void navigate({
       to: "/checkout",
       search: {
-        price: p.paddle_price_external_id,
+        price: p.paddle_price_external_id ?? undefined,
         slug: p.slug,
         ...(ref ? { ref } : {}),
       },
@@ -241,7 +247,7 @@ function ProductDetail() {
 
             <button
               onClick={onBuy}
-              disabled={loading || !p.paddle_price_external_id}
+              disabled={loading || (!creemLink && !p.paddle_price_external_id)}
               className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-forest px-8 py-4 text-sm font-bold uppercase tracking-[0.2em] text-cream shadow-lg transition hover:bg-forest-deep disabled:opacity-60"
             >
               {loading ? "Opening checkout…" : `Get instant access — $${p.price_display}`}
@@ -378,7 +384,7 @@ function ProductDetail() {
           </div>
           <button
             onClick={onBuy}
-            disabled={loading || !p.paddle_price_external_id}
+            disabled={loading || (!creemLink && !p.paddle_price_external_id)}
             className="shrink-0 rounded-full bg-forest px-5 py-3 text-xs font-bold uppercase tracking-[0.2em] text-cream shadow-lg transition hover:bg-forest-deep disabled:opacity-60"
           >
             {loading ? "Opening…" : "Buy Now"}

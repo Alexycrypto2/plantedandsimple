@@ -1,9 +1,10 @@
 import { pageHead } from "@/lib/seo";
 import { GuaranteeCard } from "@/components/site/GuaranteeCard";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { trackEvent } from "@/lib/analytics";
+import { CREEM_PRODUCT_LINKS } from "@/lib/creem-links";
 import kitCover from "@/assets/kit-page-1.jpg";
 import kitWeek from "@/assets/kit-page-3.jpg";
 import kitGrocery from "@/assets/kit-page-5.jpg";
@@ -15,11 +16,6 @@ export const Route = createFileRoute("/planning-kit")({
   component: PlanningKitPage,
   head: () => pageHead("/planning-kit", "Printable Plant-Based Meal Planning Kit | PlantedAndSimple", "Plan meals, organise groceries and prep ahead with a 12-page printable plant-based planning kit. One-time $4.99 purchase with instant PDF download.", "product"),
 });
-
-function getRef(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem("pas_affiliate_ref");
-}
 
 const PAGES = [
   ["01", "Your Week at a Glance", "Breakfast, lunch, dinner and snacks for all seven days — plus prep notes."],
@@ -42,7 +38,6 @@ const FAQ = [
 ];
 
 function PlanningKitPage() {
-  const navigate = useNavigate();
   const [sticky, setSticky] = useState(false);
   useEffect(() => {
     const on = () => setSticky(window.scrollY > 600);
@@ -52,9 +47,8 @@ function PlanningKitPage() {
   }, []);
 
   const buy = (cta: string) => {
-    const ref = getRef();
-    void trackEvent("checkout_start", { refSlug: "planning-kit", metadata: { cta, price: 499 } });
-    void navigate({ to: "/checkout", search: { price: "planning_kit_onetime", slug: "planning-kit", ...(ref ? { ref } : {}) } });
+    void trackEvent("checkout_start", { refSlug: "planning-kit", metadata: { cta, price: 499, provider: "creem" } });
+    window.location.assign(CREEM_PRODUCT_LINKS["planning-kit"]);
   };
 
   const Buy = ({ label, cta, className = "" }: { label: string; cta: string; className?: string }) => (

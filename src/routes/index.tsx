@@ -226,7 +226,7 @@ function CustomerProof({ reviews }: { reviews: PublicReview[] }) {
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-sm text-forest-deep">
           <span className="inline-flex items-center gap-2"><BadgeCheck className="h-5 w-5 shrink-0 text-forest" aria-hidden="true" />Purchase-checked review submissions</span>
-          <span className="inline-flex items-center gap-2"><ShieldCheck className="h-5 w-5 shrink-0 text-forest" aria-hidden="true" />Secure checkout with Paddle</span>
+          <span className="inline-flex items-center gap-2"><ShieldCheck className="h-5 w-5 shrink-0 text-forest" aria-hidden="true" />Secure checkout</span>
           <Link to="/refund" className="inline-flex items-center gap-2 underline underline-offset-4"><Icon name="refresh" className="h-5 w-5 shrink-0 text-forest" />60-day money-back guarantee</Link>
         </div>
         {reviews.length > 0 ? (

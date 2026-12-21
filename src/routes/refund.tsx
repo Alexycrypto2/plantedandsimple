@@ -4,7 +4,7 @@ import { LegalShell, BackLink } from "@/components/LegalShell";
 
 export const Route = createFileRoute("/refund")({
   component: RefundPage,
-  head: () => pageHead("/refund", "Refund Policy & 60-Day Guarantee | PlantedAndSimple", "Read the 60-day money-back guarantee for PlantedAndSimple digital products and learn how to request a refund through Paddle."),
+  head: () => pageHead("/refund", "Refund Policy & 60-Day Guarantee | PlantedAndSimple", "Read the 60-day money-back guarantee for PlantedAndSimple digital products and learn how to request a refund through Creem or Paddle."),
 });
 
 function RefundPage() {
@@ -25,12 +25,18 @@ function RefundPage() {
 
       <h2>2. How to request a refund</h2>
       <p>
-        Refunds are processed by our payment provider, <strong>Paddle</strong>,
-        which is the Merchant of Record for every order. To request a refund:
+        Refunds are processed by the Merchant of Record for your order:
+        <strong> Creem</strong> for standalone cookbook and planning-kit PDF
+        orders, and <strong>Paddle</strong> for Meal Prep app and bundle
+        orders. To request a refund:
       </p>
       <ul>
         <li>
-          Visit{" "}
+          For a Creem PDF order, use the receipt or customer-portal link Creem
+          emailed you, or email us and we will process the request through Creem.
+        </li>
+        <li>
+          For a Paddle app or bundle order, visit{" "}
           <a
             href="https://paddle.net"
             target="_blank"
@@ -47,7 +53,7 @@ function RefundPage() {
             support@plantedandsimple.com
           </a>{" "}
           with your order email and transaction reference, and we will forward
-          your request to Paddle.
+          your request to Creem or Paddle, as applicable.
         </li>
       </ul>
       <p>
