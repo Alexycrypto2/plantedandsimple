@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { SiteLayout } from "@/components/SiteLayout";
+import { withCreemPreload, preloadCreemEmbedIdle, creemWarmHandlers } from "@/lib/creem-embed";
 import actionMealPrep from "@/assets/product-action-meal-prep.jpg";
 import prepFeaturePlanner from "@/assets/prep-feature-planner.jpg";
 import prepFeatureGrocery from "@/assets/prep-feature-grocery.jpg";
@@ -26,7 +27,7 @@ function getStoredAffiliateRef(): string | null {
 
 export const Route = createFileRoute("/prep")({
   component: PrepSalesPage,
-  head: () => withImage(pageHead("/prep", "Plant-Based Meal Prep System & Weekly Planner | PlantedAndSimple", "Plan seven days of plant-based meals, track protein and macros, organise groceries and batch cook with the interactive Meal Prep System. $27 one-time.", "product"), COVER_URL),
+  head: () => withCreemPreload(withImage(pageHead("/prep", "Plant-Based Meal Prep System & Weekly Planner | PlantedAndSimple", "Plan seven days of plant-based meals, track protein and macros, organise groceries and batch cook with the interactive Meal Prep System. $27 one-time.", "product"), COVER_URL)),
 });
 
 const STEPS = [
@@ -95,6 +96,7 @@ function PrepSalesPage() {
   const navigate = useNavigate();
   const [showSticky, setShowSticky] = useState(false);
 
+  useEffect(() => { preloadCreemEmbedIdle(); }, []);
   useEffect(() => {
     const onScroll = () => setShowSticky(window.scrollY > 600);
     onScroll();
@@ -122,6 +124,7 @@ function PrepSalesPage() {
     <button
       type="button"
       onClick={() => onBuy(cta)}
+      {...creemWarmHandlers(["prep"], { ref: getStoredAffiliateRef() ?? undefined })}
       className={`inline-flex min-h-12 items-center justify-center rounded-full bg-forest px-8 py-3 text-sm font-bold uppercase tracking-[0.16em] text-cream shadow-lg transition hover:-translate-y-0.5 hover:bg-forest-deep ${className}`}
     >
       {label}

@@ -1,7 +1,8 @@
 import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FALLBACK_PRODUCTS } from "@/lib/fallback-content";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { withCreemPreload, preloadCreemEmbedIdle } from "@/lib/creem-embed";
 import { SiteLayout } from "@/components/SiteLayout";
 import { FlagshipWithCompanions, FLAGSHIP_SLUG, productImage } from "@/components/site/ProductFamily";
 import {
@@ -22,13 +23,14 @@ export const Route = createFileRoute("/shop/")({
     ] as const);
     return { products: products.length ? products : FALLBACK_PRODUCTS, categories };
   },
-  head: () => pageHead("/shop", "Plant-Based Cookbooks, Meal Prep System & Planners | PlantedAndSimple", "Shop 30 High-Protein Plant-Based Meals, the interactive Meal Prep System and printable meal planning kit. Digital tools for simpler plant-based cooking."),
+  head: () => withCreemPreload(pageHead("/shop", "Plant-Based Cookbooks, Meal Prep System & Planners | PlantedAndSimple", "Shop 30 High-Protein Plant-Based Meals, the interactive Meal Prep System and printable meal planning kit. Digital tools for simpler plant-based cooking.")),
 });
 
 
 function ShopPage() {
   const loaded = Route.useLoaderData() as { products: PublicProduct[]; categories: Category[] };
   const { products, categories } = loaded;
+  useEffect(() => { preloadCreemEmbedIdle(); }, []);
   const [cat, setCat] = useState<string | null>(null);
   const [sort, setSort] = useState<"new" | "price_asc" | "price_desc">("new");
 

@@ -13,7 +13,8 @@ import { SiteLayout } from "@/components/SiteLayout";
 import { GuaranteeCard } from "@/components/site/GuaranteeCard";
 import { NewsletterPopup } from "@/components/NewsletterPopup";
 import { fallbackProduct } from "@/lib/fallback-content";
-import { PACKAGES } from "@/lib/bundle-offers";
+import { PACKAGES, type PackageId } from "@/lib/bundle-offers";
+import { withCreemPreload, preloadCreemEmbedIdle, creemWarmHandlers } from "@/lib/creem-embed";
 import actionKitchen from "@/assets/product-action-kitchen.jpg";
 import actionMealPrep from "@/assets/product-action-meal-prep.jpg";
 import actionBowl from "@/assets/product-action-bowl.jpg";
@@ -107,10 +108,11 @@ export const Route = createFileRoute("/shop/$slug")({
     const description = plainDescription(product?.seo_description?.trim() || product?.subtitle || product?.description || "This PlantedAndSimple product is currently unavailable.");
     const head = pageHead(path, title, description, "product");
     if (!product) return { ...head, meta: [...head.meta, { name: "robots", content: "noindex" }] };
+    const warmed = withCreemPreload(head);
     const displayedImage = productImage(product);
     const image = displayedImage?.startsWith("https://") ? displayedImage : undefined;
     return {
-      ...head,
+      ...warmed,
       meta: [...head.meta, ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : [])],
       scripts: [productSchema(product), breadcrumbs("Shop", "/shop", product.title, path)],
     };
@@ -173,12 +175,15 @@ function ProductDetail() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => { preloadCreemEmbedIdle(); }, []);
   useEffect(() => {
     setActiveImg(productImage(p) ?? PREVIEWS[0].url);
     void trackEvent("product_view", { refId: p.id, refSlug: p.slug });
   }, [p.id, p.slug]);
 
   const priceId = p.paddle_price_external_id ?? PACKAGES.find((pkg) => pkg.slug === p.slug)?.priceId;
+  const packageId = PACKAGES.find((pkg) => pkg.slug === p.slug)?.id as PackageId | undefined;
+  const warm = packageId ? creemWarmHandlers([packageId], { ref: getStoredAffiliateRef() ?? undefined }) : {};
   const onBuy = () => {
     if (!priceId) return;
     const ref = getStoredAffiliateRef();
@@ -243,6 +248,7 @@ function ProductDetail() {
 
             <button
               onClick={onBuy}
+              {...warm}
               disabled={loading || !priceId}
               className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-forest px-8 py-4 text-sm font-bold uppercase tracking-[0.2em] text-cream shadow-lg transition hover:bg-forest-deep disabled:opacity-60"
             >
@@ -380,6 +386,7 @@ function ProductDetail() {
           </div>
           <button
             onClick={onBuy}
+            {...warm}
             disabled={loading || !priceId}
             className="shrink-0 rounded-full bg-forest px-5 py-3 text-xs font-bold uppercase tracking-[0.2em] text-cream shadow-lg transition hover:bg-forest-deep disabled:opacity-60"
           >
