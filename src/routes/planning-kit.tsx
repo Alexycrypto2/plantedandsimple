@@ -4,7 +4,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { trackEvent } from "@/lib/analytics";
-import { CREEM_PRODUCT_LINKS } from "@/lib/creem-links";
 import kitCover from "@/assets/kit-page-1.jpg";
 import kitWeek from "@/assets/kit-page-3.jpg";
 import kitGrocery from "@/assets/kit-page-5.jpg";
@@ -48,7 +47,7 @@ function PlanningKitPage() {
 
   const buy = (cta: string) => {
     void trackEvent("checkout_start", { refSlug: "planning-kit", metadata: { cta, price: 499, provider: "creem" } });
-    window.location.assign(CREEM_PRODUCT_LINKS["planning-kit"]);
+    window.location.assign("/checkout?price=planning_kit_onetime&slug=planning-kit");
   };
 
   const Buy = ({ label, cta, className = "" }: { label: string; cta: string; className?: string }) => (

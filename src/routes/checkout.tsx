@@ -8,7 +8,6 @@ import { listPublishedProducts } from '@/lib/products.functions';
 import { preparePackageCheckout } from '@/lib/payments.functions';
 import { PACKAGES, type PackageId } from '@/lib/bundle-offers';
 import { CheckoutOrder } from '@/components/site/CheckoutOrder';
-import { creemLinkForSlug } from '@/lib/creem-links';
 import { createCreemCheckoutSession } from '@/lib/creem.functions';
 import { Button } from '@/components/ui/button';
 import { ShieldCheck, Download, LockKeyhole } from 'lucide-react';
@@ -78,8 +77,8 @@ function CheckoutPage() {
         return;
       }
       // Creem embedded checkout first (buyer stays on our site, upsell/downsell
-      // and bundles preserved). Fail-safe: missing API key/product or API error
-      // falls back to the current Creem payment link / Paddle flow below.
+      // and bundles preserved). Paddle is only a fallback if Creem session
+      // creation fails; the reason is logged so activation issues are visible.
       if (base && selected.length) {
         try {
           const creem = await createCreemCheckoutSession({ data: { products: selected, recovery, ref } });
@@ -102,13 +101,15 @@ function CheckoutPage() {
               void trackEvent("checkout_start", { refSlug: slug ?? null, metadata: { price, surface: "checkout_page_creem" } });
               return;
             }
+            opened.current = false;
+            console.warn('[checkout] Creem embed script/mount unavailable, falling back to Paddle');
           }
-        } catch { /* fall through to fallback */ }
-      }
-      const standaloneCreem = selected.length === 1 && base && base.id !== 'prep' ? creemLinkForSlug(base.slug) : undefined;
-      if (standaloneCreem) {
-        window.location.assign(standaloneCreem);
-        return;
+          console.warn('[checkout] Creem embedded unavailable, falling back to Paddle', creem);
+        } catch (err) {
+          console.warn('[checkout] Creem embedded error, falling back to Paddle', err);
+        }
+      } else {
+        console.warn('[checkout] Creem embedded skipped: unknown product selection', { price, slug, selected });
       }
       try {
         await initializePaddle();

@@ -23,10 +23,10 @@ export async function createCreemCheckout(opts: {
   products: PackageId[]; recovery?: boolean; ref?: string; customerEmail?: string;
 }): Promise<CreemCheckoutResult> {
   const offerKey = creemOfferKey(opts.products, opts.recovery);
-  if (!offerKey) return { mode: 'fallback', reason: 'missing_product' };
-  if (!creemConfigured()) return { mode: 'fallback', reason: 'missing_api_key', offer: offerKey };
+  if (!offerKey) { console.error('[creem] checkout fallback: no offer for products', opts.products); return { mode: 'fallback', reason: 'missing_product' }; }
+  if (!creemConfigured()) { console.error('[creem] checkout fallback: CREEM_API_KEY missing in runtime env'); return { mode: 'fallback', reason: 'missing_api_key', offer: offerKey }; }
   const productId = creemProductId(offerKey, process.env);
-  if (!productId) return { mode: 'fallback', reason: 'missing_product', offer: offerKey, missingEnvVar: CREEM_OFFERS[offerKey].envVar };
+  if (!productId) { console.error('[creem] checkout fallback: no product id for offer', offerKey); return { mode: 'fallback', reason: 'missing_product', offer: offerKey, missingEnvVar: CREEM_OFFERS[offerKey].envVar }; }
   const requestId = `ps_${offerKey}_${crypto.randomUUID()}`;
   try {
     const res = await creemFetch('/checkouts', {

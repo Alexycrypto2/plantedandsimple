@@ -8,7 +8,6 @@ import freeBundle from "@/assets/free-cookbook-bundle.jpg";
 import freeCookbookAsset from "@/assets/free-cookbook.pdf.asset.json";
 import { trackEvent } from "@/lib/analytics";
 import { getPublishedProductBySlug } from "@/lib/products.functions";
-import { CREEM_PRODUCT_LINKS } from "@/lib/creem-links";
 
 export const Route = createFileRoute("/free-cookbook")({
   loader: async () => {
@@ -130,7 +129,7 @@ function FreeCookbookPage() {
             {product ? (
               <Button asChild size="lg" className="mt-8">
                 <a
-                  href={CREEM_PRODUCT_LINKS["high-protein-cookbook"]}
+                  href="/checkout?price=high_protein_cookbook_onetime&slug=high-protein-cookbook"
                   onClick={() => void trackEvent("upsell_click", { refId: product.id, refSlug: product.slug, metadata: { source: "free_cookbook", price: product.price_cents, provider: "creem" } })}
                 >
                   Get the full cookbook — ${product.price_display}
