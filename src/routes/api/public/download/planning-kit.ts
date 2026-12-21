@@ -31,8 +31,12 @@ export const Route = createFileRoute("/api/public/download/planning-kit")({
         }
 
         const u = new URL(request.url);
-        const pdf = await fetch(`${u.protocol}//${u.host}${kitAsset.url}`);
-        if (!pdf.ok || !pdf.body) return json({ error: "File temporarily unavailable." }, 502);
+        const { fetchPaidPdf } = await import("@/lib/paid-pdf.server");
+        const pdf = await fetchPaidPdf(
+          "planning-kit/planning-kit.pdf",
+          `${u.protocol}//${u.host}${kitAsset.url}`,
+        );
+        if (!pdf?.ok || !pdf.body) return json({ error: "File temporarily unavailable." }, 502);
         return new Response(pdf.body, {
           status: 200,
           headers: {

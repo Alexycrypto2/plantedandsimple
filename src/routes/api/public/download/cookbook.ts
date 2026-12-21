@@ -134,10 +134,14 @@ export const Route = createFileRoute("/api/public/download/cookbook")({
           // Database unavailable — still deliver the paid file.
         }
 
-        // 4. Stream the PDF back from the CDN behind our gate.
-        const assetUrl = buildAssetUrl(request);
-        const pdfRes = await fetch(assetUrl);
-        if (!pdfRes.ok || !pdfRes.body) {
+        // 4. Stream the PDF from private storage behind our gate
+        //    (legacy Lovable asset only as a migration fallback).
+        const { fetchPaidPdf } = await import("@/lib/paid-pdf.server");
+        const pdfRes = await fetchPaidPdf(
+          "cookbook/30-high-protein-plant-based-meals.pdf",
+          buildAssetUrl(request),
+        );
+        if (!pdfRes?.ok || !pdfRes.body) {
           return json(
             { error: "Cookbook file is temporarily unavailable." },
             { status: 502 },
