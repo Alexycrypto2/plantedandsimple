@@ -227,7 +227,7 @@ function CheckoutPage() {
                 <p className="text-sm text-charcoal/60">Opening secure checkout…</p>
               </div>
             )}
-            <div id="creem-checkout" style={{ minHeight: 480 }} />
+            <div id="creem-checkout" className="mx-auto h-[820px] w-full max-w-[560px] [&>iframe]:block [&>iframe]:!h-full [&>iframe]:!w-full" />
             <div className="paddle-checkout-frame" />
           </div>
         )}
