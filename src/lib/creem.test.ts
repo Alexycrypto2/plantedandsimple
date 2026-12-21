@@ -10,12 +10,18 @@ describe('Creem offers', () => {
     expect(creemOfferKey(['cookbook', 'prep', 'kit'])).toBe('complete');
     expect(creemOfferKey(['cookbook', 'prep', 'kit'], true)).toBe('complete_recovery');
   });
-  it('uses known PDF products and env products for prep/bundles', () => {
+  it('uses hardcoded product defaults with env override allowed', () => {
     expect(creemProductId('cookbook', {})).toBe('prod_7U7dEQnhcdpUFhYfPnylgg');
     expect(creemProductId('kit', {})).toBe('prod_7LipmjAa0a0hxnE9DAlMCu');
-    expect(creemProductId('prep', {})).toBeUndefined();
-    expect(creemProductId('prep', { CREEM_PRODUCT_PREP: 'prod_prep' })).toBe('prod_prep');
+    expect(creemProductId('prep', {})).toBe('prod_5sqxXp12MFZnDClEDJcUI1');
+    expect(creemProductId('cookbook_prep', {})).toBe('prod_6HZKp2FQDLa4lmi0vbr8kQ');
+    expect(creemProductId('cookbook_kit', {})).toBe('prod_3RTT10LlLzr8D3GFVVlMS6');
+    expect(creemProductId('prep_kit', {})).toBe('prod_1tsOapPWjYGFV4HtRksHks');
+    expect(creemProductId('complete', {})).toBe('prod_5O6cdSPAaFzSAzjsTphXIr');
+    expect(creemProductId('complete_recovery', {})).toBe('prod_65YK1TZNazpAq9s99flOrw');
+    expect(creemProductId('prep', { CREEM_PRODUCT_PREP: ' prod_prep ' })).toBe('prod_prep');
     expect(productsForCreemProductId('prod_prep', { CREEM_PRODUCT_PREP: 'prod_prep' })).toEqual(['prep']);
+    expect(productsForCreemProductId('prod_5sqxXp12MFZnDClEDJcUI1', { CREEM_PRODUCT_PREP: 'prod_prep' })).toEqual(['prep']);
   });
 });
 
