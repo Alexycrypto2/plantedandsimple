@@ -10,7 +10,12 @@ export { EventName };
 
 export type PaddleEnv = "sandbox" | "live";
 
-const GATEWAY_BASE_URL = "https://connector-gateway.lovable.dev/paddle";
+// Direct Paddle API — no Lovable connector gateway. The account's own
+// PADDLE_LIVE_API_KEY / PADDLE_SANDBOX_API_KEY authenticate every call.
+const API_BASE_URL: Record<PaddleEnv, string> = {
+  live: "https://api.paddle.com",
+  sandbox: "https://sandbox-api.paddle.com",
+};
 
 export function getConnectionApiKey(env: PaddleEnv): string {
   return env === "sandbox"
@@ -19,15 +24,8 @@ export function getConnectionApiKey(env: PaddleEnv): string {
 }
 
 export function getPaddleClient(env: PaddleEnv): Paddle {
-  const connectionApiKey = getConnectionApiKey(env);
-  const lovableApiKey = getEnv("LOVABLE_API_KEY");
-
-  return new Paddle(connectionApiKey, {
-    environment: GATEWAY_BASE_URL as unknown as Environment,
-    customHeaders: {
-      "X-Connection-Api-Key": connectionApiKey,
-      "Lovable-API-Key": lovableApiKey,
-    },
+  return new Paddle(getConnectionApiKey(env), {
+    environment: env === "sandbox" ? Environment.Sandbox : Environment.Production,
   });
 }
 
@@ -36,14 +34,11 @@ export async function gatewayFetch(
   path: string,
   init?: RequestInit,
 ): Promise<Response> {
-  const connectionApiKey = getConnectionApiKey(env);
-  const lovableApiKey = getEnv("LOVABLE_API_KEY");
-  return fetch(`${GATEWAY_BASE_URL}${path}`, {
+  return fetch(`${API_BASE_URL[env]}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
-      "X-Connection-Api-Key": connectionApiKey,
-      "Lovable-API-Key": lovableApiKey,
+      Authorization: `Bearer ${getConnectionApiKey(env)}`,
       ...init?.headers,
     },
   });

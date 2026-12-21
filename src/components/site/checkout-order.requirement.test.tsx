@@ -7,7 +7,7 @@ import type { PackageId } from '@/lib/bundle-offers';
 afterEach(cleanup);
 function Page({ recovery = false }: { recovery?: boolean }) {
   const [selected, setSelected] = useState<PackageId[]>(['cookbook']);
-  return <CheckoutOrder selected={selected} prices={{ cookbook: 999, prep: 2700, kit: 399 }} onChange={setSelected} recovery={recovery} />;
+  return <CheckoutOrder selected={selected} prices={{ cookbook: 999, prep: 2700, kit: 499 }} onChange={setSelected} recovery={recovery} />;
 }
 describe('One product has no extra discount, two have a discount and all packages cost $30.99', () => {
   it('A cookbook buyer pays the current individual price without an extra discount', () => {
