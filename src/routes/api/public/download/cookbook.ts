@@ -33,6 +33,23 @@ export const Route = createFileRoute("/api/public/download/cookbook")({
           );
         }
 
+        if (url.searchParams.get("provider") === "creem") {
+          const { verifyCreemCheckout } = await import("@/lib/creem.server");
+          const info = await verifyCreemCheckout(transactionId);
+          let ok = info.paid && info.products.includes("cookbook");
+          if (!ok) {
+            try {
+              const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+              const { data } = await supabaseAdmin.from("cookbook_downloads").select("id").eq("stripe_session_id", transactionId).maybeSingle();
+              ok = Boolean(data);
+            } catch { /* ignore */ }
+          }
+          if (!ok) return json({ error: "Payment not completed. Access denied." }, { status: 402 });
+          const { fetchPaidPdf } = await import("@/lib/paid-pdf.server");
+          const pdfRes = await fetchPaidPdf("cookbook/30-high-protein-plant-based-meals.pdf", buildAssetUrl(request));
+          if (!pdfRes?.ok || !pdfRes.body) return json({ error: "Cookbook file is temporarily unavailable." }, { status: 502 });
+          return new Response(pdfRes.body, { status: 200, headers: { "Content-Type": "application/pdf", "Content-Disposition": 'attachment; filename="30-High-Protein-Plant-Based-Meals.pdf"', "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" } });
+        }
         // 1. Verify the transaction with Paddle on every request — the
         //    source of truth is Paddle, not a local cache. Blocks direct
         //    access without a real, paid Paddle checkout transaction.

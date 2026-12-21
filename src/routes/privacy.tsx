@@ -72,14 +72,10 @@ function PrivacyPage() {
       <h2>3. How we share data</h2>
       <ul>
         <li>
-          <strong>Creem (Merchant of Record for standalone PDF products)</strong> — handles
-          checkout, payment processing, invoicing, tax compliance, refunds, and
-          download delivery for the standalone cookbook and planning kit.
+          <strong>Creem (Merchant of Record)</strong> — handles checkout, payment processing, invoicing, tax compliance, refunds, and download delivery for cookbook, planning kit, Meal Prep app and bundle orders sold through Creem.
         </li>
         <li>
-          <strong>Paddle.com Market Ltd. (Merchant of Record for the Meal Prep app and bundles)</strong> — handles
-          checkout, payment processing, invoicing, tax compliance, refunds, and
-          related customer service for those products. See Paddle's{" "}
+          <strong>Paddle.com Market Ltd. (fallback Merchant of Record)</strong> — handles checkout, payment processing, invoicing, tax compliance, refunds, and related customer service for any orders sold through Paddle. See Paddle's{" "}
           <a
             href="https://www.paddle.com/legal/privacy"
             target="_blank"
