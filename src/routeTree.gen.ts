@@ -67,6 +67,7 @@ import { Route as ApiPublicDownloadPlanningKitRouteImport } from './routes/api/p
 import { Route as ApiPublicImgSplatRouteImport } from './routes/api/public/img/$'
 import { Route as ApiPublicOauthRegisterRouteImport } from './routes/api/public/oauth/register'
 import { Route as ApiPublicOauthTokenRouteImport } from './routes/api/public/oauth/token'
+import { Route as ApiPublicPaymentsCreemWebhookRouteImport } from './routes/api/public/payments/creem-webhook'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicPinterestPublishDueRouteImport } from './routes/api/public/pinterest/publish-due'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -383,6 +384,12 @@ const ApiPublicOauthTokenRoute = ApiPublicOauthTokenRouteImport.update({
   path: '/api/public/oauth/token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPaymentsCreemWebhookRoute =
+  ApiPublicPaymentsCreemWebhookRouteImport.update({
+    id: '/api/public/payments/creem-webhook',
+    path: '/api/public/payments/creem-webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -493,6 +500,7 @@ export interface FileRoutesByFullPath {
   '/api/public/img/$': typeof ApiPublicImgSplatRoute
   '/api/public/oauth/register': typeof ApiPublicOauthRegisterRoute
   '/api/public/oauth/token': typeof ApiPublicOauthTokenRoute
+  '/api/public/payments/creem-webhook': typeof ApiPublicPaymentsCreemWebhookRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/pinterest/publish-due': typeof ApiPublicPinterestPublishDueRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -557,6 +565,7 @@ export interface FileRoutesByTo {
   '/api/public/img/$': typeof ApiPublicImgSplatRoute
   '/api/public/oauth/register': typeof ApiPublicOauthRegisterRoute
   '/api/public/oauth/token': typeof ApiPublicOauthTokenRoute
+  '/api/public/payments/creem-webhook': typeof ApiPublicPaymentsCreemWebhookRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/pinterest/publish-due': typeof ApiPublicPinterestPublishDueRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -627,6 +636,7 @@ export interface FileRoutesById {
   '/api/public/img/$': typeof ApiPublicImgSplatRoute
   '/api/public/oauth/register': typeof ApiPublicOauthRegisterRoute
   '/api/public/oauth/token': typeof ApiPublicOauthTokenRoute
+  '/api/public/payments/creem-webhook': typeof ApiPublicPaymentsCreemWebhookRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/pinterest/publish-due': typeof ApiPublicPinterestPublishDueRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -697,6 +707,7 @@ export interface FileRouteTypes {
     | '/api/public/img/$'
     | '/api/public/oauth/register'
     | '/api/public/oauth/token'
+    | '/api/public/payments/creem-webhook'
     | '/api/public/payments/webhook'
     | '/api/public/pinterest/publish-due'
     | '/lovable/email/auth/preview'
@@ -761,6 +772,7 @@ export interface FileRouteTypes {
     | '/api/public/img/$'
     | '/api/public/oauth/register'
     | '/api/public/oauth/token'
+    | '/api/public/payments/creem-webhook'
     | '/api/public/payments/webhook'
     | '/api/public/pinterest/publish-due'
     | '/lovable/email/auth/preview'
@@ -830,6 +842,7 @@ export interface FileRouteTypes {
     | '/api/public/img/$'
     | '/api/public/oauth/register'
     | '/api/public/oauth/token'
+    | '/api/public/payments/creem-webhook'
     | '/api/public/payments/webhook'
     | '/api/public/pinterest/publish-due'
     | '/lovable/email/auth/preview'
@@ -881,6 +894,7 @@ export interface RootRouteChildren {
   ApiPublicImgSplatRoute: typeof ApiPublicImgSplatRoute
   ApiPublicOauthRegisterRoute: typeof ApiPublicOauthRegisterRoute
   ApiPublicOauthTokenRoute: typeof ApiPublicOauthTokenRoute
+  ApiPublicPaymentsCreemWebhookRoute: typeof ApiPublicPaymentsCreemWebhookRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   ApiPublicPinterestPublishDueRoute: typeof ApiPublicPinterestPublishDueRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -1299,6 +1313,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicOauthTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/payments/creem-webhook': {
+      id: '/api/public/payments/creem-webhook'
+      path: '/api/public/payments/creem-webhook'
+      fullPath: '/api/public/payments/creem-webhook'
+      preLoaderRoute: typeof ApiPublicPaymentsCreemWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -1505,6 +1526,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicImgSplatRoute: ApiPublicImgSplatRoute,
   ApiPublicOauthRegisterRoute: ApiPublicOauthRegisterRoute,
   ApiPublicOauthTokenRoute: ApiPublicOauthTokenRoute,
+  ApiPublicPaymentsCreemWebhookRoute: ApiPublicPaymentsCreemWebhookRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   ApiPublicPinterestPublishDueRoute: ApiPublicPinterestPublishDueRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,

@@ -26,17 +26,16 @@ function RefundPage() {
       <h2>2. How to request a refund</h2>
       <p>
         Refunds are processed by the Merchant of Record for your order:
-        <strong> Creem</strong> for standalone cookbook and planning-kit PDF
-        orders, and <strong>Paddle</strong> for Meal Prep app and bundle
-        orders. To request a refund:
+        <strong> Creem</strong> for Creem orders, and <strong>Paddle</strong>
+        for any fallback Paddle orders. To request a refund:
       </p>
       <ul>
         <li>
-          For a Creem PDF order, use the receipt or customer-portal link Creem
+          For a Creem order, use the receipt or customer-portal link Creem
           emailed you, or email us and we will process the request through Creem.
         </li>
         <li>
-          For a Paddle app or bundle order, visit{" "}
+          For a Paddle order, visit{" "}
           <a
             href="https://paddle.net"
             target="_blank"

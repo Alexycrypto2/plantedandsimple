@@ -7,12 +7,14 @@ import cookbookMockup from "@/assets/cookbook-mockup.jpg";
 import kitCover from "@/assets/kit-page-1.jpg";
 import prepSystemCover from "@/assets/prep-system-cover.jpg";
 import { verifyCookbookPayment } from "@/lib/payments.functions";
+import { verifyCreemPayment } from "@/lib/creem.functions";
 import { getPaddleEnvironment } from "@/lib/paddle";
 import { ReviewForm } from "@/components/ReviewForm";
 import { BundleDownloads } from '@/components/site/BundleDownloads';
 import type { PackageId } from '@/lib/bundle-offers';
 
-function downloadUrl(transactionId: string): string {
+function downloadUrl(transactionId: string, provider?: string): string {
+  if (provider === "creem") return `/api/public/download/cookbook?session_id=${encodeURIComponent(transactionId)}&provider=creem`;
   const env = getPaddleEnvironment();
   return `/api/public/download/cookbook?session_id=${encodeURIComponent(
     transactionId,
@@ -24,8 +26,11 @@ export const Route = createFileRoute("/thank-you")({
   ssr: false,
   validateSearch: (
     search: Record<string, unknown>,
-  ): { _ptxn?: string; demo?: "cookbook" | "prep" | "kit" } => ({
+  ): { _ptxn?: string; demo?: "cookbook" | "prep" | "kit"; provider?: string; checkout_id?: string; order_id?: string } => ({
     _ptxn: typeof search._ptxn === "string" ? search._ptxn : undefined,
+    provider: typeof search.provider === "string" ? search.provider : undefined,
+    checkout_id: typeof search.checkout_id === "string" ? search.checkout_id : undefined,
+    order_id: typeof search.order_id === "string" ? search.order_id : undefined,
     demo:
       search.demo === "cookbook" || search.demo === "prep" || search.demo === "kit"
         ? search.demo
@@ -62,7 +67,8 @@ type State =
   | { status: "no_session" };
 
 function ThankYou() {
-  const { _ptxn: transactionId, demo } = Route.useSearch();
+  const { _ptxn: paddleTxn, demo, provider, checkout_id, order_id } = Route.useSearch();
+  const transactionId = provider === "creem" ? (checkout_id ?? order_id) : paddleTxn;
   // Preview-only layout: download links still verify a real payment server-side.
   const [state, setState] = useState<State>(
     demo
@@ -77,9 +83,15 @@ function ThankYou() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await verifyCookbookPayment({
-          data: { transactionId, environment: getPaddleEnvironment() },
-        });
+        const res = provider === "creem"
+          ? await verifyCreemPayment({ data: { checkoutId: transactionId } }).then((r) => ({
+              paid: r.paid, email: r.email, reason: r.paid ? undefined : (r as any).reason,
+              product: (!r.paid ? "cookbook" : r.products.length > 1 ? "bundle" : r.products[0]) as "cookbook" | "prep" | "kit" | "bundle",
+              products: r.products,
+            }))
+          : await verifyCookbookPayment({
+              data: { transactionId, environment: getPaddleEnvironment() },
+            });
         if (cancelled) return;
         if (res.paid) {
           trackPurchaseConversion(transactionId, res.product);
@@ -105,7 +117,7 @@ function ThankYou() {
     return () => {
       cancelled = true;
     };
-  }, [transactionId, demo]);
+  }, [transactionId, demo, provider]);
 
   return (
     <div className="min-h-screen bg-cream font-sans text-charcoal">
@@ -127,6 +139,7 @@ function ThankYou() {
               transactionId={state.transactionId}
               product={state.product}
               products={state.products ?? []}
+              provider={provider}
             />
           )}
           {state.status === "unpaid" && <UnpaidView reason={state.reason} />}
@@ -167,24 +180,28 @@ function PaidView({
   transactionId,
   product,
   products,
+  provider,
 }: {
   email: string | null;
   transactionId: string;
   product: "cookbook" | "prep" | "kit" | "bundle";
   products: PackageId[];
+  provider?: string;
 }) {
-  if (product === 'bundle') return <BundleDownloads products={products} transactionId={transactionId} />;
+  if (product === 'bundle') return <BundleDownloads products={products} transactionId={transactionId} provider={provider} />;
   if (product === "prep") return <PrepPaidView email={email} />;
-  if (product === "kit") return <KitPaidView email={email} transactionId={transactionId} />;
-  return <CookbookPaidView email={email} transactionId={transactionId} />;
+  if (product === "kit") return <KitPaidView email={email} transactionId={transactionId} provider={provider} />;
+  return <CookbookPaidView email={email} transactionId={transactionId} provider={provider} />;
 }
 
 function CookbookPaidView({
   email,
   transactionId,
+  provider,
 }: {
   email: string | null;
   transactionId: string;
+  provider?: string;
 }) {
   const [showReview, setShowReview] = useState(false);
   return (
@@ -229,7 +246,7 @@ function CookbookPaidView({
       />
 
       <a
-        href={downloadUrl(transactionId)}
+        href={downloadUrl(transactionId, provider)}
         className="mt-10 inline-flex items-center justify-center gap-2 rounded-full bg-forest px-10 py-5 text-lg font-bold text-cream shadow-xl transition-all hover:-translate-y-0.5 hover:bg-forest-deep"
       >
         ⬇ Download PDF
@@ -458,8 +475,8 @@ function NoSessionView() {
   );
 }
 
-function KitPaidView({ email, transactionId }: { email: string | null; transactionId: string }) {
-  const href = `/api/public/download/planning-kit?session_id=${encodeURIComponent(transactionId)}&env=${getPaddleEnvironment()}`;
+function KitPaidView({ email, transactionId, provider }: { email: string | null; transactionId: string; provider?: string }) {
+  const href = provider === "creem" ? `/api/public/download/planning-kit?session_id=${encodeURIComponent(transactionId)}&provider=creem` : `/api/public/download/planning-kit?session_id=${encodeURIComponent(transactionId)}&env=${getPaddleEnvironment()}`;
   return (
     <>
       <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-sage">Payment confirmed</p>

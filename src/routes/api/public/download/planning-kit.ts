@@ -14,6 +14,16 @@ export const Route = createFileRoute("/api/public/download/planning-kit")({
         const environment: PaddleEnv = url.searchParams.get("env") === "live" ? "live" : "sandbox";
         if (!tx || !/^[a-zA-Z0-9_]+$/.test(tx)) return json({ error: "Missing or invalid transaction id" }, 400);
 
+        if (url.searchParams.get("provider") === "creem") {
+          const { verifyCreemCheckout } = await import("@/lib/creem.server");
+          const info = await verifyCreemCheckout(tx);
+          if (!(info.paid && info.products.includes("kit"))) return json({ error: "Payment not completed. Access denied." }, 402);
+          const u2 = new URL(request.url);
+          const { fetchPaidPdf } = await import("@/lib/paid-pdf.server");
+          const pdf2 = await fetchPaidPdf("planning-kit/planning-kit.pdf", `${u2.protocol}//${u2.host}${kitAsset.url}`);
+          if (!pdf2?.ok || !pdf2.body) return json({ error: "File temporarily unavailable." }, 502);
+          return new Response(pdf2.body, { status: 200, headers: { "Content-Type": "application/pdf", "Content-Disposition": 'attachment; filename="Plant-and-Simple-Weekly-Meal-Planning-Kit.pdf"', "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" } });
+        }
         try {
           const res = await gatewayFetch(environment, `/transactions/${encodeURIComponent(tx)}`);
           if (!res.ok) return json({ error: `Payment verification failed (${res.status}).` }, 403);

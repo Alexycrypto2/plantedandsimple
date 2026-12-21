@@ -9,6 +9,7 @@ import { preparePackageCheckout } from '@/lib/payments.functions';
 import { PACKAGES, type PackageId } from '@/lib/bundle-offers';
 import { CheckoutOrder } from '@/components/site/CheckoutOrder';
 import { creemLinkForSlug } from '@/lib/creem-links';
+import { createCreemCheckoutSession } from '@/lib/creem.functions';
 import { Button } from '@/components/ui/button';
 import { ShieldCheck, Download, LockKeyhole } from 'lucide-react';
 
@@ -75,6 +76,34 @@ function CheckoutPage() {
         setPhase("error");
         setMessage("This product isn't ready for sale yet — its price hasn't been configured.");
         return;
+      }
+      // Creem embedded checkout first (buyer stays on our site, upsell/downsell
+      // and bundles preserved). Fail-safe: missing API key/product or API error
+      // falls back to the current Creem payment link / Paddle flow below.
+      if (base && selected.length) {
+        try {
+          const creem = await createCreemCheckoutSession({ data: { products: selected, recovery, ref } });
+          if (creem.mode === 'embedded') {
+            await loadCreemEmbed();
+            if (cancelled || opened.current) return;
+            opened.current = true;
+            const mountEl = document.getElementById('creem-checkout');
+            if (mountEl && (window as any).Creem?.mount) {
+              (window as any).Creem.mount({
+                checkoutUrl: creem.checkoutUrl,
+                container: '#creem-checkout',
+                theme: 'light',
+                onReady: () => { if (!cancelled) setPhase('ready'); },
+                onComplete: (detail: any) => {
+                  const id = detail?.checkoutId ?? '';
+                  window.location.assign(`/thank-you?provider=creem${id ? `&checkout_id=${encodeURIComponent(id)}` : ''}`);
+                },
+              });
+              void trackEvent("checkout_start", { refSlug: slug ?? null, metadata: { price, surface: "checkout_page_creem" } });
+              return;
+            }
+          }
+        } catch { /* fall through to fallback */ }
       }
       const standaloneCreem = selected.length === 1 && base && base.id !== 'prep' ? creemLinkForSlug(base.slug) : undefined;
       if (standaloneCreem) {
@@ -197,6 +226,7 @@ function CheckoutPage() {
                 <p className="text-sm text-charcoal/60">Opening secure checkout…</p>
               </div>
             )}
+            <div id="creem-checkout" style={{ minHeight: 480 }} />
             <div className="paddle-checkout-frame" />
           </div>
         )}
@@ -210,4 +240,18 @@ function CheckoutPage() {
       </section>
     </SiteLayout>
   );
+}
+
+let creemEmbedPromise: Promise<void> | null = null;
+function loadCreemEmbed(): Promise<void> {
+  if ((window as any).Creem) return Promise.resolve();
+  creemEmbedPromise ??= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://www.creem.io/embed.js';
+    script.defer = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('Failed to load Creem embed'));
+    document.head.appendChild(script);
+  });
+  return creemEmbedPromise;
 }

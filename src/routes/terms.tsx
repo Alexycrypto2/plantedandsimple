@@ -40,15 +40,14 @@ function TermsPage() {
 
       <h2>4. Payments — Creem and Paddle as Merchants of Record</h2>
       <p>
-        Standalone PDF products — <em>30 High-Protein Plant-Based Meals</em> and
-        the Weekly Meal Planning Kit — are sold through <strong>Creem</strong>,
-        which is the Merchant of Record for those orders and handles checkout,
+        Our digital products — cookbook, Weekly Meal Planning Kit, Meal Prep
+        &amp; Kitchen System and bundles — are sold through <strong>Creem</strong>,
+        which is the Merchant of Record for Creem orders and handles checkout,
         payment processing, tax, invoicing, download delivery and refunds.
       </p>
       <p>
-        The Meal Prep &amp; Kitchen System and bundles that include it are sold
-        through <strong>Paddle.com</strong>, which is the Merchant of Record
-        for those orders. Payment, billing, tax, cancellation, and refund
+        Some orders may be sold through <strong>Paddle.com</strong> as a fallback,
+        which is the Merchant of Record for those orders. Payment, billing, tax, cancellation, and refund
         mechanics for Paddle orders are governed by Paddle's{" "}
         <a
           href="https://www.paddle.com/legal/checkout-buyer-terms"
