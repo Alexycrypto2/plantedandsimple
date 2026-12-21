@@ -25,7 +25,7 @@ export function getConnectionApiKey(env: PaddleEnv): string {
 
 export function getPaddleClient(env: PaddleEnv): Paddle {
   return new Paddle(getConnectionApiKey(env), {
-    environment: env === "sandbox" ? Environment.Sandbox : Environment.Production,
+    environment: env === "sandbox" ? Environment.sandbox : Environment.production,
   });
 }
 
