@@ -53,12 +53,12 @@ export async function renderImageSafe(
 }
 
 export const FRAMING = {
-  hero: "wide 1.9:1 landscape hero composition, generous negative space, safe social crop",
-  section: "3:2 landscape composition, close editorial crop",
-  flatlay: "overhead 4:5 flat-lay of raw ingredients arranged with intention",
+  hero: "vertical 2:3 blog hero composition, realistic home smartphone photo, plain counter, window daylight",
+  section: "vertical 4:5 composition, realistic imperfect home smartphone photo of the exact finished dish, plain counter, window daylight, matte natural texture, no props or linen",
+  flatlay: "overhead 4:5 home smartphone photo of the ingredients in plain bowls on a plain counter, window daylight, not styled",
   step: "45-degree editorial close-up of the food at this exact cooking stage, focused on its visible texture in a believable home kitchen",
-  finished: "45-degree hero angle of the finished plated dish",
-  pin: "vertical 2:3 Pinterest composition (1000x1500), tall frame, clean empty space at the top third for a text overlay",
+  finished: "vertical 4:5 realistic home smartphone photo of the finished dish on a plain plate, plain counter, window daylight",
+  pin: "vertical 9:16 Pinterest composition (1000x1778), realistic home smartphone food photo, clean white space for a bold headline, no text in the image",
   social: "1.91:1 landscape social sharing composition, subject center-left",
 } as const;
 

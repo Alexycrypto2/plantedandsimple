@@ -7,7 +7,7 @@ import {
   CONTENT_GOALS,
   type Research,
 } from "@/lib/ai/blog-studio.functions";
-import { BLOG_FORMATS, BLOG_FORMAT_LIST, detectBlogFormat, type BlogFormatId } from "@/lib/ai/blog-formats";
+import { BLOG_FORMATS, BLOG_TYPE_LIST, detectBlogFormat, type BlogFormatId } from "@/lib/ai/blog-formats";
 
 const card = "rounded-2xl border border-forest/10 bg-white p-5 shadow-sm";
 const input =
@@ -300,11 +300,14 @@ export function BlogStudioPanel() {
                 </p>
                 <select className="rounded-lg border border-forest/20 bg-white px-2 py-1 text-xs" value={formatPick} onChange={(e) => setFormatPick(e.target.value as BlogFormatId | "auto")}>
                   <option value="auto">Auto-detect</option>
-                  {BLOG_FORMAT_LIST.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+                  {BLOG_TYPE_LIST.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
                 </select>
               </div>
-              <p className="mt-2 text-[11px] text-charcoal/50">
-                Up to {format.sectionPhotos} in-article photos ({format.photos}), plus the hero{format.includeRecipe ? ", recipe" : ""} and Pinterest shots.
+              <p className="mt-2 text-[11px] leading-relaxed text-charcoal/50">
+                {format.description} {format.intent}
+              </p>
+              <p className="mt-1 text-[11px] text-charcoal/50">
+                Up to {format.sectionPhotos} in-article photos ({format.photos}), plus the 2:3 hero{format.includeRecipe ? ", recipe" : ""} and 9:16 Pinterest shot. Quality checklist runs before the draft returns.
               </p>
             </div>
           </div>

@@ -1,6 +1,7 @@
 import { generateText, NoObjectGeneratedError, Output } from "ai";
 import { z } from "zod";
 import { textModel, describeAiError } from "./gateway.server";
+import { titleItemCount } from "./blog-formats";
 
 export const QUALITY_THRESHOLD = 78;
 
@@ -47,6 +48,14 @@ export function mechanicalIssues(opts: {
   if (opts.primaryKeyword && !lower.includes(opts.primaryKeyword.toLowerCase())) {
     issues.push(`Primary keyword "${opts.primaryKeyword}" never appears in the body.`);
   }
+  if (/\b\d+\s?g\s+(of\s+)?protein\b/i.test(text)) issues.push("Protein gram claim in the copy — remove it (high-protein wording only).");
+  if (/#[a-z][a-z0-9_]+/i.test(text)) issues.push("Hashtag found in blog copy — remove hashtags.");
+  if (/\b(I tested|we tested|my family (loved|asked)|readers (love|say)|studies show|research shows)\b/i.test(text)) issues.push("Invented testing/story/study claim — remove anything not supplied.");
+  const promised = titleItemCount(opts.title);
+  if (promised) {
+    const numbered = (opts.html.match(/<h2[^>]*>\s*\d+[.)]/gi) ?? []).length;
+    if (numbered && numbered !== promised) issues.push(`Title promises ${promised} items but ${numbered} numbered sections found.`);
+  }
   const paras = opts.html.match(/<p[^>]*>(.*?)<\/p>/gs) ?? [];
   const longParas = paras.filter((p) => p.replace(/<[^>]+>/g, "").split(" ").length > 90).length;
   if (longParas > 1) issues.push(`${longParas} paragraphs are walls of text (90+ words).`);
@@ -83,7 +92,7 @@ Word count: ${mech.words}
 Draft:
 """${body}"""
 
-Score 0-100 for: clarity (is every sentence useful and easy to follow), seo (keyword coverage, headings, meta, intent match), originality (does it say anything a generic AI post would not), readability (rhythm, paragraph length, scannability).
+Fail originality below 60 if sections could sit unchanged in any vegan blog, if value extras (swaps/storage/timing/mistakes) are missing where they fit, or if the intro does not name the reader problem. Score 0-100 for: clarity (is every sentence useful and easy to follow), seo (keyword coverage, headings, meta, intent match), originality (does it say anything a generic AI post would not), readability (rhythm, paragraph length, scannability).
 problems: the concrete faults, each with the exact fix. rewrite_brief: instructions a writer could follow to fix the draft in one pass. Return JSON only.`,
     });
     out = res.output;
