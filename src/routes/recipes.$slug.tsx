@@ -103,7 +103,7 @@ function RecipeDetail() {
           <RecipeToolbar title={r.title} image={r.hero_image_url} path={`/recipes/${r.slug}`} pinText={r.pinterest_description || r.seo_description || r.description} steps={r.instructions ?? []} groups={r.ingredients ?? []} />
         </header>
 
-        <MediaImage src={r.hero_image_url} alt={r.title} ratio="aspect-[9/16]" className="mx-auto mt-5 w-full max-w-[440px] rounded-2xl sm:mt-10 sm:rounded-[2rem]" priority />
+        <MediaImage src={r.hero_image_url} alt={r.title} ratio="aspect-[4/5]" className="mx-auto mt-5 w-full max-w-[440px] rounded-2xl sm:mt-10 sm:rounded-[2rem]" priority />
 
         {r.description ? <p className="mt-10 text-lg leading-relaxed text-charcoal/75">{r.description}</p> : null}
 

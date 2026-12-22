@@ -410,7 +410,7 @@
   margin-inline: auto;
   border-radius: 1.75rem;
   display: block;
-  aspect-ratio: 9 / 16;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
   background: color-mix(in oklab, var(--color-sage, #7fa77a) 12%, transparent);
   box-shadow: 0 24px 60px -32px rgba(30, 63, 39, 0.45);
