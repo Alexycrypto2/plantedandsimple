@@ -1,4 +1,5 @@
 import { sanitizeBlogHtml } from "./content-sanitize";
+import { cfImageHtml } from "@/lib/cf-image";
 
 /** Reader-facing cleanup of saved blog HTML (does not change stored content). */
 export function cleanBlogHtml(html: string): string {
@@ -7,7 +8,7 @@ export function cleanBlogHtml(html: string): string {
   out = out.replace(/href=(["'])(?:https?:\/\/(?:www\.)?plantedandsimple\.com)?\/free-cookbook\/?\1/gi, 'href=$1/free$1');
   // Drop in-article promo boxes: the page already shows one mid-article card and one end card.
   out = out.replace(/<aside\b[^>]*class=(["'])[^"']*\barticle-(?:cta|product)\b[^"']*\1[^>]*>[\s\S]*?<\/aside>/gi, "");
-  return layoutRecipeItems(out);
+  return cfImageHtml(layoutRecipeItems(out));
 }
 
 function addClass(tag: string, cls: string): string {
