@@ -7,7 +7,59 @@ export function cleanBlogHtml(html: string): string {
   out = out.replace(/href=(["'])(?:https?:\/\/(?:www\.)?plantedandsimple\.com)?\/free-cookbook\/?\1/gi, 'href=$1/free$1');
   // Drop in-article promo boxes: the page already shows one mid-article card and one end card.
   out = out.replace(/<aside\b[^>]*class=(["'])[^"']*\barticle-(?:cta|product)\b[^"']*\1[^>]*>[\s\S]*?<\/aside>/gi, "");
-  return out;
+  return layoutRecipeItems(out);
+}
+
+function addClass(tag: string, cls: string): string {
+  if (new RegExp(`\\bclass=(["'])[^"']*\\b${cls}\\b`).test(tag)) return tag;
+  if (/\bclass=(["'])/i.test(tag)) return tag.replace(/\bclass=(["'])/i, `class=$1${cls} `);
+  return tag.replace(/^(<\w+)/, `$1 class="${cls}"`);
+}
+
+/**
+ * Roundup layout (Alexy, Dec 22): each recipe item reads name -> photo ->
+ * text -> recipe-link box. Stored HTML is heading -> text -> link -> photo,
+ * so reorder at render time only; stored content is never rewritten.
+ * An item is a heading segment (to the next heading) that carries a
+ * "Get the full ... recipe" link or a numbered "1. Name" heading.
+ */
+export function layoutRecipeItems(html: string): string {
+  // Tag the recipe links so CSS can render them as a full-width box.
+  let out = (html ?? "").replace(
+    /<a\b[^>]*>(\s*(?:<[^>]+>\s*)*Get the full[\s\S]*?recipe\s*(?:→|->|&rarr;)?\s*(?:<\/[^>]+>\s*)*)<\/a>/gi,
+    (all, inner: string) => `${addClass(all.slice(0, all.indexOf(">") + 1), "recipe-link-box")}${inner}</a>`,
+  );
+
+  const headingRe = /<h([23])\b[^>]*>[\s\S]*?<\/h\1>/gi;
+  const headings = [...out.matchAll(headingRe)].filter(
+    (m) => m[0].replace(/<[^>]+>/g, "").trim().length > 0,
+  );
+  if (!headings.length) return out;
+
+  let result = out.slice(0, headings[0].index);
+  for (let i = 0; i < headings.length; i++) {
+    const start = headings[i].index;
+    const end = i + 1 < headings.length ? headings[i + 1].index : out.length;
+    let segment = out.slice(start, end);
+    const heading = headings[i][0];
+    const headingText = heading.replace(/<[^>]+>/g, "").trim();
+    const isItem = segment.includes("recipe-link-box") || /^\d+[.)]\s+\S/.test(headingText);
+    if (isItem) {
+      const openTag = heading.slice(0, heading.indexOf(">") + 1);
+      const tagged = addClass(openTag, "recipe-item-heading") + heading.slice(openTag.length);
+      let rest = segment.slice(heading.length);
+      // Move the item's first photo directly under its name.
+      const fig = /<figure\b[^>]*>[\s\S]*?<\/figure>|<img\b[^>]*>/i.exec(rest);
+      if (fig && rest.slice(0, fig.index).trim().length > 0) {
+        rest = rest.slice(0, fig.index) + rest.slice(fig.index + fig[0].length);
+        segment = `${tagged}\n${fig[0]}\n${rest.replace(/^\s+/, "")}`;
+      } else {
+        segment = tagged + rest;
+      }
+    }
+    result += segment;
+  }
+  return result;
 }
 
 /** List every <img> in the HTML in order. */
