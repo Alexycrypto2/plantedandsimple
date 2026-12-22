@@ -400,7 +400,7 @@ export function BlogEditor({
           </>
         ) : (
           <div className="max-h-[40rem] overflow-y-auto p-4">
-            {value.featured_image_url && <img src={value.featured_image_url} alt="" className="mx-auto mb-4 aspect-[9/16] w-full max-w-[420px] rounded-xl object-cover" />}
+            {value.featured_image_url && <img src={value.featured_image_url} alt="" className="mx-auto mb-4 aspect-[2/3] w-full max-w-[420px] rounded-xl object-cover" />}
             <h1 className="font-display text-3xl italic text-forest-deep">{value.title}</h1>
             <div className="article-body mt-6" dangerouslySetInnerHTML={{ __html: value.content }} />
           </div>
@@ -446,7 +446,7 @@ export function BlogEditor({
           {/* Main photo */}
           <section className="rounded-2xl border border-forest/10 bg-white p-4 shadow-sm">
             <p className="mb-3 text-sm font-semibold text-forest-deep">Main photo</p>
-            <div className="mx-auto aspect-[9/16] w-full max-w-[240px] overflow-hidden rounded-xl bg-forest/5">
+            <div className="mx-auto aspect-[2/3] w-full max-w-[240px] overflow-hidden rounded-xl bg-forest/5">
               {value.featured_image_url ? (
                 <img src={value.featured_image_url} alt="" className="size-full object-cover" />
               ) : (
