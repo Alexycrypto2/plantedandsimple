@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { pageUrl } from "@/lib/seo";
+import { isDuplicateRecipeSlug } from "@/lib/duplicate-redirects";
 
 const escapeXml = (value: string) => value.replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[c] ?? c);
 
@@ -59,7 +60,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/privacy", changefreq: "monthly", priority: "0.3" },
           { path: "/terms", changefreq: "monthly", priority: "0.3" },
           { path: "/refund", changefreq: "monthly", priority: "0.3" },
-          ...recipes.map(slug => ({ path: `/recipes/${encodeURIComponent(slug)}` })),
+          ...recipes.filter(slug => !isDuplicateRecipeSlug(slug)).map(slug => ({ path: `/recipes/${encodeURIComponent(slug)}` })),
           ...posts.map(slug => ({ path: `/blog/${encodeURIComponent(slug)}` })),
           ...products.map(slug => ({ path: `/shop/${encodeURIComponent(slug)}` })),
           ...collections.map(slug => ({ path: `/collections/${encodeURIComponent(slug)}` })),
