@@ -435,6 +435,57 @@
   color: var(--color-forest-deep, #1e3f27);
   margin: 2.25rem 0 0.75rem;
 }
+/* Roundup recipe items (Alexy, Dec 22): the recipe name must be impossible
+   to miss — bold, upright, larger — with its photo directly underneath and
+   the recipe link as a professional full-width box after the text. */
+.article-body h2.recipe-item-heading,
+.article-body h3.recipe-item-heading {
+  font-style: normal;
+  font-weight: 800;
+  font-size: clamp(1.55rem, 5.5vw, 2rem);
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  color: var(--color-forest-deep, #1e3f27);
+  margin: 3.25rem 0 0;
+  scroll-margin-top: 6rem;
+}
+.article-body h2.recipe-item-heading em,
+.article-body h2.recipe-item-heading i,
+.article-body h3.recipe-item-heading em,
+.article-body h3.recipe-item-heading i { font-style: normal; }
+.article-body .recipe-item-heading + .article-figure { margin: 1.1rem auto 1.6rem; }
+.article-body .recipe-item-heading + img { margin-top: 1.1rem; margin-bottom: 1.6rem; }
+.article-body h2:empty, .article-body h3:empty { display: none; }
+.article-body a.recipe-link-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 1.4rem 0 2.25rem;
+  padding: 1.05rem 1.35rem;
+  border-radius: 1rem;
+  background: var(--color-forest, #2a5f3a);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.02rem;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 14px 30px -16px rgba(30, 63, 39, 0.55);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.article-body a.recipe-link-box:hover {
+  background: var(--color-forest-deep, #1e3f27);
+  color: #fff;
+  text-decoration: none;
+}
+.article-body a.recipe-link-box:active { transform: translateY(1px); }
+.article-body a.recipe-link-box:focus-visible {
+  outline: 3px solid var(--color-sage, #7fa77a);
+  outline-offset: 3px;
+}
 .article-body .article-section + .article-section { margin-top: 0; }
 .article-body .article-section > h2:first-child { margin-top: 3.25rem; }
 
