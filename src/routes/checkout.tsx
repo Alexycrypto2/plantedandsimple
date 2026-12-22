@@ -60,6 +60,11 @@ function CheckoutPage() {
   const everReady = useRef(false);
   const opened = useRef(false);
 
+  // Warm the all-three bundle session immediately (in parallel with the
+  // first checkout), not only after idle — "Get all three" was the slow
+  // path because its session only started on click.
+  useEffect(() => { warmCreemCheckout(['cookbook', 'prep', 'kit'], { ref }); }, [ref]);
+
   useEffect(() => {
     const leaving = (event: MouseEvent) => {
       if (event.clientY > 8 || event.relatedTarget || recoveryShown.current || !base) return;

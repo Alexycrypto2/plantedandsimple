@@ -12,10 +12,6 @@ import { SiteLayout } from "@/components/SiteLayout";
 import { Reveal, SectionHeader, MediaImage, EditorialCard } from "@/components/site/primitives";
 import { FlagshipWithCompanions, FLAGSHIP_SLUG, productImage } from "@/components/site/ProductFamily";
 import heroEditorial from "@/assets/hero-editorial.jpg";
-import heroRotation2 from "@/assets/hero-rotation-2.jpg";
-import heroRotation4 from "@/assets/hero-rotation-4.jpg";
-import heroRotation5 from "@/assets/hero-rotation-5.jpg";
-import heroRotation6 from "@/assets/hero-rotation-6.jpg";
 import { listPublishedProducts, type PublicProduct } from "@/lib/products.functions";
 import { listPublishedPosts, type PublicPost } from "@/lib/blog.functions";
 import { getHomepage, listCollections, listPublishedRecipes } from "@/lib/library/library.functions";
@@ -69,8 +65,11 @@ export const Route = createFileRoute("/")({
       reviews,
     };
   },
-  head: () => ({
-    ...withImage(pageHead("/", "Easy High Protein Vegan Meals & Recipes | Planted & Simple", "Easy high protein vegan meals ready in 20–30 minutes: tofu, tempeh, lentil and chickpea recipes with estimated protein values, a free 12-recipe guide and meal prep cookbooks."), `${SITE_URL}/og-image.jpg`),
+  head: () => {
+    const base = withImage(pageHead("/", "Easy High Protein Vegan Meals & Recipes | Planted & Simple", "Easy high protein vegan meals ready in 20–30 minutes: tofu, tempeh, lentil and chickpea recipes with estimated protein values, a free 12-recipe guide and meal prep cookbooks."), `${SITE_URL}/og-image.jpg`);
+    return {
+    ...base,
+    links: [...base.links, { rel: "preload", as: "image", href: heroEditorial, fetchPriority: "high" }],
     scripts: [
       jsonLd({ "@context": "https://schema.org", "@type": "Organization", name: SITE_NAME, url: SITE_URL, email: "support@plantedandsimple.com" }),
       jsonLd({
@@ -78,7 +77,8 @@ export const Route = createFileRoute("/")({
         potentialAction: { "@type": "SearchAction", target: `${SITE_URL}/search?q={search_term_string}`, "query-input": "required name=search_term_string" },
       }),
     ],
-  }),
+    };
+  },
 });
 
 const ICONS: Record<string, string> = {
@@ -348,13 +348,16 @@ function Section({ section, data }: { section: HomepageSection; data: LoaderData
     case "featured_products":
       return <ProductsSection section={section} products={data.products} />;
     case "latest_recipes":
-      return <RecipesSection section={section} recipes={data.recipes.slice(6)} />;
+      // Featured recipes above already cover this; a second recipe shelf
+      // only competes with the free-guide path.
+      return null;
     case "latest_blogs":
       return <BlogsSection section={section} posts={data.posts} />;
     case "why_choose":
       return <WhyChoose section={section} items={data.settings["why_choose"]?.items ?? []} />;
     case "newsletter":
-      return <Newsletter section={section} />;
+      // The free-guide strip above is the one email capture on the homepage.
+      return null;
     default:
       return null;
   }
@@ -362,26 +365,24 @@ function Section({ section, data }: { section: HomepageSection; data: LoaderData
 
 function HeroSection({ section }: { section: HomepageSection }) {
   const c = section.config ?? {};
-  const heroImages = [c["image_url"] || heroEditorial, heroRotation2, heroRotation4, heroRotation5, heroRotation6];
+  // One deterministic hero image: server and first paint agree, so the hero
+  // never flashes blank or swaps (and downloads a second image) after mount.
+  const heroImage = (c["image_url"] as string) || heroEditorial;
   const words = ["Confidently", "Creatively", "Simply", "Beautifully"];
-  const [heroIndex, setHeroIndex] = useState(0);
   const [wordIndex, setWordIndex] = useState(0);
 
   useEffect(() => {
-    const bytes = new Uint32Array(1);
-    crypto.getRandomValues(bytes);
-    setHeroIndex(bytes[0] % heroImages.length);
     const timer = window.setInterval(() => setWordIndex((current) => (current + 1) % words.length), 2800);
     return () => window.clearInterval(timer);
-  }, [heroImages.length, words.length]);
+  }, [words.length]);
 
   return (
-    <section className="relative isolate min-h-[calc(100svh-5rem)] overflow-hidden">
+    <section className="relative isolate min-h-[calc(100svh-5rem)] overflow-hidden bg-forest-deep">
       <img
-        src={heroImages[heroIndex]}
+        src={heroImage}
         alt="A plant-based meal styled on a warm linen table"
-        width={1200}
-        height={1600}
+        width={1400}
+        height={933}
         fetchPriority="high"
         decoding="async"
         className="absolute inset-0 -z-10 h-full w-full object-cover transition-opacity duration-700"
@@ -403,16 +404,16 @@ function HeroSection({ section }: { section: HomepageSection }) {
           <p className="mt-7 max-w-2xl text-base leading-relaxed text-cream/80 md:text-lg">{section.subtitle}</p>
         </Reveal>
         <Reveal delay={360}>
-          <div className="mt-9 flex flex-col items-start gap-3 sm:flex-row">
+          <div className="mt-9 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-start">
             <Link
               to={(c["secondary_cta_href"] as string) ?? "/free"}
-              className="rounded-full bg-cream px-9 py-4 text-[11px] font-bold uppercase tracking-[0.22em] text-forest-deep transition hover:bg-white"
+              className="inline-flex min-h-[52px] items-center justify-center rounded-full bg-cream px-9 py-4 text-center text-xs font-bold uppercase tracking-[0.22em] text-forest-deep transition hover:bg-white"
             >
               {c["secondary_cta_label"] ?? "Download Free Recipe Book"}
             </Link>
             <Link
               to={(c["primary_cta_href"] as string) ?? "/shop"}
-              className="rounded-full border border-cream/40 px-9 py-4 text-[11px] font-bold uppercase tracking-[0.22em] text-cream transition hover:bg-cream/10"
+              className="inline-flex min-h-[52px] items-center justify-center rounded-full border border-cream/40 px-9 py-4 text-center text-xs font-bold uppercase tracking-[0.22em] text-cream transition hover:bg-cream/10"
             >
               {c["primary_cta_label"] ?? "Browse Cookbooks"}
             </Link>
@@ -448,7 +449,7 @@ function ProductsSection({ section, products }: { section: HomepageSection; prod
   const flagship = products.find((p) => p.slug === FLAGSHIP_SLUG);
   const rest = products.filter((p) => p.slug !== FLAGSHIP_SLUG && p.slug !== "meal-prep-system" && p.slug !== "planning-kit");
   return (
-    <section className="bg-cream-warm px-6 py-24">
+    <section className="bg-cream-warm px-5 py-14 sm:px-6 md:py-24">
       <div className="mx-auto max-w-7xl">
         <Reveal>
           <SectionHeader
@@ -509,7 +510,7 @@ function RecipesSection({
   const isFeature = variant === "feature";
   const limit = isFeature ? 6 : Number(section.config?.["limit"] ?? 3);
   return (
-    <section className="mx-auto max-w-7xl px-6 py-24">
+    <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6 md:py-24">
       <Reveal>
         <SectionHeader
           eyebrow="Recipes"
@@ -550,7 +551,7 @@ function BlogsSection({ section, posts }: { section: HomepageSection; posts: Pub
   if (!posts.length) return null;
   const limit = Number(section.config?.["limit"] ?? 3);
   return (
-    <section className="bg-cream-warm px-6 py-24">
+    <section className="bg-cream-warm px-5 py-14 sm:px-6 md:py-24">
       <div className="mx-auto max-w-7xl">
         <Reveal>
           <SectionHeader
@@ -576,7 +577,6 @@ function BlogsSection({ section, posts }: { section: HomepageSection; posts: Pub
                 eyebrow={p.category}
                 title={p.title}
                 meta={p.excerpt}
-                ratio="aspect-[3/2]"
               />
             </Reveal>
           ))}
@@ -589,7 +589,7 @@ function BlogsSection({ section, posts }: { section: HomepageSection; posts: Pub
 function WhyChoose({ section, items }: { section: HomepageSection; items: Array<{ icon: string; title: string; body: string }> }) {
   if (!items.length) return null;
   return (
-    <section className="mx-auto max-w-7xl px-6 py-24">
+    <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6 md:py-24">
       <Reveal>
         <SectionHeader eyebrow="Why us" title={section.title && !/prime/i.test(section.title) ? section.title : "Why Planted & Simple"} subtitle={section.subtitle} />
       </Reveal>
@@ -610,21 +610,3 @@ function WhyChoose({ section, items }: { section: HomepageSection; items: Array<
   );
 }
 
-function Newsletter({ section }: { section: HomepageSection }) {
-  return (
-    <section className="px-6 pb-28">
-      <Reveal>
-        <div className="mx-auto max-w-5xl rounded-[2.5rem] bg-forest px-8 py-16 text-center text-cream md:px-16">
-          <h2 className="font-display text-4xl italic md:text-5xl">{section.title ?? "Join the table"}</h2>
-          <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-cream/75">{section.subtitle}</p>
-          <Link
-            to="/free"
-            className="mt-8 inline-flex rounded-full bg-cream px-9 py-4 text-[11px] font-bold uppercase tracking-[0.22em] text-forest-deep transition hover:bg-white"
-          >
-            Get the free recipe guide
-          </Link>
-        </div>
-      </Reveal>
-    </section>
-  );
-}

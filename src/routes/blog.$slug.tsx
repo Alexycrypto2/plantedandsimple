@@ -102,8 +102,8 @@ function PostPage() {
         </p>
         <ShareBar title={post.title} image={post.featured_image_url} />
         {post.featured_image_url && (
-          <div className="mt-5 overflow-hidden rounded-2xl bg-cream-warm sm:mt-10 sm:rounded-[2rem]">
-            <img src={post.featured_image_url} alt={post.title} className="h-full w-full object-cover" />
+          <div className="mx-auto mt-5 aspect-[9/16] w-full max-w-[420px] overflow-hidden rounded-2xl bg-cream-warm sm:mt-10 sm:rounded-[2rem]">
+            <img src={post.featured_image_url} alt={post.title} fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
           </div>
         )}
         {post.excerpt && (
