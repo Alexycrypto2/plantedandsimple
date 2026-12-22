@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ConfirmDelete } from "./ConfirmDelete";
-import { ChefHat, Plus, Trash2, Save, X, Link2, Sparkles, Wand2, ArrowLeft, ExternalLink } from "lucide-react";
+import { ChefHat, Plus, Trash2, Save, X, Link2, Sparkles, Wand2, ArrowLeft, ExternalLink, Eye } from "lucide-react";
 import {
   adminListEntity, adminSaveEntity, adminDeleteEntity,
   adminGetLinks, adminSetLinks, adminLinkableItems,
@@ -328,7 +328,27 @@ export function RecipesSection() {
     return () => window.clearTimeout(timer);
   }, [editing, form, stepImages]);
   const openNew = () => { loadedRef.current = { ingredients: 0, steps: 0 }; setRestoreForm(null); setForm(blank()); setLinks([]); setStepImages([]); setEditing("new"); syncUrl("new"); };
-  const closeEdit = () => { setEditing(null); syncUrl(null); };
+  const [showPreview, setShowPreview] = useState(false);
+  const loadedJsonRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (editing) loadedJsonRef.current = JSON.stringify({ form, stepImages });
+    // Capture the as-opened snapshot only when a different recipe opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing]);
+  const recipeDirty = !!editing && loadedJsonRef.current !== null &&
+    JSON.stringify({ form, stepImages }) !== loadedJsonRef.current;
+  useEffect(() => {
+    if (!recipeDirty) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [recipeDirty]);
+  const closeEdit = (force = false) => {
+    if (!force && recipeDirty && !window.confirm("You have unsaved changes. Leave without saving? (An autosaved draft stays on this device.)")) return;
+    setShowPreview(false);
+    setEditing(null);
+    syncUrl(null);
+  };
 
   const openEdit = async (r: Recipe) => {
     setForm({ ...blank(),
@@ -410,7 +430,7 @@ export function RecipesSection() {
       });
       if (row?.id) await adminSetLinks({ data: { contentType: "recipe", contentId: row.id, relations: links } });
       try { window.localStorage.removeItem(`ps_recipe_autosave_${editing}`); } catch { /* ignore */ }
-      closeEdit();
+      closeEdit(true);
       await load();
     } finally { setBusy(false); }
   };
@@ -424,7 +444,7 @@ export function RecipesSection() {
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
-                onClick={closeEdit}
+                onClick={() => closeEdit()}
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-forest/15 px-3 py-2 text-xs font-semibold text-charcoal/70 hover:bg-forest/5"
               >
                 <ArrowLeft className="size-3.5" /> Recipes
@@ -441,6 +461,17 @@ export function RecipesSection() {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] text-charcoal/50">
+                {[form.description, form.ingredientsText, form.instructionsText, form.tipsText].join(" ").trim().split(/\s+/).filter(Boolean).length} words
+                {recipeDirty ? " · unsaved changes" : ""}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowPreview((v) => !v)}
+                className={`inline-flex items-center gap-1.5 rounded-xl border border-forest/15 px-3 py-2 text-xs font-semibold text-forest hover:bg-forest/5 ${showPreview ? "bg-forest/10" : ""}`}
+              >
+                <Eye className="size-3.5" /> Preview
+              </button>
               {form.slug && editing !== "new" && (
                 <a
                   href={`/recipes/${form.slug}`}
@@ -452,7 +483,7 @@ export function RecipesSection() {
                 </a>
               )}
               {editing !== "new" && (
-                <ConfirmDelete label="Delete" itemTitle={form.title} onConfirm={async () => { await adminDeleteEntity({ data: { entity: "recipes", id: editing } }); closeEdit(); await load(); }} />
+                <ConfirmDelete label="Delete" itemTitle={form.title} onConfirm={async () => { await adminDeleteEntity({ data: { entity: "recipes", id: editing } }); closeEdit(true); await load(); }} />
               )}
               <button onClick={save} disabled={busy} className={btnCls}>
                 <Save className="size-3.5" /> {busy ? "Saving…" : "Save recipe"}
@@ -466,6 +497,52 @@ export function RecipesSection() {
             <p className="text-sm text-forest-deep">An autosaved draft of this recipe was found on this device.</p>
             <button type="button" className={btnCls} onClick={() => { setForm({ ...blank(), ...restoreForm.form }); if (Array.isArray(restoreForm.stepImages)) setStepImages(restoreForm.stepImages); setRestoreForm(null); }}>Restore autosaved draft</button>
             <button type="button" className={btnCls} onClick={() => { setRestoreForm(null); try { window.localStorage.removeItem(`ps_recipe_autosave_${editing}`); } catch { /* ignore */ } }}>Discard it</button>
+          </div>
+        )}
+        {showPreview && (
+          <div className="mx-auto max-w-3xl px-4 pt-6 sm:px-6">
+            <section className="rounded-2xl border border-forest/10 bg-white p-6 shadow-sm">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-sage">Recipe preview — as readers see it</p>
+              <h2 className="mt-2 font-display text-3xl italic text-forest-deep">{form.title || "Untitled recipe"}</h2>
+              {form.subtitle && <p className="mt-1 text-charcoal/65">{form.subtitle}</p>}
+              <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-charcoal/55">
+                Prep {Number(form.prep_minutes) || 0} min · Cook {Number(form.cook_minutes) || 0} min · Serves {form.servings || "—"} · {form.difficulty}
+              </p>
+              {form.description && <p className="mt-4 leading-relaxed text-charcoal/85">{form.description}</p>}
+              <h3 className="mt-6 font-display text-xl italic text-forest-deep">Ingredients</h3>
+              {textToIngredients(form.ingredientsText).map((g) => (
+                <div key={g.group} className="mt-3">
+                  {g.group !== "Ingredients" && <p className="text-sm font-bold text-forest-deep">{g.group}</p>}
+                  <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-charcoal/85">
+                    {g.items.map((item, i) => <li key={i}>{item}</li>)}
+                  </ul>
+                </div>
+              ))}
+              <h3 className="mt-6 font-display text-xl italic text-forest-deep">Method</h3>
+              <ol className="mt-3 space-y-4">
+                {textToInstructions(form.instructionsText).map((step, i) => (
+                  <li key={i} className="text-sm leading-relaxed text-charcoal/85">
+                    <span className="font-bold text-forest-deep">{i + 1}. </span>
+                    {step.title && <span className="font-semibold">{step.title} — </span>}
+                    {step.body}
+                    {stepImages[i] && <img src={stepImages[i]!} alt="" className="mt-2 aspect-[4/5] w-full max-w-[320px] rounded-xl object-cover" />}
+                  </li>
+                ))}
+              </ol>
+              {lines(form.tipsText).length > 0 && (
+                <>
+                  <h3 className="mt-6 font-display text-xl italic text-forest-deep">Tips & storage</h3>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-charcoal/85">
+                    {lines(form.tipsText).map((t, i) => <li key={i}>{t}</li>)}
+                  </ul>
+                </>
+              )}
+              {MACROS.some(([k]) => String((form as any)[k]).trim()) && (
+                <p className="mt-6 rounded-xl bg-cream/60 p-3 text-xs text-charcoal/70">
+                  Per serving: {MACROS.filter(([k]) => String((form as any)[k]).trim()).map(([k, label, unit]) => `${label} ${(form as any)[k]}${unit}`).join(" · ")}
+                </p>
+              )}
+            </section>
           </div>
         )}
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_380px] xl:grid-cols-[1fr_420px]">

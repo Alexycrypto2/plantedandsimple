@@ -47,3 +47,24 @@ export function setImage(html: string, index: number, src: string | null): strin
     return /\bsrc=(["']).*?\1/i.test(tag) ? tag.replace(/\bsrc=(["']).*?\1/i, `src="${src}"`) : tag.replace(/<img/i, `<img src="${src}"`);
   });
 }
+
+/** Set the alt text of the n-th image and keep its figure caption in sync. */
+export function setImageAlt(html: string, index: number, alt: string): string {
+  const escAttr = alt.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  const escText = alt.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  let i = -1;
+  return (html ?? "").replace(
+    /(<img\b[^>]*>)(\s*<figcaption\b[^>]*>[\s\S]*?<\/figcaption>)?/gi,
+    (all, img: string, caption: string | undefined) => {
+      i++;
+      if (i !== index) return all;
+      const nextImg = /\balt=(["']).*?\1/i.test(img)
+        ? img.replace(/\balt=(["']).*?\1/i, `alt="${escAttr}"`)
+        : img.replace(/<img/i, `<img alt="${escAttr}"`);
+      const nextCaption = caption
+        ? caption.replace(/(<figcaption\b[^>]*>)[\s\S]*?(<\/figcaption>)/i, `$1${escText}$2`)
+        : "";
+      return nextImg + nextCaption;
+    },
+  );
+}
