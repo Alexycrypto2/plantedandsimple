@@ -379,6 +379,47 @@
 }
 .article-body .article-lead p { font-size: 1.18rem; line-height: 1.8; }
 
+/* Editor-normalized markup: the visual editor wraps list/cell/quote text in
+   paragraphs, so those must not add article paragraph spacing. */
+.article-body li > p,
+.article-body td > p,
+.article-body th > p,
+.article-body .article-quote > p,
+.article-body figcaption > p { margin: 0; }
+.article-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 1.75rem;
+  font-size: 0.95rem;
+}
+.article-body th,
+.article-body td {
+  border: 1px solid color-mix(in oklab, var(--color-forest, #2e5e3b) 18%, transparent);
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+}
+.article-body th {
+  background: color-mix(in oklab, var(--color-sage, #7fa77a) 14%, transparent);
+  color: var(--color-forest-deep, #1e3f27);
+  font-weight: 700;
+}
+/* Visual editor (TipTap) surface */
+.tiptap-body .ProseMirror { outline: none; min-height: 24rem; }
+.tiptap-body .ProseMirror-selectednode {
+  outline: 2px solid var(--color-forest, #2e5e3b);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+.tiptap-body p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: color-mix(in oklab, var(--color-charcoal, #2c2c2c) 40%, transparent);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+.tiptap-body details > summary { cursor: pointer; }
+
 .article-body h2 {
   font-family: var(--font-display, serif);
   font-style: italic;

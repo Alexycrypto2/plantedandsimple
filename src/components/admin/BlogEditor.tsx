@@ -27,8 +27,10 @@ function WritingCheck({ title, html }: { title: string; html: string }) {
     </section>
   );
 }
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { listImages, setImage, photoBrief } from "@/lib/content/blog-clean";
+import { useEffect, useRef, useState } from "react";
+import { listImages, setImage, setImageAlt, photoBrief } from "@/lib/content/blog-clean";
+import { RichBodyEditor, type RichBodyHandle } from "./RichBodyEditor";
+import { checkRoundTrip } from "./editor-extensions";
 import { hasHomepageTag, stripHomepageTag, toggleHomepageTag } from "@/lib/content/homepage-pick";
 import { Sparkles, Plus, ExternalLink, Image as ImageIcon, Eye, Pencil, ArrowLeft, Save } from "lucide-react";
 import { generateStudioImage } from "@/lib/ai/image-studio.functions";
@@ -107,7 +109,7 @@ export function BlogEditor({
   const [imgErr, setImgErr] = useState<string | null>(null);
   const [mode, setMode] = useState<"visual" | "code" | "preview">("visual");
   const [slot, setSlot] = useState<number | null>(null);
-  const vis = useRef<HTMLDivElement>(null);
+  const rich = useRef<RichBodyHandle>(null);
   // Draft safety: remember what was loaded, autosave locally, and refuse a
   // silent save that would shrink a long article (partial-load truncation).
   const loadedRef = useRef<{ id?: string; words: number; json: string } | null>(null);
@@ -154,6 +156,22 @@ export function BlogEditor({
     onSave();
   };
   const ta = useRef<HTMLTextAreaElement>(null);
+  // Safety: simulate load+save through the visual editor schema for the
+  // post as opened; warn before editing if anything would be lost.
+  const [roundTripWarning, setRoundTripWarning] = useState<string | null>(null);
+  useEffect(() => {
+    try {
+      const r = checkRoundTrip(value.content);
+      setRoundTripWarning(
+        r.ok
+          ? null
+          : `Heads up: this post has formatting the visual editor cannot keep (${r.wordsBefore}→${r.wordsAfter} words, ${r.imagesBefore}→${r.imagesAfter} photos, ${r.linksBefore}→${r.linksAfter} links if saved from Write mode). Use HTML mode for this post, or check Preview carefully before saving.`,
+      );
+    } catch {
+      setRoundTripWarning(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value.id]);
 
   useEffect(() => {
     adminListMedia().then((m) => setMedia(m as any[])).catch(() => {});
@@ -166,11 +184,8 @@ export function BlogEditor({
   }, [value.title]);
 
   const insert = (before: string, after = "") => {
-    if (mode === "visual" && vis.current) {
-      vis.current.focus();
-      const sel = window.getSelection()?.toString() ?? "";
-      document.execCommand("insertHTML", false, before + escapeHtml(sel) + after);
-      set({ content: vis.current.innerHTML });
+    if (mode === "visual") {
+      rich.current?.insertHtml(before + after);
       return;
     }
     const el = ta.current;
@@ -190,7 +205,8 @@ export function BlogEditor({
   const useImage = (url: string, alt: string) => {
     if (slot !== null) { set({ content: setImage(value.content, slot, url) }); setSlot(null); setPick(null); return; }
     if (pick === "inline") {
-      insert(`\n<figure class="article-figure"><img src="${url}" alt="${alt.replace(/"/g, "")}" loading="lazy" /><figcaption>${alt}</figcaption></figure>\n`);
+      if (mode === "visual" && rich.current) rich.current.insertFigure(url, alt);
+      else insert(`\n<figure class="article-figure"><img src="${url}" alt="${alt.replace(/"/g, "")}" loading="lazy" /><figcaption>${alt}</figcaption></figure>\n`);
     } else set({ featured_image_url: url });
     setPick(null);
   };
@@ -239,6 +255,7 @@ export function BlogEditor({
       setMedia((m) => [row, ...m]);
       if (typeof target === "number") set({ content: setImage(value.content, target, row.public_url) });
       else if (target === "hero") set({ featured_image_url: row.public_url });
+      else if (mode === "visual" && rich.current) rich.current.insertFigure(row.public_url, value.title);
       else insert(`\n<figure class="article-figure"><img src="${row.public_url}" alt="${value.title}" loading="lazy" /><figcaption></figcaption></figure>\n`);
     } catch (e: any) {
       setImgErr(e?.message ?? "Upload failed");
@@ -268,7 +285,7 @@ export function BlogEditor({
       <header className="sticky top-0 z-20 border-b border-forest/10 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <button type="button" onClick={onCancel} className={ghost}>
+            <button type="button" onClick={() => { if (dirty && !window.confirm("You have unsaved changes. Leave without saving? (An autosaved draft stays on this device.)")) return; onCancel(); }} className={ghost}>
               <ArrowLeft className="size-3.5" /> Blog
             </button>
             <div className="flex min-w-0 items-center gap-2">
@@ -342,19 +359,24 @@ export function BlogEditor({
           <button type="button" onClick={() => setMode("code")} className={`${ghost} ${mode === "code" ? "bg-forest/10" : ""}`}>HTML</button>
           <span className="ml-auto text-[11px] text-charcoal/50">{words} words · {Math.max(1, Math.round(words / 220))} min read{savedAt ? ` · autosaved ${savedAt}` : ""}</span>
         </div>
+        {roundTripWarning && mode === "visual" && (
+          <p className="border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-900">{roundTripWarning}</p>
+        )}
         {mode !== "preview" ? (
           <>
+            {mode === "code" && (
             <div className="flex flex-wrap gap-1.5 border-b border-forest/10 p-2">
               {tools.map(([l, b, a]) => (
                 <button key={l} type="button" onClick={() => insert(b, a)} className={ghost}>{l}</button>
               ))}
-              <button type="button" onClick={() => { const u = prompt_("Link address (e.g. /recipes/…)"); if (u) insert(`<a href="${u}">`, "</a>"); }} className={ghost}>Link</button>
+              <button type="button" onClick={() => { const u = window.prompt("Link address (e.g. /recipes/…)"); if (u) insert(`<a href="${u}">`, "</a>"); }} className={ghost}>Link</button>
               <button type="button" onClick={() => setPick("inline")} className={ghost}><ImageIcon className="size-3.5" /> Photo</button>
               <label className={`${ghost} cursor-pointer`}>
                 <Plus className="size-3.5" /> Upload photo
                 <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => upload(e.target.files?.[0], "inline")} />
               </label>
             </div>
+            )}
             <div className="flex flex-wrap items-center gap-2 border-b border-forest/10 p-2">
               <select className="rounded-xl border border-forest/15 px-2 py-2 text-xs" value="" onChange={(e) => { const r = recipes.find((x) => x.slug === e.target.value); if (r) insert(`<a href="/recipes/${r.slug}">${r.title}</a>`); }}>
                 <option value="">+ Link a recipe…</option>
@@ -365,7 +387,13 @@ export function BlogEditor({
               ))}
             </div>
             {mode === "visual" ? (
-              <VisualBody ref={vis} html={value.content} onChange={(h) => set({ content: h })} />
+              <RichBodyEditor
+                ref={rich}
+                html={value.content}
+                onChange={(h) => set({ content: h })}
+                onPickPhoto={() => setPick("inline")}
+                onUploadPhoto={(f) => upload(f, "inline")}
+              />
             ) : (
               <textarea ref={ta} className="h-[28rem] w-full resize-y bg-cream/30 p-3 font-mono text-[13px] outline-none" value={value.content} onChange={(e) => set({ content: e.target.value })} />
             )}
@@ -390,6 +418,14 @@ export function BlogEditor({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-semibold text-forest-deep">Photo {i + 1}{ph.heading ? ` · ${ph.heading}` : ph.alt ? ` · ${ph.alt}` : ""}</p>
                   <textarea aria-label={`What photo ${i + 1} should show`} rows={2} className="mt-1 w-full rounded-lg border border-forest/15 bg-background px-2 py-1 text-xs" value={briefs[i] ?? photoBrief(ph, value.title)} onChange={(e) => setBriefs((b) => ({ ...b, [i]: e.target.value }))} />
+                  <input
+                    aria-label={`Alt text for photo ${i + 1}`}
+                    className="mt-1.5 w-full rounded-lg border border-forest/15 bg-background px-2 py-1 text-xs"
+                    placeholder="Alt text (also the caption)"
+                    key={`${ph.src}-${ph.alt}`}
+                    defaultValue={ph.alt}
+                    onBlur={(e) => { if (e.target.value !== ph.alt) set({ content: setImageAlt(value.content, i, e.target.value) }); }}
+                  />
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     <button type="button" disabled={!!imgBusy} onClick={() => regenSlot(i, ph.alt, briefs[i] ?? photoBrief(ph, value.title))} className={ghost}><Sparkles className="size-3.5" /> Regenerate</button>
                     <label className={`${ghost} cursor-pointer`}><Plus className="size-3.5" /> Upload<input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => upload(e.target.files?.[0], i)} /></label>
@@ -514,28 +550,3 @@ export function BlogEditor({
   return typeof document !== "undefined" ? createPortal(editor, document.body) : editor;
 }
 
-const VisualBody = forwardRef<HTMLDivElement, { html: string; onChange: (h: string) => void }>(function VisualBody({ html, onChange }, ref) {
-  const inner = useRef<HTMLDivElement>(null);
-  useImperativeHandle(ref, () => inner.current as HTMLDivElement);
-  useEffect(() => {
-    const el = inner.current;
-    if (el && el.innerHTML !== html && document.activeElement !== el) el.innerHTML = html;
-  }, [html]);
-  return (
-    <div
-      ref={inner}
-      contentEditable
-      suppressContentEditableWarning
-      onInput={(e) => onChange((e.target as HTMLDivElement).innerHTML)}
-      className="article-body min-h-[28rem] max-h-[40rem] overflow-y-auto bg-cream/20 p-4 outline-none"
-    />
-  );
-});
-
-function escapeHtml(s: string) {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
-function prompt_(q: string) {
-  return typeof window !== "undefined" ? window.prompt(q) : null;
-}

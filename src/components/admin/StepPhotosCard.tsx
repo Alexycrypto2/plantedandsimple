@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Camera, Plus, Sparkles, X } from "lucide-react";
+import { Camera, Image as ImageIcon, Plus, Sparkles, X } from "lucide-react";
 import { generateStudioImage } from "@/lib/ai/image-studio.functions";
-import { adminAddMediaByUrl, adminUploadMedia } from "@/lib/library/admin.functions";
+import { adminAddMediaByUrl, adminListMedia, adminUploadMedia } from "@/lib/library/admin.functions";
 import { PanelCard } from "./AdminShell";
 import { btnCls } from "./LibraryPanel";
 
@@ -18,6 +18,12 @@ export function StepPhotosCard({ title, steps, images, onChange }: {
 }) {
   const [busy, setBusy] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [pickStep, setPickStep] = useState<number | null>(null);
+  const [media, setMedia] = useState<any[] | null>(null);
+  const openLibrary = (i: number) => {
+    setPickStep(pickStep === i ? null : i);
+    if (!media) adminListMedia().then((m) => setMedia(m as any[])).catch(() => setMedia([]));
+  };
   const setAt = (i: number, url: string | null) => {
     const next = steps.map((_, k) => images[k] ?? null);
     next[i] = url;
@@ -59,9 +65,29 @@ export function StepPhotosCard({ title, steps, images, onChange }: {
                   <Plus className="size-3" /> Upload
                   <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => upload(i, e.target.files?.[0])} />
                 </label>
+                <button type="button" onClick={() => openLibrary(i)} className="inline-flex items-center gap-1 rounded-xl border border-forest/15 px-2 py-1.5 text-[11px] font-semibold text-charcoal/70">
+                  <ImageIcon className="size-3" /> Library
+                </button>
               </div>
             </div>
           ))}
+        </div>
+      )}
+      {pickStep !== null && (
+        <div className="mt-3 rounded-xl border border-forest/10 p-2">
+          <p className="mb-2 text-xs font-semibold text-charcoal/60">Pick a photo for step {pickStep + 1}</p>
+          {!media ? <p className="text-xs text-charcoal/50">Loading library…</p> : (
+            <div className="grid max-h-64 grid-cols-4 gap-2 overflow-y-auto sm:grid-cols-6">
+              {media
+                .filter((m) => (m.mime_type ?? "image").startsWith("image") && m.public_url)
+                .slice(0, 150)
+                .map((m) => (
+                  <button type="button" key={m.id} onClick={() => { setAt(pickStep, m.public_url); setPickStep(null); }} className="aspect-square overflow-hidden rounded-lg border-2 border-transparent hover:border-forest">
+                    <img src={m.public_url} alt={m.alt ?? ""} loading="lazy" className="size-full object-cover" />
+                  </button>
+                ))}
+            </div>
+          )}
         </div>
       )}
       {err && <p className="mt-2 text-xs text-destructive">{err}</p>}
