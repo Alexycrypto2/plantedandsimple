@@ -6,6 +6,8 @@ export function cleanBlogHtml(html: string): string {
   let out = sanitizeBlogHtml(html ?? "");
   // Free guide links must go through the signup page, never straight to the download.
   out = out.replace(/href=(["'])(?:https?:\/\/(?:www\.)?plantedandsimple\.com)?\/free-cookbook\/?\1/gi, 'href=$1/free$1');
+  // Duplicate recipe consolidation: stored blog links point at the kept slug.
+  out = out.replace(/(\/recipes\/)creamy-garlic-white-bean-and-spinach-skillet\b/gi, "$1creamy-garlic-white-bean-spinach-skillet");
   // Drop in-article promo boxes: the page already shows one mid-article card and one end card.
   out = out.replace(/<aside\b[^>]*class=(["'])[^"']*\barticle-(?:cta|product)\b[^"']*\1[^>]*>[\s\S]*?<\/aside>/gi, "");
   return cfImageHtml(layoutRecipeItems(out));
