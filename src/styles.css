@@ -402,12 +402,15 @@
 .article-body ul li::marker { color: var(--color-sage, #7fa77a); }
 .article-body ol li::marker { color: var(--color-forest, #2e5e3b); font-weight: 700; }
 
-.article-body .article-figure { margin: 2.5rem 0 2.75rem; }
-.article-body .article-figure img {
+.article-body .article-figure { margin: 2.5rem auto 2.75rem; max-width: 420px; }
+.article-body .article-figure img,
+.article-body img {
   width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
   border-radius: 1.75rem;
   display: block;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 9 / 16;
   object-fit: cover;
   background: color-mix(in oklab, var(--color-sage, #7fa77a) 12%, transparent);
   box-shadow: 0 24px 60px -32px rgba(30, 63, 39, 0.45);

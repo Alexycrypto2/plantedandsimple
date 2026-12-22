@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ConfirmDelete } from "./ConfirmDelete";
 import { ChefHat, Plus, Trash2, Save, X, Link2, Sparkles, Wand2, ArrowLeft, ExternalLink } from "lucide-react";
@@ -316,7 +316,18 @@ export function RecipesSection() {
   };
 
   const [stepImages, setStepImages] = useState<(string | null)[]>([]);
-  const openNew = () => { setForm(blank()); setLinks([]); setStepImages([]); setEditing("new"); syncUrl("new"); };
+  // Draft safety: loaded snapshot + local autosave + shrink guard on save.
+  const loadedRef = useRef<{ ingredients: number; steps: number } | null>(null);
+  const [restoreForm, setRestoreForm] = useState<any>(null);
+  useEffect(() => {
+    if (!editing) return;
+    const key = `ps_recipe_autosave_${editing}`;
+    const timer = window.setTimeout(() => {
+      try { window.localStorage.setItem(key, JSON.stringify({ at: Date.now(), form, stepImages })); } catch { /* ignore */ }
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [editing, form, stepImages]);
+  const openNew = () => { loadedRef.current = { ingredients: 0, steps: 0 }; setRestoreForm(null); setForm(blank()); setLinks([]); setStepImages([]); setEditing("new"); syncUrl("new"); };
   const closeEdit = () => { setEditing(null); syncUrl(null); };
 
   const openEdit = async (r: Recipe) => {
@@ -333,6 +344,12 @@ export function RecipesSection() {
       status: r.status ?? "draft", is_featured: !!r.is_featured,
     });
     setStepImages(Array.isArray(r.instructions) ? r.instructions.map((s: any) => (typeof s?.image_url === "string" ? s.image_url : null)) : []);
+    loadedRef.current = { ingredients: lines(ingredientsToText(r.ingredients)).length, steps: Array.isArray(r.instructions) ? r.instructions.length : 0 };
+    try {
+      const raw = window.localStorage.getItem(`ps_recipe_autosave_${r.id}`);
+      const parsed = raw ? JSON.parse(raw) : null;
+      setRestoreForm(parsed?.form && parsed.form.title === (r.title ?? "") ? parsed : null);
+    } catch { setRestoreForm(null); }
     setEditing(r.id);
     syncUrl(r.id);
     const l = await adminGetLinks({ data: { contentType: "recipe", contentId: r.id } });
@@ -350,6 +367,15 @@ export function RecipesSection() {
 
   const save = async () => {
     if (!form.title.trim()) return;
+    const loaded = loadedRef.current;
+    const nowSteps = lines(form.instructionsText).length;
+    const nowIngredients = lines(form.ingredientsText).length;
+    if (loaded && ((loaded.steps >= 4 && nowSteps < loaded.steps / 2) || (loaded.ingredients >= 6 && nowIngredients < loaded.ingredients / 2))) {
+      const ok = window.confirm(
+        `This recipe loaded with ${loaded.ingredients} ingredient lines and ${loaded.steps} steps, but now has ${nowIngredients} and ${nowSteps}. Saving would remove more than half. Save anyway?`,
+      );
+      if (!ok) return;
+    }
     setBusy(true);
     try {
       const values = {
@@ -383,6 +409,7 @@ export function RecipesSection() {
         data: { entity: "recipes", id: editing === "new" ? null : editing, values },
       });
       if (row?.id) await adminSetLinks({ data: { contentType: "recipe", contentId: row.id, relations: links } });
+      try { window.localStorage.removeItem(`ps_recipe_autosave_${editing}`); } catch { /* ignore */ }
       closeEdit();
       await load();
     } finally { setBusy(false); }
@@ -434,6 +461,13 @@ export function RecipesSection() {
           </div>
         </header>
 
+        {restoreForm && (
+          <div className="mx-auto mt-4 flex max-w-7xl flex-wrap items-center gap-3 px-4 sm:px-6">
+            <p className="text-sm text-forest-deep">An autosaved draft of this recipe was found on this device.</p>
+            <button type="button" className={btnCls} onClick={() => { setForm({ ...blank(), ...restoreForm.form }); if (Array.isArray(restoreForm.stepImages)) setStepImages(restoreForm.stepImages); setRestoreForm(null); }}>Restore autosaved draft</button>
+            <button type="button" className={btnCls} onClick={() => { setRestoreForm(null); try { window.localStorage.removeItem(`ps_recipe_autosave_${editing}`); } catch { /* ignore */ } }}>Discard it</button>
+          </div>
+        )}
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_380px] xl:grid-cols-[1fr_420px]">
           <div className="min-w-0 space-y-6">
             <PanelCard title="Essentials" icon={ChefHat}>

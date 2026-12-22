@@ -103,6 +103,7 @@ export function MediaImage({
           src={src}
           alt={alt}
           loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
           decoding="async"
           className="h-full w-full object-cover transition duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
         />
@@ -140,7 +141,7 @@ export function EditorialCard({
       params={params as any}
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-forest/10 bg-white shadow-[var(--shadow-soft)] transition duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-card)] sm:rounded-[1.75rem]"
     >
-      <MediaImage src={image} alt={alt} ratio={ratio ?? "aspect-square sm:aspect-[4/3]"} />
+      <MediaImage src={image} alt={alt} ratio={ratio ?? "aspect-[3/4]"} />
       <div className="flex flex-1 flex-col p-3 sm:p-5 md:p-6">
         {eyebrow ? (
           <p className="truncate font-mono text-[9px] font-semibold uppercase tracking-[0.2em] text-sage sm:text-[10px] sm:tracking-[0.24em]">
@@ -151,7 +152,7 @@ export function EditorialCard({
           {title}
         </h3>
         {meta ? (
-          <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-charcoal/55 sm:mt-2 sm:text-sm">{meta}</p>
+          <p className="mt-1 line-clamp-1 text-[11px] leading-relaxed text-charcoal/55 sm:mt-2 sm:line-clamp-2 sm:text-sm">{meta}</p>
         ) : null}
       </div>
     </Link>

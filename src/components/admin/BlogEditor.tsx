@@ -65,7 +65,7 @@ const toB64 = (f: File) =>
 const BRIDGES: Record<string, string> = {
   "Free cookbook": '<p class="bridge"><strong>Free:</strong> Get 12 fast high-protein recipes in our <a href="/free">free cookbook</a>.</p>',
   "Meal Prep System": '<p class="bridge"><strong>Plan your week:</strong> The <a href="/prep">Meal Prep System</a> builds your weekly plan and grocery list.</p>',
-  "$14.99 cookbook": '<p class="bridge"><strong>Want all 30 recipes?</strong> Get the <a href="/shop/high-protein-cookbook">High-Protein Plant-Based Cookbook</a>.</p>',
+  "Cookbook ($9.99)": '<p class="bridge"><strong>Want all 30 recipes?</strong> Get the <a href="/shop/high-protein-cookbook">High-Protein Plant-Based Cookbook</a>.</p>',
 };
 
 function Label({ t, children, wide }: { t: string; children: React.ReactNode; wide?: boolean }) {
@@ -108,6 +108,51 @@ export function BlogEditor({
   const [mode, setMode] = useState<"visual" | "code" | "preview">("visual");
   const [slot, setSlot] = useState<number | null>(null);
   const vis = useRef<HTMLDivElement>(null);
+  // Draft safety: remember what was loaded, autosave locally, and refuse a
+  // silent save that would shrink a long article (partial-load truncation).
+  const loadedRef = useRef<{ id?: string; words: number; json: string } | null>(null);
+  const [restore, setRestore] = useState<BlogDraft | null>(null);
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+  const draftKey = `ps_blog_autosave_${value.id ?? "new"}`;
+  useEffect(() => {
+    const w = value.content.replace(/<[^>]+>/g, " ").trim();
+    loadedRef.current = { id: value.id, words: w ? w.split(/\s+/).length : 0, json: JSON.stringify(value) };
+    try {
+      const raw = window.localStorage.getItem(draftKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.draft && JSON.stringify(parsed.draft) !== JSON.stringify(value)) setRestore(parsed.draft);
+      }
+    } catch { /* storage unavailable */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value.id]);
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      try {
+        window.localStorage.setItem(draftKey, JSON.stringify({ at: Date.now(), draft: value }));
+        setSavedAt(new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
+      } catch { /* storage unavailable */ }
+    }, 800);
+    return () => window.clearTimeout(t);
+  }, [value, draftKey]);
+  const dirty = loadedRef.current ? JSON.stringify(value) !== loadedRef.current.json : false;
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+  const guardedSave = () => {
+    const loaded = loadedRef.current;
+    if (loaded && loaded.words >= 200 && words < loaded.words * 0.5) {
+      const ok = window.confirm(
+        `This article loaded with about ${loaded.words} words but now has ${words}. Saving would remove more than half of it. Save anyway?`,
+      );
+      if (!ok) return;
+    }
+    try { window.localStorage.removeItem(draftKey); } catch { /* ignore */ }
+    onSave();
+  };
   const ta = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -213,6 +258,8 @@ export function BlogEditor({
     ["Bullets", "<ul>\n<li>", "</li>\n</ul>"],
     ["Numbered", "<ol>\n<li>", "</li>\n</ol>"],
     ["Quote", '<blockquote class="article-quote">', "</blockquote>"],
+    ["Underline", "<u>", "</u>"],
+    ["Table", "<table>\n<thead><tr><th>Item</th><th>Details</th></tr></thead>\n<tbody><tr><td>", "</td><td></td></tr></tbody>\n</table>"],
     ["Tip box", '<aside class="article-callout"><span>Tip</span><p>', "</p></aside>"],
   ];
 
@@ -242,7 +289,7 @@ export function BlogEditor({
             {value.id && onDelete && <ConfirmDelete label="Delete" itemTitle={value.title} onConfirm={onDelete} />}
             <button
               type="button"
-              onClick={onSave}
+              onClick={guardedSave}
               disabled={busy}
               className="inline-flex items-center gap-1.5 rounded-xl bg-forest px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-cream hover:bg-forest-deep disabled:opacity-60"
             >
@@ -252,6 +299,13 @@ export function BlogEditor({
         </div>
       </header>
 
+      {restore && (
+        <div className="mx-auto mt-4 flex max-w-7xl flex-wrap items-center gap-3 px-4 sm:px-6">
+          <p className="text-sm text-forest-deep">An autosaved draft of this post was found on this device.</p>
+          <button type="button" className={ghost} onClick={() => { onChange(restore); setRestore(null); }}>Restore autosaved draft</button>
+          <button type="button" className={ghost} onClick={() => { setRestore(null); try { window.localStorage.removeItem(draftKey); } catch { /* ignore */ } }}>Discard it</button>
+        </div>
+      )}
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_380px] xl:grid-cols-[1fr_420px]">
         <div className="min-w-0 space-y-6">
           {/* Title & Excerpt */}
@@ -286,7 +340,7 @@ export function BlogEditor({
           <button type="button" onClick={() => setMode("visual")} className={`${ghost} ${mode === "visual" ? "bg-forest/10" : ""}`}><Pencil className="size-3.5" /> Write</button>
           <button type="button" onClick={() => setMode("preview")} className={`${ghost} ${mode === "preview" ? "bg-forest/10" : ""}`}><Eye className="size-3.5" /> Preview</button>
           <button type="button" onClick={() => setMode("code")} className={`${ghost} ${mode === "code" ? "bg-forest/10" : ""}`}>HTML</button>
-          <span className="ml-auto text-[11px] text-charcoal/50">{words} words · {Math.max(1, Math.round(words / 220))} min read</span>
+          <span className="ml-auto text-[11px] text-charcoal/50">{words} words · {Math.max(1, Math.round(words / 220))} min read{savedAt ? ` · autosaved ${savedAt}` : ""}</span>
         </div>
         {mode !== "preview" ? (
           <>
@@ -318,7 +372,7 @@ export function BlogEditor({
           </>
         ) : (
           <div className="max-h-[40rem] overflow-y-auto p-4">
-            {value.featured_image_url && <img src={value.featured_image_url} alt="" className="mb-4 aspect-[16/9] w-full rounded-xl object-cover" />}
+            {value.featured_image_url && <img src={value.featured_image_url} alt="" className="mx-auto mb-4 aspect-[9/16] w-full max-w-[420px] rounded-xl object-cover" />}
             <h1 className="font-display text-3xl italic text-forest-deep">{value.title}</h1>
             <div className="article-body mt-6" dangerouslySetInnerHTML={{ __html: value.content }} />
           </div>
@@ -356,7 +410,7 @@ export function BlogEditor({
           {/* Main photo */}
           <section className="rounded-2xl border border-forest/10 bg-white p-4 shadow-sm">
             <p className="mb-3 text-sm font-semibold text-forest-deep">Main photo</p>
-            <div className="aspect-[4/3] overflow-hidden rounded-xl bg-forest/5">
+            <div className="mx-auto aspect-[9/16] w-full max-w-[240px] overflow-hidden rounded-xl bg-forest/5">
               {value.featured_image_url ? (
                 <img src={value.featured_image_url} alt="" className="size-full object-cover" />
               ) : (
