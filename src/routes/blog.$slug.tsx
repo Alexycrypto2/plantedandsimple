@@ -4,6 +4,7 @@ import { createFileRoute, Link, notFound, redirect, useRouter } from "@tanstack/
 import { SiteLayout } from "@/components/SiteLayout";
 import { ContentEndFunnel } from "@/components/site/ContentEndFunnel";
 import { cleanBlogHtml } from "@/lib/content/blog-clean";
+import { cfImage } from "@/lib/cf-image";
 import { NewsletterPopup } from "@/components/NewsletterPopup";
 import { fallbackPost, fallbackRecipe } from "@/lib/fallback-content";
 import { getPublishedPostBySlug, type PublicPost } from "@/lib/blog.functions";
@@ -103,7 +104,7 @@ function PostPage() {
         <ShareBar title={post.title} image={post.featured_image_url} />
         {post.featured_image_url && (
           <div className="mx-auto mt-5 aspect-[2/3] w-full max-w-[420px] overflow-hidden rounded-2xl bg-cream-warm sm:mt-10 sm:rounded-[2rem]">
-            <img src={post.featured_image_url} alt={post.title} fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
+            <img src={cfImage(post.featured_image_url, 1200)} onError={(e) => { if (post.featured_image_url && e.currentTarget.src !== post.featured_image_url) e.currentTarget.src = post.featured_image_url; }} alt={post.title} fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
           </div>
         )}
         {post.excerpt && (

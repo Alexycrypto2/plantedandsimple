@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { cfImage, type CfImageWidth } from "@/lib/cf-image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /** Fades content up as it enters the viewport. Respects reduced motion. */
@@ -89,18 +90,21 @@ export function MediaImage({
   className = "",
   ratio = "aspect-[4/3]",
   priority = false,
+  width = 600,
 }: {
   src?: string | null;
   alt: string;
   className?: string;
   ratio?: string;
   priority?: boolean;
+  width?: CfImageWidth;
 }) {
   return (
     <div className={`${ratio} overflow-hidden bg-cream-warm ${className}`}>
       {src ? (
         <img
-          src={src}
+          src={cfImage(src, width)}
+          onError={(e) => { if (src && e.currentTarget.src !== src) e.currentTarget.src = src; }}
           alt={alt}
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}
