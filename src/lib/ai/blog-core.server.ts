@@ -6,7 +6,7 @@ import { assembleArticleHtml, FRAMING, renderImageSafe } from "./studio.server";
 import { scoreArticle, QUALITY_THRESHOLD } from "./quality.server";
 import { normalizeCategory, sanitizeBlogHtml } from "@/lib/content/content-sanitize";
 import { offerCardHtml, pickOffer } from "@/lib/content/product-bridge";
-import { BLOG_FORMATS, BANNED_PHRASES, detectBlogFormat, sanitizeBanned, titleItemCount, type BlogFormat, type BlogFormatId } from "./blog-formats";
+import { BLOG_FORMATS, BANNED_PHRASES, IMAGE_STANDARD, WRITER_QUALITY_CHECKLIST, detectBlogFormat, sanitizeBanned, titleItemCount, type BlogFormat, type BlogFormatId } from "./blog-formats";
 
 export const ArticleSchema = z.object({
   slug: z.string(),
@@ -120,8 +120,13 @@ export function formatFor(brief: Pick<ArticleBrief, "format" | "topic">): BlogFo
 }
 
 /** How many section photos an article deserves: its format's standard, scaled down for short posts. */
-export function imagePlanFor(words: number, format?: BlogFormat) {
+export function imagePlanFor(words: number, format?: BlogFormat, topic?: string) {
   const base = format?.sectionPhotos ?? 3;
+  const promised = topic ? titleItemCount(topic) : null;
+  if (promised && format && ["roundup", "seasonal", "ingredient_guide", "holiday_menu"].includes(format.id)) {
+    const sections = Math.min(promised, 15);
+    return { sections, total: sections + 2 };
+  }
   const sections = Math.max(1, Math.min(base, Math.round((base * words) / 1600)));
   return { sections, total: sections + 3 };
 }
@@ -133,7 +138,7 @@ const words = (t: string) => t.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(
 export function dishesNeeded(topic: string, format: BlogFormat): number {
   const n = titleItemCount(topic);
   if (n) return Math.min(n, 30);
-  return format.includeRecipe ? 1 : format.id === "roundup" ? 7 : 3;
+  return format.includeRecipe ? 1 : ["roundup","ingredient_guide","seasonal"].includes(format.id) ? 7 : ["meal_prep","beginner_guide","problem_guide","how_to"].includes(format.id) ? 5 : 3;
 }
 
 /** Ranks live recipes against the topic; only recipes sharing a meaningful word count as matches. */
@@ -173,8 +178,8 @@ RECIPE GROUNDING (strict):
 export function buildArticlePrompt(brief: ArticleBrief, memory: string) {
   const words = brief.wordCount ?? 1600;
   const format = formatFor(brief);
-  const plan = imagePlanFor(words, format);
-  return `You are a senior food editor at a magazine like Bon Appétit writing for PlantedAndSimple, a premium plant-based cookbook brand. Write a publication-ready editorial article a human editor would sign off without edits.
+  const plan = imagePlanFor(words, format, brief.topic);
+  return `You are the PlantedAndSimple blog writer: a practical home cook writing easy high-protein vegan food for busy US readers. Plain American English. Write a post a real reader would save, cook from, and trust. No AI slop, no generic filler.
 
 ${memory}
 
@@ -192,9 +197,11 @@ ${catalogRules(brief.catalog)}
 
 ${matcherRules(brief)}
 
-ARTICLE FORMAT: ${format.label}. Follow this standard section order (map each numbered part to one or more sections):
+BLOG TYPE: ${format.label}. Reader intent: ${format.intent}
+Follow this structure for this type (map each numbered part to one or more sections):
 ${format.structure}
-Photos for this format should show: ${format.photos}.
+Photos for this type should show: ${format.photos}.
+IMAGE STANDARD (every image prompt): ${IMAGE_STANDARD}
 
 STRUCTURE (this is how the page will be laid out, so write to it):
 - intro_html: 2-3 short paragraphs. Open with a concrete scene, a number or a real problem. Never open with "In today's world", "Whether you're" or a definition.
@@ -206,19 +213,19 @@ STRUCTURE (this is how the page will be laid out, so write to it):
 
 IMAGERY (strict — spamming images is a failure):
 - visual_value: rate 0-10 how much a photo would genuinely help THAT section. Instructional, ingredient, plating and comparison sections score high; mindset, nutrition science, budgeting and shopping-advice sections score low.
-- Give image_prompt to AT MOST ${plan.sections} section${plan.sections === 1 ? "" : "s"} — only the highest visual_value ones. Every other section MUST have image_prompt, image_alt and image_caption set to null.
-- Each image_prompt is a full photography direction: the exact dish or ingredients on the page at that point, real colours and textures, the plating, the surface, the props, the camera angle and the light. Two images in one article must never be confusable.
+- Give image_prompt to AT MOST ${plan.sections} section${plan.sections === 1 ? "" : "s"}. For numbered types every numbered item section gets its own 4:5 finished-dish image_prompt (visual_value 9). Other sections only if a photo genuinely helps; the rest MUST have image_prompt, image_alt and image_caption set to null.
+- Each image_prompt is a full photography direction: the exact dish or ingredients on the page at that point, real colours and textures, the plain plate or bowl, plain counter, window light and phone camera angle. No props, linen or styled background. Two images in one article must never be confusable.
 - The photo must show what the surrounding paragraphs are literally describing. Never a generic bowl of food. Never text, labels, packaging, logos, brands or faces.
-- image_caption: a short editorial caption (max 12 words) that adds information, not a repeat of the heading.
+- image_caption: null for numbered dish items (the heading already names it); otherwise a short caption (max 12 words) that adds information.
 
 VOICE — "no-BS home cook" (this is what makes people actually read):
 - Write like an experienced home cook talking to a friend in their kitchen: warm, practical, opinionated. Share real kitchen realities ("press the tofu or it turns into a soggy sponge", "the sauce tastes better on day two").
-- Sensory, mouthwatering specifics: crisp edges, toasted sesame aroma, creamy garlic drizzle — tied to technique, never decoration.
-- Practical extras readers love: pantry swaps, make-ahead and storage notes, how to hit the protein number.
+- Sensory specifics: crisp edges, toasted sesame aroma, creamy garlic drizzle — tied to technique, never decoration.
+- Practical extras readers love: pantry swaps, make-ahead and storage notes, how to make the meal filling without a long ingredient list.
 - Recipe posts: make the recipe easy to find quickly (say early that the full recipe card is below).
 
 WRITING STANDARD:
-- Specific detail everywhere: grams, temperatures, timings, textures, costs, equipment. Explain the WHY behind each technique.
+- Specific detail everywhere: amounts, temperatures, timings, textures, equipment. Explain the WHY behind each technique. Never invent prices or costs.
 - At least one honest trade-off or common mistake. Second person, warm and confident, never breathless.
 - Banned words and phrases (never use them, in any form): ${BANNED_PHRASES.map((p) => `"${p}"`).join(", ")}. Also banned: exclamation marks, em-dash chains, rhetorical questions as openers, "Let's", lists of three adjectives, and any sentence that would read identically for a different topic.
 - Vary sentence length. Mix short punchy lines with longer explanations. Use American English (flavor, fiber, color).
@@ -230,10 +237,13 @@ ${brief.includeFaq ? "- faqs: 5-6 real People Also Ask questions with direct 2-4
 ${brief.includeProduct ? "- related_product_html: a short HTML block (one <p> plus a link) recommending the PlantedAndSimple digital cookbook." : "- related_product_html: null."}
 ${brief.includeCta ? "- cta: one persuasive closing call to action." : "- cta: null."}
 ${brief.includeInternalLinks ? "- internal_link_slugs: 3-5 related blog slugs." : "- internal_link_slugs: []."}
-- seo_title <= 60 chars, seo_description <= 155 chars, excerpt ~180 chars, tags 5-8 lowercase.
-- pinterest_pins: exactly 3 pins, each a different visual style. overlay_text <= 8 words, description <= 480 chars with 4-5 hashtags.
+- seo_title <= 60 chars, seo_description <= 155 chars, excerpt ~180 chars, tags: return an empty array (tags become hashtag lines on the live blog).
+- pinterest_pins: exactly 3 pins, each a different visual style. overlay_text <= 8 words, broad searched keyword biggest, dish second, description <= 480 chars, lead keyword first, no hashtags, no protein gram claims.
 - schema_jsonld: one valid JSON-LD string combining Article${brief.includeRecipe ? " + Recipe" : ""}${brief.includeFaq ? " + FAQPage" : ""} via @graph.
-- seo_score and quality_score: honest 0-100 self assessment.`;
+- seo_score and quality_score: honest 0-100 self assessment.
+
+QUALITY SELF-CHECK (do this silently before returning; fix every failure first):
+${WRITER_QUALITY_CHECKLIST.map((c, i) => `${i + 1}. ${c}`).join("\n")}`;
 }
 
 export async function loadRecipeCatalog(): Promise<Array<{ slug: string; title: string }>> {
@@ -328,7 +338,7 @@ export async function buildAndStoreArticle(opts: {
   output.seo_title = anchorSeoTitle(output.h1, output.seo_title);
   const folder = `blog/${output.slug}`;
   const words = brief.wordCount ?? 1600;
-  const plan = imagePlanFor(words, formatFor(brief));
+  const plan = imagePlanFor(words, formatFor(brief), brief.topic);
 
   const images: Record<string, { url: string | null; path: string; alt: string }> = {};
   const render = async (key: string, prompt: string, framing: string, alt: string) => {

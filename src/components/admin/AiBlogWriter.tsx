@@ -9,6 +9,7 @@ import {
   rewriteGeneration,
   TONES,
 } from "@/lib/ai/blog-studio.functions";
+import { BLOG_FORMATS, BLOG_TYPE_LIST, detectBlogFormat, type BlogFormatId } from "@/lib/ai/blog-formats";
 
 export type AiBlogDraft = {
   title: string;
@@ -98,6 +99,8 @@ export function AiBlogWriterModal({
   const [category, setCategory] = useState("");
   const [keywords, setKeywords] = useState("");
   const [tone, setTone] = useState<string>("Editorial");
+  const [formatPick, setFormatPick] = useState<BlogFormatId | "auto">("auto");
+  const format = BLOG_FORMATS[formatPick === "auto" ? detectBlogFormat(topic) : formatPick];
   const [wordCount, setWordCount] = useState(1500);
   const [bulkTopics, setBulkTopics] = useState("");
   const [batchResults, setBatchResults] = useState<Array<{ title: string; status: "waiting" | "working" | "queued" | "failed"; note?: string }>>([]);
@@ -121,6 +124,7 @@ export function AiBlogWriterModal({
         if (typeof parsed.tone === "string") setTone(parsed.tone);
         if (typeof parsed.wordCount === "number") setWordCount(parsed.wordCount);
         if (typeof parsed.bulkTopics === "string") setBulkTopics(parsed.bulkTopics);
+        if (typeof parsed.formatPick === "string" && (parsed.formatPick === "auto" || parsed.formatPick in BLOG_FORMATS)) setFormatPick(parsed.formatPick as BlogFormatId | "auto");
       }
     } catch { /* ignore malformed local drafts */ }
     if (initialTopic) setTopic(initialTopic);
@@ -131,9 +135,9 @@ export function AiBlogWriterModal({
   useEffect(() => {
     if (!open || !restored) return;
     try {
-      window.localStorage.setItem("ps_ai_blog_workspace_v1", JSON.stringify({ topic, category, keywords, tone, wordCount, bulkTopics }));
+      window.localStorage.setItem("ps_ai_blog_workspace_v1", JSON.stringify({ topic, category, keywords, tone, wordCount, bulkTopics, formatPick }));
     } catch { /* storage may be unavailable */ }
-  }, [open, restored, topic, category, keywords, tone, wordCount, bulkTopics]);
+  }, [open, restored, topic, category, keywords, tone, wordCount, bulkTopics, formatPick]);
 
   useEffect(() => {
     if (!open || !busy) return;
@@ -191,8 +195,9 @@ export function AiBlogWriterModal({
             secondaryKeywords: keywords || undefined,
             tone,
             wordCount,
+            format: format.id,
             research,
-            includeRecipe: true,
+            includeRecipe: format.includeRecipe,
             includeFaq: true,
             includeToc: true,
             includeInternalLinks: true,
@@ -236,7 +241,8 @@ export function AiBlogWriterModal({
           data: {
             ...blogBrief,
             tone,
-            includeRecipe: true,
+            format: formatPick === "auto" ? detectBlogFormat(title) : formatPick,
+            includeRecipe: BLOG_FORMATS[formatPick === "auto" ? detectBlogFormat(title) : formatPick].includeRecipe,
             includeFaq: true,
             includeToc: true,
             includeInternalLinks: true,
@@ -339,6 +345,20 @@ export function AiBlogWriterModal({
               placeholder="e.g., 10 high-protein vegan breakfast bowls, how to meal-prep plant-based lunches for a week…"
               className="mt-2 w-full rounded-2xl border-2 border-forest/40 bg-white px-4 py-3 text-sm outline-none focus:border-forest"
             />
+          </div>
+
+          <div className="rounded-2xl border border-forest/10 bg-white p-4">
+            <label className="text-sm font-semibold text-forest-deep">Blog type</label>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" onClick={() => setFormatPick("auto")} className={`rounded-full px-3 py-2 text-xs font-semibold ${formatPick === "auto" ? "bg-forest text-cream" : "border border-forest/20 text-charcoal/70"}`}>Auto from title</button>
+              {BLOG_TYPE_LIST.map((f) => (
+                <button key={f.id} type="button" onClick={() => setFormatPick(f.id)} className={`rounded-full px-3 py-2 text-xs font-semibold ${formatPick === f.id ? "bg-forest text-cream" : "border border-forest/20 text-charcoal/70"}`}>{f.label}</button>
+              ))}
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-charcoal/60">
+              <strong className="text-forest-deep">{format.label}:</strong> {format.description} {format.intent}
+            </p>
+            <p className="mt-1 text-[11px] text-charcoal/50">Writer checks exact count, real value, swaps/storage/timing, exact recipe links, no AI slop, no protein gram claims, realistic photos before returning the draft.</p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
