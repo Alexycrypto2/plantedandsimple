@@ -1,43 +1,72 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Home, BookOpen, CalendarDays, ShoppingBasket, ChefHat, Archive, Lightbulb, User, LogOut, Heart, Leaf } from "lucide-react";
+import { Home, BookOpen, CalendarDays, ShoppingBasket, ChefHat, Archive, Lightbulb, User, LogOut, Leaf, Bell, Sprout } from "lucide-react";
 import type { ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useCurrentPlan, useProfile, useUser } from "@/prep-kit/lib/data";
+import { DAYS, SLOTS } from "@/prep-kit/data/types";
 
-const NAV = [
-  { to: "/prep-app", label: "Home", icon: Home, mobile: true },
-  { to: "/prep-app/planner", label: "Planner", icon: CalendarDays, mobile: true },
-  { to: "/prep-app/recipes", label: "Recipes", icon: BookOpen, mobile: true },
-  { to: "/prep-app/grocery", label: "Grocery", icon: ShoppingBasket, mobile: true },
-  { to: "/prep-app/kitchen", label: "Prep", icon: ChefHat, mobile: true },
-  { to: "/prep-app/pantry", label: "Pantry", icon: Archive, mobile: false },
-  { to: "/prep-app/plans", label: "Saved weeks", icon: CalendarDays, mobile: false },
-  { to: "/prep-app/guides", label: "Guides & smoothies", icon: Lightbulb, mobile: false },
-  { to: "/prep-app/profile", label: "Profile", icon: User, mobile: false },
+const MAIN_NAV = [
+  { to: "/prep-app", label: "Home", icon: Home },
+  { to: "/prep-app/planner", label: "Planner", icon: CalendarDays },
+  { to: "/prep-app/recipes", label: "Recipes", icon: BookOpen },
+  { to: "/prep-app/grocery", label: "Grocery", icon: ShoppingBasket },
+  { to: "/prep-app/kitchen", label: "Prep", icon: ChefHat },
+  { to: "/prep-app/profile", label: "Profile", icon: User },
+] as const;
+
+const SECONDARY_NAV = [
+  { to: "/prep-app/pantry", label: "Pantry", icon: Archive },
+  { to: "/prep-app/plans", label: "Saved weeks", icon: CalendarDays },
+  { to: "/prep-app/guides", label: "Guides", icon: Lightbulb },
 ] as const;
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <span className={`flex items-center gap-2 font-display text-lg font-extrabold tracking-tight ${light ? "text-primary-foreground" : "text-[#2A5F3A]"}`}>
-      <span className={`flex h-8 w-8 items-center justify-center rounded-full ${light ? "bg-primary-foreground/15" : "bg-[#2A5F3A] text-white"}`}><Leaf className="h-4 w-4" /></span>
-      Planted<span className="text-gold">&</span>Simple
+    <span className={`flex items-center gap-2 font-display text-lg font-bold tracking-tight ${light ? "text-white" : "text-[#2A5F3A]"}`}>
+      <span className={`flex h-8 w-8 flex-none items-center justify-center rounded-full ${light ? "bg-white/15 text-white" : "bg-[#2A5F3A] text-white"}`}>
+        <Leaf className="h-4 w-4" />
+      </span>
+      PlantedAndSimple
     </span>
   );
+}
+
+function initials(name: string) {
+  return name.split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "P";
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const pathname = useLocation({ select: (l) => l.pathname });
+  const profile = useProfile();
+  const user = useUser();
+  const plan = useCurrentPlan();
+
   const isActive = (to: string) => (to === "/prep-app" ? pathname === to : pathname === to || pathname.startsWith(`${to}/`));
+  const onKitchen = isActive("/prep-app/kitchen");
+  // Mobile bottom nav: Home, Planner, Recipes, Grocery, Profile —
+  // on Prep Day the last slot becomes Prep (active) instead of Profile.
+  const mobileNav = onKitchen
+    ? [...MAIN_NAV.slice(0, 4), MAIN_NAV[4]]
+    : [...MAIN_NAV.slice(0, 4), MAIN_NAV[5]];
+
+  const displayName = profile.data?.display_name || user.data?.email?.split("@")[0] || "Member";
+  const planned = plan.data
+    ? DAYS.reduce((n, d) => n + SLOTS.filter((s) => plan.data!.slots[d]?.[s]).length, 0)
+    : 0;
+  const goalPct = Math.min(100, Math.round((planned / 28) * 100));
+
   async function signOut() {
     await qc.cancelQueries();
     qc.clear();
     await supabase.auth.signOut();
     navigate({ to: "/prep", replace: true });
   }
+
   return (
-    <div className="prep-shell min-h-screen bg-[#FAF6EE] text-[#1E2B22] md:pl-64">
+    <div className="prep-shell min-h-screen bg-[#FAF6EE] text-[#1E2B22] md:pl-60">
       <style>{`
         .prep-shell{font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",sans-serif}
         .prep-shell h1,.prep-shell h2,.prep-shell .font-display{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.01em}
@@ -50,46 +79,89 @@ export function AppShell({ children }: { children: ReactNode }) {
         .prep-shell .eyebrow{color:#2A5F3A;letter-spacing:.14em}
         @media print{.prep-shell{background:#fff}}
       `}</style>
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-[#2A5F3A] p-5 text-primary-foreground md:flex">
-        <Link to="/prep-app" className="mb-1"><Logo light /></Link>
-        <Link to="/" className="mb-6 text-xs text-primary-foreground/70 underline">← Back to the shop</Link>
-        <p className="mb-8 text-xs text-primary-foreground/70">Meal Prep Assistant</p>
-        <nav className="flex flex-1 flex-col gap-1">
-          {NAV.map((n) => (
+
+      {/* Desktop sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-y-auto bg-[#2A5F3A] p-5 text-white md:flex">
+        <Link to="/prep-app" className="mb-8"><Logo light /></Link>
+        <nav className="flex flex-col gap-1" aria-label="Main">
+          {MAIN_NAV.map((n) => (
             <Link
               key={n.to}
               to={n.to}
               preload="intent"
-              className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition-colors ${isActive(n.to) ? "bg-white font-bold text-[#173D26] shadow" : "text-primary-foreground/85 hover:bg-primary-foreground/10"}`}
+              aria-current={isActive(n.to) ? "page" : undefined}
+              className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-sm transition-colors ${isActive(n.to) ? "bg-white font-bold text-[#173D26] shadow" : "font-medium text-white/85 hover:bg-white/10"}`}
             >
-              <n.icon className="h-4 w-4" /> {n.label}
+              <n.icon className="h-4 w-4 flex-none" /> {n.label}
             </Link>
           ))}
         </nav>
-        <button onClick={signOut} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-primary-foreground/80 hover:bg-primary-foreground/10">
-          <LogOut className="h-4 w-4" /> Sign out
-        </button>
+
+        <nav className="mt-6 flex flex-col gap-0.5 border-t border-white/15 pt-4" aria-label="More">
+          {SECONDARY_NAV.map((n) => (
+            <Link
+              key={n.to}
+              to={n.to}
+              preload="intent"
+              aria-current={isActive(n.to) ? "page" : undefined}
+              className={`flex items-center gap-2.5 rounded-full px-4 py-1.5 text-[13px] transition-colors ${isActive(n.to) ? "bg-white font-bold text-[#173D26]" : "text-white/70 hover:bg-white/10 hover:text-white"}`}
+            >
+              <n.icon className="h-3.5 w-3.5 flex-none" /> {n.label}
+            </Link>
+          ))}
+          <Link to="/" className="rounded-full px-4 py-1.5 text-[13px] text-white/70 transition-colors hover:bg-white/10 hover:text-white">← Back to the shop</Link>
+        </nav>
+
+        <div className="mt-auto pt-6">
+          <div className="rounded-[1.25rem] bg-[#EAF2E4] p-4 text-[#173D26]">
+            <p className="flex items-center gap-1.5 text-[13px] font-bold"><Sprout className="h-4 w-4 text-[#2A5F3A]" /> Weekly Goal</p>
+            <p className="mt-1 text-xs text-[#41584A]">{planned} of 28 meals planned</p>
+            <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-[#2A5F3A]/15" role="progressbar" aria-valuenow={planned} aria-valuemin={0} aria-valuemax={28} aria-label="Meals planned this week">
+              <div className="h-full rounded-full bg-[#2A5F3A] transition-all" style={{ width: `${goalPct}%` }} />
+            </div>
+          </div>
+
+          <Link to="/prep-app/profile" className="mt-4 flex items-center gap-3 rounded-[1.25rem] px-2 py-2 transition-colors hover:bg-white/10">
+            <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-white font-display text-sm font-bold text-[#2A5F3A]">{initials(displayName)}</span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-bold">{displayName}</span>
+              {user.data?.email && <span className="block truncate text-xs text-white/70">{user.data.email}</span>}
+            </span>
+          </Link>
+          <button onClick={signOut} className="mt-1 flex w-full items-center gap-3 rounded-full px-4 py-2 text-sm text-white/80 transition-colors hover:bg-white/10">
+            <LogOut className="h-4 w-4" /> Sign out
+          </button>
+        </div>
       </aside>
 
+      {/* Mobile header */}
       <header className="sticky top-0 z-30 flex items-center justify-between bg-[#FAF6EE]/90 px-4 py-3 backdrop-blur md:hidden">
-        <Link to="/prep-app"><Logo /></Link>
-        <div className="flex gap-1">
-          <Link to="/prep-app/pantry" className="rounded-full p-2 text-primary" aria-label="Pantry"><Archive className="h-5 w-5" /></Link>
-          <Link to="/prep-app/guides" className="rounded-full p-2 text-primary" aria-label="Guides"><Lightbulb className="h-5 w-5" /></Link>
-          <Link to="/prep-app/recipes" search={{ fav: true }} className="rounded-full p-2 text-primary" aria-label="Favourites"><Heart className="h-5 w-5" /></Link>
-          <Link to="/prep-app/profile" className="rounded-full p-2 text-primary" aria-label="Profile"><User className="h-5 w-5" /></Link>
+        <Link to="/prep-app" aria-label="PlantedAndSimple home"><Logo /></Link>
+        <div className="flex items-center gap-1">
+          <Link to="/prep-app/profile" className="relative rounded-full p-2 text-[#2A5F3A]" aria-label="Notifications">
+            <Bell className="h-5 w-5" />
+          </Link>
+          <Link
+            to="/prep-app/profile"
+            aria-label={`Profile — ${displayName}`}
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2A5F3A] font-display text-[13px] font-bold text-white ring-2 ring-white"
+          >
+            {initials(displayName)}
+          </Link>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 pb-32 pt-4 md:px-8 md:pb-12 md:pt-10">{children}</main>
+      <main className="mx-auto w-full max-w-[1440px] px-4 pb-32 pt-4 md:px-8 md:pb-12 md:pt-10">{children}</main>
 
-      <nav className="fixed inset-x-3 bottom-3 z-30 grid grid-cols-5 rounded-[1.75rem] border border-[#2A5F3A]/10 bg-white/95 px-1 py-1.5 shadow-[0_16px_40px_rgba(42,95,58,.18)] backdrop-blur md:hidden">
-        {NAV.filter((n) => n.mobile).map((n) => (
+      {/* Mobile floating bottom nav */}
+      <nav className="fixed inset-x-3 bottom-3 z-30 grid grid-cols-5 rounded-[1.75rem] bg-white/95 px-1 py-1.5 shadow-[0_16px_40px_rgba(42,95,58,.18)] ring-1 ring-[#2A5F3A]/10 backdrop-blur md:hidden" aria-label="Main">
+        {mobileNav.map((n) => (
           <Link
             key={n.to}
             to={n.to}
             preload="intent"
-            className={`flex flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-semibold ${isActive(n.to) ? "bg-[#2A5F3A] text-white shadow" : "text-[#41584A]"}`}
+            aria-current={isActive(n.to) ? "page" : undefined}
+            className={`flex flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-semibold transition-colors ${isActive(n.to) ? "bg-[#2A5F3A] text-white shadow" : "text-[#41584A]"}`}
           >
             <n.icon className="h-5 w-5" /> {n.label}
           </Link>
@@ -99,12 +171,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: ReactNode }) {
+export function PageHeader({ eyebrow, title, leaf = true, children }: { eyebrow?: string; title: string; leaf?: boolean; children?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h1 className="mt-1 text-[2rem] font-bold leading-tight text-[#173D26] md:text-4xl">{title}</h1>
+        {eyebrow && <p className="eyebrow text-xs font-bold uppercase">{eyebrow}</p>}
+        <h1 className="mt-1 flex items-center gap-2 font-display text-[2rem] font-bold leading-tight text-[#173D26] md:text-4xl">
+          {title}
+          {leaf && <Leaf className="h-6 w-6 flex-none text-[#2A5F3A]" aria-hidden />}
+        </h1>
       </div>
       {children}
     </div>
@@ -114,8 +189,8 @@ export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; tit
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="rounded-[1.75rem] border border-dashed border-[#2A5F3A]/25 bg-white p-8 text-center shadow-[0_10px_30px_rgba(42,95,58,.07)]">
-      <p className="font-display text-lg font-bold text-primary">{title}</p>
-      <div className="mt-2 text-sm text-muted-foreground">{children}</div>
+      <p className="font-display text-lg font-bold text-[#2A5F3A]">{title}</p>
+      <div className="mt-2 text-sm text-[#5C6E60]">{children}</div>
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Heart, Clock, Snowflake } from "lucide-react";
+import { Heart, Snowflake } from "lucide-react";
 import type { Recipe } from "@/prep-kit/data/types";
-import { CATEGORY_LABEL } from "@/prep-kit/data/content";
 import { useFavorites, useToggleFavorite } from "@/prep-kit/lib/data";
 
 export function RecipeCard({ r }: { r: Recipe }) {
@@ -9,27 +8,30 @@ export function RecipeCard({ r }: { r: Recipe }) {
   const toggle = useToggleFavorite();
   const fav = favs.data?.has(r.id) ?? false;
   return (
-    <div className="group relative overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow hover:shadow-md">
+    <div className="group relative overflow-hidden rounded-[1.25rem] bg-white shadow-[0_10px_30px_rgba(42,95,58,.08)] ring-1 ring-[#2A5F3A]/[0.07] transition-shadow hover:shadow-[0_16px_40px_rgba(42,95,58,.14)]">
       <Link to="/prep-app/recipes/$id" params={{ id: r.id }} className="block">
-        <div className="aspect-[4/3] overflow-hidden bg-muted">
+        <div className="aspect-[4/3] overflow-hidden bg-[#F1EAD9]">
           <img src={r.image} alt={r.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
         </div>
-        <div className="p-4">
-          <p className="eyebrow">{CATEGORY_LABEL[r.category]} · No. {r.num}</p>
-          <h3 className="mt-1 line-clamp-2 font-display text-base font-bold leading-snug text-primary">{r.title}</h3>
-          <div className="mt-3 flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="rounded-full bg-secondary px-2 py-0.5 font-semibold text-secondary-foreground">{r.nutrition.protein}g protein</span>
-            <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{r.totalMinutes} min</span>
-            {r.freezer && <Snowflake className="h-3.5 w-3.5" aria-label="Freezer friendly" />}
+        <div className="p-4 pb-4 pr-12">
+          <h3 className="line-clamp-2 font-display text-[17px] font-bold leading-snug text-[#173D26]">{r.title}</h3>
+          <p className="mt-1.5 flex items-center gap-1.5 text-[13px] text-[#5C6E60]">
+            {r.totalMinutes} min · {r.nutrition.calories} kcal
+            {r.freezer && <Snowflake className="h-3.5 w-3.5 text-[#2A5F3A]" aria-label="Freezer friendly" />}
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <span className="rounded-full bg-[#E4EFE3] px-2.5 py-1 text-[11px] font-bold text-[#2A5F3A]">Vegan</span>
+            <span className="rounded-full bg-[#FAF6EE] px-2.5 py-1 text-[11px] font-bold text-[#41584A] ring-1 ring-[#2A5F3A]/10">{r.nutrition.protein}g protein</span>
           </div>
         </div>
       </Link>
       <button
         onClick={() => toggle.mutate({ id: r.id, on: !fav })}
-        className="absolute right-3 top-3 rounded-full bg-card/90 p-2 shadow-sm"
+        className="absolute bottom-4 right-4 rounded-full p-1 transition-transform active:scale-90"
         aria-label={fav ? "Remove from favourites" : "Save to favourites"}
+        aria-pressed={fav}
       >
-        <Heart className={`h-4 w-4 ${fav ? "fill-gold text-gold" : "text-primary"}`} />
+        <Heart className={`h-5 w-5 ${fav ? "fill-[#2A5F3A] text-[#2A5F3A]" : "text-[#8AA08F]"}`} />
       </button>
     </div>
   );

@@ -1,9 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Star } from "lucide-react";
-import { useCurrentPlan, useFavorites, useProfile, useUser } from "@/prep-kit/lib/data";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState, type ReactNode } from "react";
+import { Star, Settings, ChevronRight, Wallet, Bell, Snowflake, Leaf, Share2, HelpCircle, Archive, CalendarDays, Lightbulb, Heart, ShoppingBasket, Flame } from "lucide-react";
+import { useCurrentPlan, useFavorites, usePantry, useProfile, useUser } from "@/prep-kit/lib/data";
 import { BadgeShelf } from "@/prep-kit/components/BadgeShelf";
 import { planRecipeCounts, buildGrocery } from "@/prep-kit/lib/grocery";
 import { buildPrepPlan } from "@/prep-kit/lib/prep";
+import { estimateGrocery, readBudget } from "@/prep-kit/lib/budget";
+import { DAYS, SLOTS } from "@/prep-kit/data/types";
 import { ProfileForm, GOALS } from "./prep-app.onboarding";
 
 export const Route = createFileRoute("/_authenticated/prep-app/profile")({
@@ -11,42 +14,156 @@ export const Route = createFileRoute("/_authenticated/prep-app/profile")({
   component: ProfilePage,
 });
 
+const NOTIFY_KEY = "prep-notifications";
+
+function Row({ icon: Icon, title, sub, right }: { icon: typeof Wallet; title: string; sub?: string; right?: ReactNode }) {
+  return (
+    <span className="flex w-full items-center gap-3 px-4 py-3.5 text-left">
+      <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-[#EAF2E4] text-[#2A5F3A]"><Icon className="h-4.5 w-4.5" /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-bold text-[#173D26]">{title}</span>
+        {sub && <span className="block truncate text-xs text-[#41584A]">{sub}</span>}
+      </span>
+      {right ?? <ChevronRight className="h-4 w-4 flex-none text-[#41584A]" />}
+    </span>
+  );
+}
+
 function ProfilePage() {
   const profile = useProfile();
   const user = useUser();
+  const pantry = usePantry();
   const p = profile.data;
   const name = p?.display_name || user.data?.email?.split("@")[0] || "Member";
+  const email = user.data?.email ?? "";
   const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const since = p?.created_at ? new Date(p.created_at).toLocaleDateString(undefined, { month: "long", year: "numeric" }) : null;
   const plan = useCurrentPlan();
   const favs = useFavorites();
   const slots = plan.data?.slots ?? {};
   const planned = [...planRecipeCounts(slots).values()].reduce((a, b) => a + b, 0);
-  const groceryN = plan.data ? buildGrocery(slots).length : 0;
-  const prepN = plan.data ? buildPrepPlan(slots, 1).tasks.length : 0;
+  const groceryItems = plan.data ? buildGrocery(slots) : [];
+  const groceryN = groceryItems.length;
+  const ticked = plan.data?.grocery_checked.length ?? 0;
+  const prep = plan.data ? buildPrepPlan(slots, 1) : null;
+  const prepN = prep?.tasks.length ?? 0;
+  const freezerN = prep?.storage.filter((s) => s.where === "freezer").length ?? 0;
   const goal = GOALS.find((g) => g.v === p?.goal);
+  const rawEstimate: unknown = estimateGrocery(groceryItems, (pantry.data ?? []).map((x) => x.name));
+  const estimate = typeof rawEstimate === "number" ? rawEstimate : Number((rawEstimate as { total?: number; estimate?: number } | null)?.total ?? (rawEstimate as { estimate?: number } | null)?.estimate ?? 0);
+  const rawBudget: unknown = readBudget();
+  const budget = typeof rawBudget === "number" && rawBudget > 0 ? rawBudget : 85;
+  const dietary = [...(p?.allergies ?? []), ...(p?.dislikes ?? [])].filter(Boolean);
+  const perDay = DAYS.map((d) => SLOTS.filter((s) => slots[d]?.[s]).length);
+  const goalPct = Math.min(100, Math.round((planned / 21) * 100));
+  const ring = 2 * Math.PI * 30;
+  const [notify, setNotify] = useState<boolean>(() => { try { return localStorage.getItem(NOTIFY_KEY) !== "0"; } catch { return true; } });
+  const [shared, setShared] = useState(false);
+
+  async function shareApp() {
+    const url = `${window.location.origin}/prep`;
+    try { if (navigator.share) { await navigator.share({ title: "PlantedAndSimple Meal Prep", text: "Easy high-protein vegan meal prep, planned for the week.", url }); return; } throw new Error("no share"); }
+    catch { try { await navigator.clipboard.writeText(url); setShared(true); setTimeout(() => setShared(false), 2000); } catch { /* clipboard unavailable */ } }
+  }
+
+  const stats = [
+    { icon: Flame, value: planned, label: "Meals planned", color: "text-[#E07B2A]" },
+    { icon: Heart, value: favs.data?.size ?? 0, label: "Favourites", color: "text-[#D95D6A]" },
+    { icon: ShoppingBasket, value: ticked, label: "Grocery ticked", color: "text-[#2A5F3A]" },
+  ];
+
   return (
-    <div className="mx-auto max-w-2xl">
-      <div className="mb-5 overflow-hidden rounded-3xl bg-primary p-5 text-primary-foreground shadow-lg">
-        <div className="flex items-center gap-4">
-          <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-gold font-display text-2xl font-extrabold text-primary ring-4 ring-primary-foreground/20">{initials}</div>
-          <div className="min-w-0">
-            <p className="truncate font-display text-2xl font-extrabold">{name}</p>
-            <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary-foreground/15 px-2.5 py-0.5 text-xs font-semibold"><Star className="h-3 w-3 fill-current text-gold" /> Lifetime Prep Member</span>
-            {since && <p className="mt-1 text-xs text-primary-foreground/70">Member since {since}</p>}
-          </div>
-        </div>
-        {p && (
-          <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-xl bg-primary-foreground/10 py-2"><p className="font-display text-lg font-extrabold">{p.protein_target}g</p><p className="text-[11px] text-primary-foreground/70">protein / day</p></div>
-            <div className="rounded-xl bg-primary-foreground/10 py-2"><p className="font-display text-lg font-extrabold">{p.servings}</p><p className="text-[11px] text-primary-foreground/70">{p.servings === 1 ? "person" : "people"}</p></div>
-            <div className="rounded-xl bg-primary-foreground/10 py-2"><p className="font-display text-lg font-extrabold">{goal?.e ?? "🌱"}</p><p className="truncate px-1 text-[11px] text-primary-foreground/70">{goal?.l ?? "Your goal"}</p></div>
-          </div>
-        )}
+    <div className="space-y-5">
+      <div className="flex items-start justify-between gap-3">
+        <h1 className="flex items-center gap-2 font-display text-3xl font-bold text-[#173D26] sm:text-4xl">Profile <Leaf className="h-5 w-5 text-[#2A5F3A]" /></h1>
+        <a href="#preferences" aria-label="Profile settings" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#2A5F3A]/15 bg-white text-[#173D26]"><Settings className="h-5 w-5" /></a>
       </div>
-      <div className="mb-6"><BadgeShelf input={{ plannedMeals: planned, prepComplete: prepN > 0 && (plan.data?.prep_done.length ?? 0) >= prepN, groceryComplete: groceryN > 0 && (plan.data?.grocery_checked.length ?? 0) >= groceryN, favourites: favs.data?.size ?? 0 }} /></div>
-      <p className="eyebrow mb-3">Your preferences</p>
-      <ProfileForm submitLabel="Save changes" />
+
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <div className="space-y-5">
+          {/* User card */}
+          <a href="#preferences" className="flex items-center gap-4 rounded-3xl border border-[#2A5F3A]/10 bg-white p-5 shadow-[0_10px_30px_rgba(42,95,58,.07)]">
+            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-[#2A5F3A] font-display text-2xl font-extrabold text-white">{initials}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-display text-xl font-bold text-[#173D26]">{name}</span>
+              {email && <span className="block truncate text-sm text-[#41584A]">{email}</span>}
+              <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#EAF2E4] px-2.5 py-0.5 text-xs font-bold text-[#2A5F3A]"><Star className="h-3 w-3 fill-current" /> Lifetime member</span>
+              {since && <span className="mt-1 block text-xs text-[#41584A]">Member since {since}</span>}
+              {p && <span className="mt-1 block text-xs text-[#41584A]">{goal ? `${goal.e} ${goal.l} · ` : ""}{p.protein_target}g protein/day · cooking for {p.servings}</span>}
+            </span>
+            <ChevronRight className="h-5 w-5 flex-none text-[#41584A]" />
+          </a>
+
+          {/* Stat cards */}
+          <div className="grid grid-cols-3 gap-3">
+            {stats.map((s) => (
+              <div key={s.label} className="rounded-3xl border border-[#2A5F3A]/10 bg-white p-4 shadow-[0_10px_30px_rgba(42,95,58,.06)]">
+                <s.icon className={`h-5 w-5 ${s.color}`} />
+                <p className="mt-2 font-display text-2xl font-extrabold text-[#173D26]">{s.value}</p>
+                <p className="text-xs text-[#41584A]">{s.label}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* My Week */}
+          <section className="rounded-3xl border border-[#2A5F3A]/10 bg-white p-5 shadow-[0_10px_30px_rgba(42,95,58,.06)]">
+            <p className="text-sm font-bold text-[#173D26]">My Week</p>
+            <div className="mt-4 flex items-end gap-4">
+              <div className="flex flex-1 items-end justify-between gap-2">
+                {perDay.map((n, i) => (
+                  <div key={DAYS[i]} className="flex flex-1 flex-col items-center gap-1.5">
+                    <span className="text-[10px] font-bold text-[#2A5F3A]">{n || ""}</span>
+                    <div className="flex h-24 w-full max-w-7 items-end overflow-hidden rounded-t-lg bg-[#EAF2E4]">
+                      <div className="w-full rounded-t-lg bg-[#2A5F3A] transition-all" style={{ height: `${(n / SLOTS.length) * 100}%` }} />
+                    </div>
+                    <span className="text-[11px] font-semibold uppercase text-[#41584A]">{DAYS[i][0]}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="relative h-20 w-20 flex-none" aria-label={`${goalPct}% of your 21-meal week goal`}>
+                <svg viewBox="0 0 72 72" className="h-20 w-20 -rotate-90">
+                  <circle cx="36" cy="36" r="30" fill="none" stroke="#EAF2E4" strokeWidth="7" />
+                  <circle cx="36" cy="36" r="30" fill="none" stroke="#2A5F3A" strokeWidth="7" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring - (ring * goalPct) / 100} />
+                </svg>
+                <span className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="font-display text-base font-extrabold text-[#173D26]">{goalPct}%</span>
+                  <span className="text-[9px] font-semibold text-[#41584A]">of goal</span>
+                </span>
+              </div>
+            </div>
+            <p className="mt-3 text-xs text-[#41584A]">{planned} of 21 meals planned this week.</p>
+          </section>
+        </div>
+
+        {/* Settings rows */}
+        <nav className="divide-y divide-[#2A5F3A]/8 overflow-hidden rounded-3xl border border-[#2A5F3A]/10 bg-white shadow-[0_10px_30px_rgba(42,95,58,.06)]" aria-label="Profile options">
+          <Link to="/prep-app/grocery" className="block bg-[#EAF2E4]/70 hover:bg-[#EAF2E4]"><Row icon={Wallet} title="Budget & Spending" sub={`$${estimate.toFixed(2)} estimate · $${budget.toFixed(0)} budget / week`} /></Link>
+          <div>
+            <Row icon={Bell} title="Notifications" sub={notify ? "On" : "Off"} right={
+              <button role="switch" aria-checked={notify} aria-label="Notifications" onClick={() => { const v = !notify; setNotify(v); try { localStorage.setItem(NOTIFY_KEY, v ? "1" : "0"); } catch { /* ignore */ } }} className={`relative h-7 w-12 flex-none rounded-full transition-colors ${notify ? "bg-[#2A5F3A]" : "bg-[#C9D6C9]"}`}>
+                <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${notify ? "left-[22px]" : "left-0.5"}`} />
+              </button>} />
+          </div>
+          <Link to="/prep-app/kitchen" className="block hover:bg-[#FAF6EE]"><Row icon={Snowflake} title="Freezer Inventory" sub={`${freezerN} meal${freezerN === 1 ? "" : "s"} stored`} /></Link>
+          <a href="#preferences" className="block hover:bg-[#FAF6EE]"><Row icon={Leaf} title="Dietary Preferences" sub={dietary.length ? dietary.join(", ") : "No allergies or dislikes set"} /></a>
+          <button onClick={shareApp} className="block w-full hover:bg-[#FAF6EE]"><Row icon={Share2} title="Share App" sub={shared ? "Link copied!" : undefined} /></button>
+          <Link to="/contact" className="block hover:bg-[#FAF6EE]"><Row icon={HelpCircle} title="Help & Support" /></Link>
+          <Link to="/prep-app/pantry" className="block hover:bg-[#FAF6EE]"><Row icon={Archive} title="Pantry" sub={`${pantry.data?.length ?? 0} items you already have`} /></Link>
+          <Link to="/prep-app/plans" className="block hover:bg-[#FAF6EE]"><Row icon={CalendarDays} title="Saved Weeks" /></Link>
+          <Link to="/prep-app/recipes" search={{ fav: true }} className="block hover:bg-[#FAF6EE]"><Row icon={Heart} title="Favourites" sub={`${favs.data?.size ?? 0} saved recipes`} /></Link>
+          <Link to="/prep-app/guides" className="block hover:bg-[#FAF6EE]"><Row icon={Lightbulb} title="Guides & Smoothies" /></Link>
+        </nav>
+      </div>
+
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <BadgeShelf input={{ plannedMeals: planned, prepComplete: prepN > 0 && (plan.data?.prep_done.length ?? 0) >= prepN, groceryComplete: groceryN > 0 && ticked >= groceryN, favourites: favs.data?.size ?? 0 }} />
+        <section id="preferences" className="scroll-mt-24">
+          <p className="eyebrow mb-3">Your preferences</p>
+          <ProfileForm submitLabel="Save changes" />
+        </section>
+      </div>
+
+      <p className="flex items-center justify-center gap-1.5 pb-2 text-xs font-semibold text-[#41584A]"><Leaf className="h-3.5 w-3.5 text-[#2A5F3A]" /> PlantedAndSimple</p>
     </div>
   );
 }
