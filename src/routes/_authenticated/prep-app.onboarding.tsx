@@ -31,7 +31,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   );
 }
 
-export function ProfileForm({ submitLabel, onDone }: { submitLabel: string; onDone?: () => void }) {
+export function ProfileForm({ submitLabel, onDone, wide = false }: { submitLabel: string; onDone?: () => void; wide?: boolean }) {
   const profile = useProfile();
   const update = useUpdateProfile();
   const [f, setF] = useState({ display_name: "", goal: "high-protein", servings: 2, prep_day: "Sunday", budget: "moderate", protein_target: 100, allergies: [] as string[], dislikes: [] as string[] });
@@ -59,9 +59,9 @@ export function ProfileForm({ submitLabel, onDone }: { submitLabel: string; onDo
   }
 
   return (
-    <div className="space-y-4">
+    <div className={wide ? "grid items-start gap-4 lg:grid-cols-2" : "space-y-4"}>
       <Section title="Your name">
-        <Input className="max-w-xs" placeholder="What should we call you?" value={f.display_name} onChange={(e) => setF({ ...f, display_name: e.target.value })} />
+        <Input className="w-full" placeholder="What should we call you?" value={f.display_name} onChange={(e) => setF({ ...f, display_name: e.target.value })} />
       </Section>
 
       <Section title="Main goal" hint="We'll shape suggestions around it.">
@@ -80,7 +80,7 @@ export function ProfileForm({ submitLabel, onDone }: { submitLabel: string; onDo
         </div>
       </Section>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className={wide ? "contents" : "grid gap-4 sm:grid-cols-2"}>
         <Section title="Cooking for">
           <div className="flex items-center gap-4">
             <button type="button" aria-label="Fewer people" onClick={() => setF({ ...f, servings: Math.max(1, f.servings - 1) })} className="grid h-10 w-10 place-items-center rounded-full border text-primary hover:bg-muted"><Minus className="h-4 w-4" /></button>
@@ -156,7 +156,7 @@ export function ProfileForm({ submitLabel, onDone }: { submitLabel: string; onDo
         </div>
       </Section>
 
-      <div className="sticky bottom-20 z-10 md:bottom-4">
+      <div className={wide ? "lg:col-span-2" : ""}>
         <button onClick={save} disabled={update.isPending} className="w-full rounded-full bg-primary px-6 py-3.5 font-semibold text-primary-foreground shadow-lg disabled:opacity-60">{update.isPending ? "Saving…" : submitLabel}</button>
       </div>
     </div>

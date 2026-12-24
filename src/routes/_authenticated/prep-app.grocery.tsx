@@ -87,16 +87,18 @@ function Grocery() {
   const visible = items.filter((i) => !shopping || !inPantry(i, pantryNames));
   const toBuy = items.filter((i) => !inPantry(i, pantryNames));
   const left = toBuy.filter((i) => !checked.has(i.key)).length;
-  const categories = AISLES.filter((a) => visible.some((i) => i.aisle === a)).length + (custom.length ? 1 : 0);
+  const categories = AISLES.filter((a) => toBuy.some((i) => i.aisle === a)).length + (custom.length ? 1 : 0);
   const pct = budget ? Math.min(100, (estimate / budget) * 100) : 0;
 
   return (
     <div>
-      <Header sub={`${items.length + custom.length} items · ${categories} categories`} onShare={shareList} copied={copied} />
+      <Header sub={`${left} of ${toBuy.length} items left to buy · ${categories} categories`} onShare={shareList} copied={copied} />
 
       <button onClick={shareList} className="mb-4 flex w-full items-center gap-3 rounded-3xl bg-[#2A5F3A] px-5 py-4 text-left text-white shadow-[0_16px_40px_rgba(42,95,58,.25)] print:hidden">
         <Share2 className="h-6 w-6 flex-none" />
-        <span><span className="block font-display text-lg font-bold leading-tight">Share Grocery List</span><span className="block text-xs text-white/75">Send to family or notes</span></span>
+        <span className="flex-1"><span className="block font-display text-lg font-bold leading-tight">Share Grocery List</span><span className="block text-xs text-white/75">Send to family or notes</span></span>
+        <span className="hidden flex-none rounded-full bg-white/15 px-4 py-2 text-sm font-bold sm:block">{left} items left</span>
+        <span aria-hidden className="flex-none text-xl">→</span>
       </button>
 
       <section className="mb-5 rounded-3xl border border-[#2A5F3A]/10 bg-white p-5 shadow-[0_10px_30px_rgba(42,95,58,.07)]">
@@ -106,9 +108,16 @@ function Grocery() {
             <p className="mt-2 font-display text-4xl font-bold text-[#173D26]">${estimate.toFixed(2)} <span className="text-sm font-normal text-[#41584A]">of ${budget.toFixed(2)}</span></p>
             <p className="mt-1 text-xs text-[#41584A]">Rough US estimate for items not in your pantry. Your store price will differ.</p>
           </div>
-          <label className="text-xs font-semibold text-[#41584A]">Budget $
-            <input type="number" min={10} step={5} value={budget} onChange={(e) => { const v = Number(e.target.value) || 85; setBudget(v); saveBudget(v); }} className="ml-2 w-24 rounded-full border border-[#2A5F3A]/25 bg-[#FAF6EE] px-3 py-2 text-sm font-bold text-[#173D26] outline-none focus:border-[#2A5F3A]" />
-          </label>
+          <div className="flex flex-col items-start gap-3 sm:items-end">
+            <label className="text-xs font-semibold text-[#41584A]">Budget $
+              <input type="number" min={10} step={5} value={budget} onChange={(e) => { const v = Number(e.target.value) || 85; setBudget(v); saveBudget(v); }} className="ml-2 w-24 rounded-full border border-[#2A5F3A]/25 bg-[#FAF6EE] px-3 py-2 text-sm font-bold text-[#173D26] outline-none focus:border-[#2A5F3A]" />
+            </label>
+            <div className="flex gap-2 text-center">
+              <span className="rounded-2xl bg-[#EAF2E4] px-3 py-2"><span className="block font-display text-lg font-bold leading-none text-[#173D26]">{left}</span><span className="text-[10px] font-bold uppercase tracking-wide text-[#41584A]">left to buy</span></span>
+              <span className="rounded-2xl bg-[#FAF6EE] px-3 py-2"><span className="block font-display text-lg font-bold leading-none text-[#173D26]">{items.length - toBuy.length}</span><span className="text-[10px] font-bold uppercase tracking-wide text-[#41584A]">in pantry</span></span>
+              <span className="rounded-2xl bg-[#FAF6EE] px-3 py-2"><span className="block font-display text-lg font-bold leading-none text-[#173D26]">{categories}</span><span className="text-[10px] font-bold uppercase tracking-wide text-[#41584A]">categories</span></span>
+            </div>
+          </div>
         </div>
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#EAF2E4]"><div className={`h-full rounded-full transition-all ${estimate > budget ? "bg-[#C0392B]" : "bg-[#2A5F3A]"}`} style={{ width: `${pct}%` }} /></div>
         <div className="mt-2 flex justify-between text-xs font-semibold text-[#41584A]">
@@ -127,12 +136,12 @@ function Grocery() {
         {shopping ? " Pantry items are hidden." : " Quantities show what each recipe needs (one batch as written in the cookbook)."}
       </p>
 
-      <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+      <div className="md:columns-2 md:gap-4 xl:columns-3 2xl:columns-4">
         {AISLES.map((aisle) => {
           const list = visible.filter((i) => i.aisle === aisle);
           if (!list.length) return null;
           return (
-            <section key={aisle} className="rounded-3xl border border-[#2A5F3A]/10 bg-white p-4 shadow-[0_10px_30px_rgba(42,95,58,.06)]">
+            <section key={aisle} className="mb-4 break-inside-avoid rounded-3xl border border-[#2A5F3A]/10 bg-white p-4 shadow-[0_10px_30px_rgba(42,95,58,.06)]">
               <div className="mb-2 flex items-center justify-between">
                 <h2 className="font-display text-base font-bold text-[#173D26]">{aisle}</h2>
                 <span className="flex items-center gap-1 text-xs font-semibold text-[#2A5F3A]"><Leaf className="h-3.5 w-3.5" /> {list.length} items</span>
@@ -158,7 +167,7 @@ function Grocery() {
         })}
 
         {custom.length > 0 && (
-          <section className="rounded-3xl border border-[#2A5F3A]/10 bg-white p-4 shadow-[0_10px_30px_rgba(42,95,58,.06)]">
+          <section className="mb-4 break-inside-avoid rounded-3xl border border-[#2A5F3A]/10 bg-white p-4 shadow-[0_10px_30px_rgba(42,95,58,.06)]">
             <div className="mb-2 flex items-center justify-between"><h2 className="font-display text-base font-bold text-[#173D26]">My extras</h2><span className="text-xs font-semibold text-[#2A5F3A]">{custom.length} items</span></div>
             <ul className="divide-y divide-[#2A5F3A]/8">
               {custom.map((c) => (

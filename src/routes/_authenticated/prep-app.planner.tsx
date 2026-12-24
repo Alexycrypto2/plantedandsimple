@@ -225,7 +225,7 @@ function Planner() {
       </section>
 
       {/* Freezer plan + weekly summary */}
-      <div className="mt-5 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+      <div className="mt-5 grid items-start gap-4 lg:grid-cols-[1.6fr_1fr]">
         <section className="rounded-[1.5rem] bg-[#E9F1E2] p-5">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 font-semibold text-[#173D26]"><Snowflake className="h-5 w-5 text-[#2A5F3A]" /> Freezer Plan</h2>
@@ -256,14 +256,17 @@ function Planner() {
         <section className="rounded-[1.5rem] border bg-card p-5">
           <h2 className="font-semibold text-[#173D26]">Weekly Summary</h2>
           <p className="mt-1 text-sm text-muted-foreground">{weekMeals} meals planned · 100% vegan</p>
-          <div className="mt-4 flex h-24 items-end gap-2" role="img" aria-label={`Meals per day: ${DAYS.map((d) => `${DAY_LABEL[d]} ${dayCount(d)}`).join(", ")}`}>
+          <div className="mt-4 flex h-32 items-end gap-2 border-b border-[#2A5F3A]/15 pb-1" role="img" aria-label={`Meals per day: ${DAYS.map((d) => `${DAY_LABEL[d]} ${dayCount(d)}`).join(", ")}`}>
             {DAYS.map((d) => (
-              <div key={d} className="flex flex-1 flex-col items-center gap-1.5" title={`${DAY_LABEL[d]}: ${dayCount(d)} meals · ${dayProtein(d)}g protein`}>
-                <div className={`w-full rounded-t-md ${d === selected ? "bg-[#2A5F3A]" : "bg-[#2A5F3A]/45"}`} style={{ height: `${Math.max(6, (dayCount(d) / SLOTS.length) * 100)}%` }} />
+              <div key={d} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5" title={`${DAY_LABEL[d]}: ${dayCount(d)} meals · ${dayProtein(d)}g protein`}>
+                <span className="text-[11px] font-bold text-[#2A5F3A]">{dayCount(d)}</span>
+                <div className={`w-full max-w-9 rounded-t-md ${d === selected ? "bg-[#2A5F3A]" : "bg-[#7FA98C]"}`} style={{ height: `${Math.max(8, (dayCount(d) / SLOTS.length) * 76)}px` }} />
                 <span className="text-[10px] font-bold uppercase text-muted-foreground">{d[0]}</span>
               </div>
             ))}
           </div>
+          <p className="mt-3 text-xs text-muted-foreground">Bars show meals planned each day, out of {SLOTS.length}.</p>
+          <Link to="/prep-app/grocery" className="mt-3 block rounded-full border border-[#2A5F3A]/30 py-2.5 text-center text-sm font-bold text-[#2A5F3A] hover:bg-[#EAF2E4]">View grocery list</Link>
         </section>
       </div>
 
