@@ -1,3 +1,4 @@
+import { blogCardImage } from "@/lib/blog-card-image";
 import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -81,7 +82,7 @@ function BlogPage() {
                 key={p.id}
                 to="/blog/$slug"
                 params={{ slug: p.slug }}
-                image={p.featured_image_url}
+                image={blogCardImage(p)}
                 alt={p.title}
                 eyebrow={p.category}
                 title={p.title}
