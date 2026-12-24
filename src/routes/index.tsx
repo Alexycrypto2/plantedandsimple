@@ -1,3 +1,4 @@
+import { blogCardImage } from "@/lib/blog-card-image";
 import { CookbookPrice } from "@/components/site/CookbookPrice";
 import { homepageOrder } from "@/lib/content/homepage-pick";
 import { pageHead, withImage, jsonLd, SITE_NAME, SITE_URL } from "@/lib/seo";
@@ -572,7 +573,7 @@ function BlogsSection({ section, posts }: { section: HomepageSection; posts: Pub
               <EditorialCard
                 to="/blog/$slug"
                 params={{ slug: p.slug }}
-                image={p.featured_image_url}
+                image={blogCardImage(p)}
                 alt={p.title}
                 eyebrow={p.category}
                 title={p.title}
