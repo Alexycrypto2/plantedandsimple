@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Home, BookOpen, CalendarDays, ShoppingBasket, ChefHat, Archive, Lightbulb, User, LogOut, Heart, Leaf } from "lucide-react";
 import type { ReactNode } from "react";
@@ -28,6 +28,8 @@ export function Logo({ light = false }: { light?: boolean }) {
 export function AppShell({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const pathname = useLocation({ select: (l) => l.pathname });
+  const isActive = (to: string) => (to === "/prep-app" ? pathname === to : pathname === to || pathname.startsWith(`${to}/`));
   async function signOut() {
     await qc.cancelQueries();
     qc.clear();
@@ -42,7 +44,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         .prep-shell main .bg-card{background:#fff;border-color:rgba(42,95,58,.09);box-shadow:0 10px 30px rgba(42,95,58,.07)}
         .prep-shell main .rounded-2xl{border-radius:1.25rem}
         .prep-shell main img{border-radius:1rem}
-        .prep-shell main input,.prep-shell main select,.prep-shell main textarea{background:#fff;border-radius:999px;border-color:rgba(42,95,58,.14);box-shadow:0 4px 16px rgba(42,95,58,.05)}
+        .prep-shell main input,.prep-shell main select,.prep-shell main textarea{background:#fff;color:#1E2B22;border-radius:999px;border-color:rgba(42,95,58,.14);box-shadow:0 4px 16px rgba(42,95,58,.05)}
         .prep-shell main button{transition:transform .15s ease,opacity .15s ease}
         .prep-shell main button:active{transform:scale(.98)}
         .prep-shell .eyebrow{color:#2A5F3A;letter-spacing:.14em}
@@ -58,8 +60,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               key={n.to}
               to={n.to}
               preload="intent"
-              className="flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium text-primary-foreground/85 transition-colors hover:bg-primary-foreground/10"
-              activeProps={{ className: "bg-white text-[#2A5F3A] shadow" }}
+              className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition-colors ${isActive(n.to) ? "bg-white font-bold text-[#173D26] shadow" : "text-primary-foreground/85 hover:bg-primary-foreground/10"}`}
             >
               <n.icon className="h-4 w-4" /> {n.label}
             </Link>
@@ -88,8 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             key={n.to}
             to={n.to}
             preload="intent"
-            className="flex flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-semibold text-muted-foreground"
-            activeProps={{ className: "bg-[#2A5F3A] text-white shadow" }}
+            className={`flex flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-semibold ${isActive(n.to) ? "bg-[#2A5F3A] text-white shadow" : "text-[#41584A]"}`}
           >
             <n.icon className="h-5 w-5" /> {n.label}
           </Link>

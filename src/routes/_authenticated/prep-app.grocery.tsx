@@ -65,7 +65,7 @@ function Grocery() {
             <p className="mt-1 text-xs text-white/70">Rough US estimate for items not in your pantry. Your store price will differ.</p>
           </div>
           <label className="text-xs font-semibold text-white/80">Budget $
-            <input type="number" min={10} step={5} value={budget} onChange={(e) => { const v = Number(e.target.value) || 85; setBudget(v); try { localStorage.setItem("prep-weekly-budget", String(v)); } catch { /* ignore */ } }} className="ml-2 w-20 rounded-full border-0 bg-white/15 px-3 py-1.5 text-sm font-bold text-white outline-none" />
+            <input type="number" min={10} step={5} value={budget} onChange={(e) => { const v = Number(e.target.value) || 85; setBudget(v); try { localStorage.setItem("prep-weekly-budget", String(v)); } catch { /* ignore */ } }} className="ml-2 w-20 rounded-full border-0 bg-white px-3 py-1.5 text-sm font-bold text-[#173D26] outline-none" />
           </label>
         </div>
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/20"><div className="h-full rounded-full bg-[#FFC83D] transition-all" style={{ width: `${Math.min(100, budget ? (estimate / budget) * 100 : 0)}%` }} /></div>
