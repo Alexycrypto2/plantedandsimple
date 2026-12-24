@@ -7,6 +7,8 @@ import { Empty } from "@/prep-kit/components/AppShell";
 import { buildPrepPlan, STATIONS, type PrepTask } from "@/prep-kit/lib/prep";
 import { RECIPE_BY_ID } from "@/prep-kit/data/content";
 import { useCurrentPlan, useProfile, useSavePlan } from "@/prep-kit/lib/data";
+import { plural } from "@/prep-kit/lib/grocery";
+import { PrepImage } from "@/prep-kit/components/PrepImage";
 
 export const Route = createFileRoute("/_authenticated/prep-app/kitchen")({
   head: () => ({ meta: [{ title: "Prep day — Planted & Simple" }, { name: "description", content: "Your station-by-station prep-day workflow with combined batch amounts." }, { property: "og:title", content: "Prep day — Planted & Simple" }, { property: "og:description", content: "Prep once, eat all week." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -76,11 +78,11 @@ function Prep() {
       {/* Hero + timeline side by side on desktop; stacked hero → timeline → freezer on mobile */}
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start">
         <section className="relative overflow-hidden rounded-3xl shadow-[0_16px_40px_rgba(42,95,58,.18)] lg:col-start-1 lg:row-start-1">
-          {hero?.image && <img src={hero.image} alt={hero.title} className="h-56 w-full object-cover sm:h-64 lg:h-72" />}
+          <PrepImage src={hero?.image} alt={hero?.title ?? "Prep day"} className="h-56 w-full object-cover sm:h-64 lg:h-72" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-5 text-white">
             <p className="font-display text-2xl font-bold">{prepDay} Prep</p>
-            <p className="text-sm text-white/90">{fmtLong(p.stats.totalMinutes)} · {p.batches.length} recipes · {p.stats.containers} containers</p>
+            <p className="text-sm text-white/90">{fmtLong(p.stats.totalMinutes)} · {plural(p.batches.length, "recipe")} · {plural(p.stats.containers, "container")}</p>
             <span className="mt-2 inline-flex rounded-full bg-white px-3 py-1 text-xs font-bold text-[#173D26]">{pct >= 100 ? "All done" : completed > 0 ? "On track" : "Ready when you are"}</span>
           </div>
         </section>
@@ -148,7 +150,7 @@ function Prep() {
                 const portions = portionsFor(s.recipe);
                 return (
                   <div key={s.recipe} className="min-w-0">
-                    {img ? <img src={img} alt={s.recipe} className="aspect-[4/3] w-full rounded-2xl object-cover" /> : <div className="flex aspect-[4/3] w-full items-center justify-center rounded-2xl bg-white"><Snowflake className="h-6 w-6 text-[#2A5F3A]" /></div>}
+                    <PrepImage src={img} alt={s.recipe} className="aspect-[4/3] w-full rounded-2xl object-cover" />
                     <p className="mt-1.5 truncate text-xs font-bold text-[#173D26]">{s.recipe}</p>
                     <p className="text-[11px] text-[#41584A]">{portions ? `${portions} portion${portions === 1 ? "" : "s"} · ` : ""}{s.eatBy}</p>
                   </div>
@@ -193,7 +195,7 @@ function Prep() {
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {p.shared.map((c) => (
               <div key={c.name} className="rounded-3xl border border-[#2A5F3A]/10 bg-white p-4">
-                <div className="flex items-baseline justify-between"><span className="font-display text-lg font-bold text-[#173D26]">{c.name}</span><span className="text-xs font-bold text-[#2A5F3A]">{c.recipes.length} meals</span></div>
+                <div className="flex items-baseline justify-between"><span className="font-display text-lg font-bold text-[#173D26]">{c.name}</span><span className="text-xs font-bold text-[#2A5F3A]">{plural(c.recipes.length, "meal")}</span></div>
                 <p className="mt-1 text-sm text-[#41584A]">{c.recipes.join(" · ")}</p>
               </div>
             ))}
@@ -202,10 +204,16 @@ function Prep() {
       )}
 
       {/* Equipment + storage */}
-      <div className="grid gap-4 md:grid-cols-2 lg:col-start-1 lg:grid-cols-1 xl:grid-cols-2">
+      <div className="grid items-start gap-4 md:grid-cols-2 lg:col-start-1 lg:grid-cols-1 xl:grid-cols-2">
         <section className="rounded-3xl border border-[#2A5F3A]/10 bg-white p-5">
           <p className="eyebrow">Before you start</p>
           <ul className="mt-3 space-y-2 text-sm text-[#173D26]">{p.equipment.map((e) => <li key={e} className="flex gap-2"><span className="mt-1.5 h-1.5 w-1.5 flex-none rounded-full bg-[#2A5F3A]" />{e}</li>)}</ul>
+          <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+            <span className="rounded-2xl bg-[#EAF2E4] px-2 py-2.5"><span className="block font-display text-lg font-bold leading-none text-[#173D26]">{p.stats.containers}</span><span className="text-[10px] font-bold uppercase tracking-wide text-[#41584A]">containers</span></span>
+            <span className="rounded-2xl bg-[#FAF6EE] px-2 py-2.5"><span className="block font-display text-lg font-bold leading-none text-[#173D26]">{servings}</span><span className="text-[10px] font-bold uppercase tracking-wide text-[#41584A]">servings</span></span>
+            <span className="rounded-2xl bg-[#FAF6EE] px-2 py-2.5"><span className="block font-display text-lg font-bold leading-none text-[#173D26]">{p.batches.length}</span><span className="text-[10px] font-bold uppercase tracking-wide text-[#41584A]">recipes</span></span>
+          </div>
+          <p className="mt-3 rounded-2xl bg-[#FAF6EE] p-3 text-xs font-medium text-[#41584A]">Set out containers and labels first, wash produce, then start the timeline — shared ingredients are cooked once for every recipe that needs them.</p>
         </section>
         <section className="rounded-3xl border border-[#2A5F3A]/10 bg-white p-5">
           <p className="eyebrow">Storage roadmap</p>

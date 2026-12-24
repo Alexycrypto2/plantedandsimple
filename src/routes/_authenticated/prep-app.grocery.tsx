@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Check, Archive, Share2, Copy, ShoppingBasket, Printer, Plus, X, Leaf } from "lucide-react";
 import { Empty } from "@/prep-kit/components/AppShell";
-import { AISLES, buildGrocery, inPantry } from "@/prep-kit/lib/grocery";
+import { AISLES, buildGrocery, inPantry, groceryCounts, plural, CUSTOM_GROCERY_KEY, type CustomGroceryItem } from "@/prep-kit/lib/grocery";
 import { estimateGrocery, readBudget, saveBudget } from "@/prep-kit/lib/budget";
 import { useCurrentPlan, usePantry, usePantryMutations, useSavePlan } from "@/prep-kit/lib/data";
 
@@ -11,8 +11,7 @@ export const Route = createFileRoute("/_authenticated/prep-app/grocery")({
   component: Grocery,
 });
 
-type CustomItem = { id: string; name: string; done: boolean };
-const CUSTOM_KEY = "prep-custom-grocery-items";
+type CustomItem = CustomGroceryItem;
 
 function Header({ sub, onShare, copied }: { sub?: string; onShare?: () => void; copied?: boolean }) {
   return (
@@ -42,9 +41,9 @@ function Grocery() {
   const [shopping, setShopping] = useState(false);
   const [copied, setCopied] = useState(false);
   const [budget, setBudget] = useState<number>(() => { const b: unknown = readBudget(); return typeof b === "number" && b > 0 ? b : 85; });
-  const [custom, setCustom] = useState<CustomItem[]>(() => { try { const v = JSON.parse(localStorage.getItem(CUSTOM_KEY) ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } });
+  const [custom, setCustom] = useState<CustomItem[]>(() => { try { const v = JSON.parse(localStorage.getItem(CUSTOM_GROCERY_KEY) ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } });
   const [draft, setDraft] = useState("");
-  useEffect(() => { try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom)); } catch { /* ignore */ } }, [custom]);
+  useEffect(() => { try { localStorage.setItem(CUSTOM_GROCERY_KEY, JSON.stringify(custom)); } catch { /* ignore */ } }, [custom]);
 
   const items = useMemo(() => (plan.data ? buildGrocery(plan.data.slots) : []), [plan.data]);
   const pantryNames = (pantry.data ?? []).map((p) => p.name);
@@ -59,7 +58,7 @@ function Grocery() {
     return (<><Header sub="Building your list…" /><div className="animate-pulse space-y-3" aria-label="Loading grocery list"><div className="h-16 rounded-3xl bg-muted" /><div className="h-28 rounded-3xl bg-muted" /><div className="h-40 rounded-3xl bg-muted" /></div></>);
   }
   if (!plan.data || !items.length) {
-    return (<><Header sub={custom.length ? `${custom.length} items · 1 category` : undefined} onShare={custom.length ? shareListEarly : undefined} copied={copied} /><Empty title="Nothing to shop for yet">Add meals to your week and your list builds itself. <Link to="/prep-app/planner" className="font-semibold text-primary underline">Open the planner</Link></Empty>
+    return (<><Header sub={custom.length ? `${plural(custom.length, "item")} · 1 category` : undefined} onShare={custom.length ? shareListEarly : undefined} copied={copied} /><Empty title="Nothing to shop for yet">Add meals to your week and your list builds itself. <Link to="/prep-app/planner" className="font-semibold text-primary underline">Open the planner</Link></Empty>
       {custom.length > 0 && <ul className="mt-5 divide-y divide-[#2A5F3A]/8 rounded-3xl border border-[#2A5F3A]/10 bg-white px-4">{custom.map((c) => (
         <li key={c.id} className="flex items-center gap-2.5 py-3">
           <button onClick={() => setCustom(custom.map((x) => x.id === c.id ? { ...x, done: !x.done } : x))} aria-label={c.done ? `Untick ${c.name}` : `Tick ${c.name}`} className={`flex h-5 w-5 flex-none items-center justify-center rounded-full border-2 ${c.done ? "border-[#2A5F3A] bg-[#2A5F3A] text-white" : "border-[#2A5F3A]/35 bg-white"}`}>{c.done && <Check className="h-3.5 w-3.5" />}</button>
@@ -85,19 +84,18 @@ function Grocery() {
     catch { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* clipboard unavailable */ } }
   }
   const visible = items.filter((i) => !shopping || !inPantry(i, pantryNames));
-  const toBuy = items.filter((i) => !inPantry(i, pantryNames));
-  const left = toBuy.filter((i) => !checked.has(i.key)).length;
-  const categories = AISLES.filter((a) => toBuy.some((i) => i.aisle === a)).length + (custom.length ? 1 : 0);
+  const counts = groceryCounts(items, pantryNames, checked, custom);
+  const { left, categories } = counts;
   const pct = budget ? Math.min(100, (estimate / budget) * 100) : 0;
 
   return (
     <div>
-      <Header sub={`${left} of ${toBuy.length} items left to buy · ${categories} categories`} onShare={shareList} copied={copied} />
+      <Header sub={`${left} of ${plural(counts.toBuy, "item")} left to buy · ${plural(categories, "category", "categories")}${counts.inPantry ? ` · ${counts.inPantry} in pantry` : ""}`} onShare={shareList} copied={copied} />
 
       <button onClick={shareList} className="mb-4 flex w-full items-center gap-3 rounded-3xl bg-[#2A5F3A] px-5 py-4 text-left text-white shadow-[0_16px_40px_rgba(42,95,58,.25)] print:hidden">
         <Share2 className="h-6 w-6 flex-none" />
         <span className="flex-1"><span className="block font-display text-lg font-bold leading-tight">Share Grocery List</span><span className="block text-xs text-white/75">Send to family or notes</span></span>
-        <span className="hidden flex-none rounded-full bg-white/15 px-4 py-2 text-sm font-bold sm:block">{left} items left</span>
+        <span className="hidden flex-none rounded-full bg-white/15 px-4 py-2 text-sm font-bold sm:block">{plural(left, "item")} left</span>
         <span aria-hidden className="flex-none text-xl">→</span>
       </button>
 
@@ -114,7 +112,7 @@ function Grocery() {
             </label>
             <div className="flex gap-2 text-center">
               <span className="rounded-2xl bg-[#EAF2E4] px-3 py-2"><span className="block font-display text-lg font-bold leading-none text-[#173D26]">{left}</span><span className="text-[10px] font-bold uppercase tracking-wide text-[#41584A]">left to buy</span></span>
-              <span className="rounded-2xl bg-[#FAF6EE] px-3 py-2"><span className="block font-display text-lg font-bold leading-none text-[#173D26]">{items.length - toBuy.length}</span><span className="text-[10px] font-bold uppercase tracking-wide text-[#41584A]">in pantry</span></span>
+              <span className="rounded-2xl bg-[#FAF6EE] px-3 py-2"><span className="block font-display text-lg font-bold leading-none text-[#173D26]">{counts.inPantry}</span><span className="text-[10px] font-bold uppercase tracking-wide text-[#41584A]">in pantry</span></span>
               <span className="rounded-2xl bg-[#FAF6EE] px-3 py-2"><span className="block font-display text-lg font-bold leading-none text-[#173D26]">{categories}</span><span className="text-[10px] font-bold uppercase tracking-wide text-[#41584A]">categories</span></span>
             </div>
           </div>
@@ -132,7 +130,7 @@ function Grocery() {
       </section>
 
       <p className="mb-4 text-sm text-[#41584A]">
-        {left} of {toBuy.length} items left to buy{items.length - toBuy.length > 0 ? ` · ${items.length - toBuy.length} already in your pantry` : ""}.
+        {left} of {plural(counts.toBuy, "item")} left to buy{counts.inPantry > 0 ? ` · ${plural(counts.inPantry, "item")} already in your pantry (shown below, not counted)` : ""}{counts.extras ? ` · includes ${plural(counts.extras, "extra")}` : ""}.
         {shopping ? " Pantry items are hidden." : " Quantities show what each recipe needs (one batch as written in the cookbook)."}
       </p>
 
@@ -144,7 +142,7 @@ function Grocery() {
             <section key={aisle} className="mb-4 break-inside-avoid rounded-3xl border border-[#2A5F3A]/10 bg-white p-4 shadow-[0_10px_30px_rgba(42,95,58,.06)]">
               <div className="mb-2 flex items-center justify-between">
                 <h2 className="font-display text-base font-bold text-[#173D26]">{aisle}</h2>
-                <span className="flex items-center gap-1 text-xs font-semibold text-[#2A5F3A]"><Leaf className="h-3.5 w-3.5" /> {list.length} items</span>
+                <span className="flex items-center gap-1 text-xs font-semibold text-[#2A5F3A]"><Leaf className="h-3.5 w-3.5" /> {plural(list.filter((i) => !inPantry(i, pantryNames)).length, "item")} to buy{list.some((i) => inPantry(i, pantryNames)) ? ` · ${list.filter((i) => inPantry(i, pantryNames)).length} in pantry` : ""}</span>
               </div>
               <ul className="divide-y divide-[#2A5F3A]/8">
                 {list.map((i) => {
@@ -168,7 +166,7 @@ function Grocery() {
 
         {custom.length > 0 && (
           <section className="mb-4 break-inside-avoid rounded-3xl border border-[#2A5F3A]/10 bg-white p-4 shadow-[0_10px_30px_rgba(42,95,58,.06)]">
-            <div className="mb-2 flex items-center justify-between"><h2 className="font-display text-base font-bold text-[#173D26]">My extras</h2><span className="text-xs font-semibold text-[#2A5F3A]">{custom.length} items</span></div>
+            <div className="mb-2 flex items-center justify-between"><h2 className="font-display text-base font-bold text-[#173D26]">My extras</h2><span className="text-xs font-semibold text-[#2A5F3A]">{plural(custom.length, "item")}</span></div>
             <ul className="divide-y divide-[#2A5F3A]/8">
               {custom.map((c) => (
                 <li key={c.id} className="flex items-center gap-2.5 py-2.5">

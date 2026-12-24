@@ -52,7 +52,7 @@ function Plans() {
               <li key={p.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4">
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-primary">{p.name} {p.is_current && <span className="ml-2 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold uppercase text-gold-foreground">This week</span>}</p>
-                  <p className="text-xs text-muted-foreground">{meals} meals · updated {new Date(p.updated_at).toLocaleDateString()}</p>
+                  <p className="text-xs text-muted-foreground">{meals} meal{meals===1?"":"s"} · updated {new Date(p.updated_at).toLocaleDateString()}</p>
                 </div>
                 <button onClick={() => { const n = prompt("Rename this week", p.name); if (n?.trim()) save.mutate({ id: p.id, name: n.trim().slice(0, 80) }); }} className="rounded-full p-2 text-primary hover:bg-muted" aria-label="Rename"><Pencil className="h-4 w-4" /></button>
                 {!p.is_current && <button onClick={() => repeat(p.id)} className="flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-semibold text-primary"><Copy className="h-4 w-4" /> Repeat</button>}
