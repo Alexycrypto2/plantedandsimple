@@ -135,14 +135,14 @@ function Prep() {
               <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#2A5F3A]">{where === "freezer" ? <Snowflake className="h-4 w-4" /> : <Refrigerator className="h-4 w-4" />} {where === "freezer" ? "Freeze for later" : "Eat first (fridge)"}</p>
               <ul className="mt-3 space-y-2 text-sm">
                 {p.storage.filter((s) => (where === "freezer") === (s.where === "freezer")).map((s) => (
-                  <li key={s.recipe} className="flex items-start justify-between gap-3"><span className="font-semibold text-[#173D26]">{s.recipe}</span><span className="flex-none text-xs text-muted-foreground">{s.eatBy}</span></li>
+                  <li key={s.recipe} className="flex items-start justify-between gap-3"><span className="font-semibold text-[#173D26]">{s.recipe}</span><span className="flex-none text-xs font-bold text-[#2A5F3A]">{s.eatBy}</span></li>
                 ))}
-                {!p.storage.some((s) => (where === "freezer") === (s.where === "freezer")) && <li className="text-muted-foreground">Nothing here this week.</li>}
+                {!p.storage.some((s) => (where === "freezer") === (s.where === "freezer")) && <li className="font-medium text-[#41584A]">Nothing here this week.</li>}
               </ul>
             </div>
           ))}
         </div>
-        <p className="mt-3 text-xs text-[#2A5F3A]/80">Label containers with the recipe name and date before chilling or freezing. Follow each recipe's shorter storage limit.</p>
+        <p className="mt-3 text-xs font-medium text-[#2A5F3A]">Label containers with the recipe name and date before chilling or freezing. Follow each recipe's shorter storage limit.</p>
       </section>
 
       {/* Equipment + storage */}
@@ -157,7 +157,7 @@ function Prep() {
             {p.storage.map((s) => (
               <li key={s.recipe} className="flex items-start gap-3 py-2">
                 {s.where === "freezer" ? <Snowflake className="mt-0.5 h-4 w-4 flex-none text-primary" /> : <Refrigerator className="mt-0.5 h-4 w-4 flex-none text-primary" />}
-                <div className="min-w-0"><p className="font-semibold text-primary">{s.recipe}</p><p className="text-xs text-muted-foreground">{s.where === "freezer" ? "Freezer" : "Fridge"} · {s.eatBy}</p></div>
+                <div className="min-w-0"><p className="font-semibold text-primary">{s.recipe}</p><p className="text-xs font-semibold text-[#2A5F3A]">{s.where === "freezer" ? "Freezer" : "Fridge"} · {s.eatBy}</p></div>
               </li>
             ))}
           </ul>
