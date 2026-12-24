@@ -104,11 +104,18 @@ export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n ==
 /** ONE source of truth for every grocery count shown anywhere.
  * total = planned ingredients; inPantry excluded from shopping;
  * toBuy = planned not in pantry + user's extras; ticked/left within toBuy. */
+/** Truthful pantry label: covered grocery items vs the staples covering them.
+ * One staple can cover several grocery names ("olive oil" also covers
+ * "extra virgin olive oil"), so the two numbers legitimately differ. */
+export const pantryCoverageLabel = (covered: number, staples: number) =>
+  `${plural(covered, "grocery item")} covered by ${plural(staples, "pantry staple")}`;
+
 export function groceryCounts(items: GroceryItem[], pantryNames: string[], checkedKeys: Set<string>, custom: CustomGroceryItem[] = []) {
   const plannedToBuy = items.filter((i) => !inPantry(i, pantryNames));
   const inPantryCount = items.length - plannedToBuy.length;
+  const pantryStaples = pantryNames.filter((n) => items.some((i) => inPantry(i, [n]))).length;
   const ticked = plannedToBuy.filter((i) => checkedKeys.has(i.key)).length + custom.filter((c) => c.done).length;
   const toBuy = plannedToBuy.length + custom.length;
   const categories = AISLES.filter((a) => items.some((i) => i.aisle === a)).length + (custom.length ? 1 : 0);
-  return { total: items.length, inPantry: inPantryCount, plannedToBuy: plannedToBuy.length, extras: custom.length, toBuy, ticked, left: toBuy - ticked, categories };
+  return { total: items.length, inPantry: inPantryCount, pantryStaples, plannedToBuy: plannedToBuy.length, extras: custom.length, toBuy, ticked, left: toBuy - ticked, categories };
 }

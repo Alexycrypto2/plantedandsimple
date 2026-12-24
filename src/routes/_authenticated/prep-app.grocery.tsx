@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Check, Archive, Share2, Copy, ShoppingBasket, Printer, Plus, X, Leaf } from "lucide-react";
 import { Empty } from "@/prep-kit/components/AppShell";
-import { AISLES, buildGrocery, inPantry, groceryCounts, plural, CUSTOM_GROCERY_KEY, type CustomGroceryItem } from "@/prep-kit/lib/grocery";
+import { AISLES, buildGrocery, inPantry, groceryCounts, pantryCoverageLabel, plural, CUSTOM_GROCERY_KEY, type CustomGroceryItem } from "@/prep-kit/lib/grocery";
 import { estimateGrocery, readBudget, saveBudget } from "@/prep-kit/lib/budget";
 import { useCurrentPlan, usePantry, usePantryMutations, useSavePlan } from "@/prep-kit/lib/data";
 
@@ -90,7 +90,7 @@ function Grocery() {
 
   return (
     <div>
-      <Header sub={`${left} of ${plural(counts.toBuy, "item")} left to buy · ${plural(categories, "category", "categories")}${counts.inPantry ? ` · ${counts.inPantry} in pantry` : ""}`} onShare={shareList} copied={copied} />
+      <Header sub={`${left} of ${plural(counts.toBuy, "item")} left to buy · ${plural(categories, "category", "categories")}${counts.inPantry ? ` · ${pantryCoverageLabel(counts.inPantry, counts.pantryStaples)}` : ""}`} onShare={shareList} copied={copied} />
 
       <button onClick={shareList} className="mb-4 flex w-full items-center gap-3 rounded-3xl bg-[#2A5F3A] px-5 py-4 text-left text-white shadow-[0_16px_40px_rgba(42,95,58,.25)] print:hidden">
         <Share2 className="h-6 w-6 flex-none" />
@@ -112,7 +112,7 @@ function Grocery() {
             </label>
             <div className="flex gap-2 text-center">
               <span className="rounded-2xl bg-[#EAF2E4] px-3 py-2"><span className="block font-display text-lg font-bold leading-none text-[#173D26]">{left}</span><span className="text-[10px] font-bold uppercase tracking-wide text-[#41584A]">left to buy</span></span>
-              <span className="rounded-2xl bg-[#FAF6EE] px-3 py-2"><span className="block font-display text-lg font-bold leading-none text-[#173D26]">{counts.inPantry}</span><span className="text-[10px] font-bold uppercase tracking-wide text-[#41584A]">in pantry</span></span>
+              <span className="rounded-2xl bg-[#FAF6EE] px-3 py-2"><span className="block font-display text-lg font-bold leading-none text-[#173D26]">{counts.inPantry}</span><span className="text-[10px] font-bold uppercase tracking-wide text-[#41584A]">covered by pantry</span></span>
               <span className="rounded-2xl bg-[#FAF6EE] px-3 py-2"><span className="block font-display text-lg font-bold leading-none text-[#173D26]">{categories}</span><span className="text-[10px] font-bold uppercase tracking-wide text-[#41584A]">categories</span></span>
             </div>
           </div>
@@ -130,7 +130,7 @@ function Grocery() {
       </section>
 
       <p className="mb-4 text-sm text-[#41584A]">
-        {left} of {plural(counts.toBuy, "item")} left to buy{counts.inPantry > 0 ? ` · ${plural(counts.inPantry, "item")} already in your pantry (shown below, not counted)` : ""}{counts.extras ? ` · includes ${plural(counts.extras, "extra")}` : ""}.
+        {left} of {plural(counts.toBuy, "item")} left to buy{counts.inPantry > 0 ? ` · ${pantryCoverageLabel(counts.inPantry, counts.pantryStaples)} (shown below, not counted)` : ""}{counts.extras ? ` · includes ${plural(counts.extras, "extra")}` : ""}.
         {shopping ? " Pantry items are hidden." : " Quantities show what each recipe needs (one batch as written in the cookbook)."}
       </p>
 
@@ -142,7 +142,7 @@ function Grocery() {
             <section key={aisle} className="mb-4 break-inside-avoid rounded-3xl border border-[#2A5F3A]/10 bg-white p-4 shadow-[0_10px_30px_rgba(42,95,58,.06)]">
               <div className="mb-2 flex items-center justify-between">
                 <h2 className="font-display text-base font-bold text-[#173D26]">{aisle}</h2>
-                <span className="flex items-center gap-1 text-xs font-semibold text-[#2A5F3A]"><Leaf className="h-3.5 w-3.5" /> {plural(list.filter((i) => !inPantry(i, pantryNames)).length, "item")} to buy{list.some((i) => inPantry(i, pantryNames)) ? ` · ${list.filter((i) => inPantry(i, pantryNames)).length} in pantry` : ""}</span>
+                <span className="flex items-center gap-1 text-xs font-semibold text-[#2A5F3A]"><Leaf className="h-3.5 w-3.5" /> {plural(list.filter((i) => !inPantry(i, pantryNames)).length, "item")} to buy{list.some((i) => inPantry(i, pantryNames)) ? ` · ${list.filter((i) => inPantry(i, pantryNames)).length} covered by pantry` : ""}</span>
               </div>
               <ul className="divide-y divide-[#2A5F3A]/8">
                 {list.map((i) => {

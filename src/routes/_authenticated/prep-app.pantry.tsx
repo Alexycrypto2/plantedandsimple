@@ -3,9 +3,9 @@ import { useMemo, useState } from "react";
 import { X } from "lucide-react";
 import { PageHeader } from "@/prep-kit/components/AppShell";
 import { Input } from "@/components/ui/input";
-import { usePantry, usePantryMutations } from "@/prep-kit/lib/data";
+import { useCurrentPlan, usePantry, usePantryMutations } from "@/prep-kit/lib/data";
 import { RECIPES } from "@/prep-kit/data/recipes";
-import { normalizeKey, splitIngredient } from "@/prep-kit/lib/grocery";
+import { buildGrocery, groceryCounts, normalizeKey, pantryCoverageLabel, plural, splitIngredient } from "@/prep-kit/lib/grocery";
 
 export const Route = createFileRoute("/_authenticated/prep-app/pantry")({
   head: () => ({ meta: [{ title: "Pantry — Planted & Simple" }, { name: "description", content: "What you already have, and what you can cook with it." }, { property: "og:title", content: "Pantry — Planted & Simple" }, { property: "og:description", content: "Use what you have." }] }),
@@ -16,10 +16,12 @@ const STAPLES = ["olive oil", "salt", "black pepper", "garlic powder", "smoked p
 
 function Pantry() {
   const pantry = usePantry();
+  const plan = useCurrentPlan();
   const { add, remove } = usePantryMutations();
   const [text, setText] = useState("");
   const names = (pantry.data ?? []).map((p) => p.name);
   const keys = names.map(normalizeKey);
+  const covered = plan.data ? groceryCounts(buildGrocery(plan.data.slots), names, new Set()) : null;
 
   // Use what I have: rank cookbook recipes by share of ingredients already in the pantry.
   const matches = useMemo(() => {
@@ -49,7 +51,8 @@ function Pantry() {
       </div>
 
       <section>
-        <h2 className="mb-2 text-lg font-bold text-primary">In your kitchen ({names.length})</h2>
+        <h2 className="text-lg font-bold text-primary">In your kitchen ({plural(names.length, "pantry staple")})</h2>
+        {covered && covered.inPantry > 0 && <p className="mb-2 text-sm text-muted-foreground">This week: {pantryCoverageLabel(covered.inPantry, covered.pantryStaples)} — one staple can cover more than one grocery name, so the numbers differ.</p>}
         {names.length ? (
           <div className="flex flex-wrap gap-2">
             {pantry.data!.map((p) => (
