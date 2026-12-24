@@ -251,12 +251,12 @@ function PrepSalesPage() {
                 <p className="font-display text-xl text-[#173D26]">Prep Day</p>
                 <p className="text-[11px] text-[#41584A]">Sunday prep, step by step</p>
                 <div className="relative mt-3 overflow-hidden rounded-2xl">
-                  <img src={prepFeaturePlanner} alt="" className="h-32 w-full object-cover" />
-                  <span className="absolute bottom-2 left-2 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#2A5F3A]">On track</span>
+                  <img src={actionMealPrep} alt="Meal-prep containers filled with plant-based meals" className="h-32 w-full object-cover object-[50%_72%]" />
+                  <span className="absolute bottom-2 left-2 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#2A5F3A]">Sunday Prep · in progress</span>
                 </div>
                 <ul className="mt-3 space-y-2.5 rounded-2xl bg-white p-3 text-xs text-[#173D26]">
-                  {[["9:00 AM", "Cook grains & roast veg"], ["9:35 AM", "Make sauces & dressings"], ["10:10 AM", "Assemble bowls & soups"], ["10:45 AM", "Label, chill & freeze"]].map(([time, label]) => (
-                    <li key={time} className="flex items-center gap-2"><span className="w-14 shrink-0 font-semibold text-[#41584A]">{time}</span><span className="flex-1">{label}</span><span className="grid h-4 w-4 place-items-center rounded-full bg-[#2A5F3A] text-[9px] text-white">✓</span></li>
+                  {[["9:00 AM", "Cook grains & roast veg", "done"], ["9:35 AM", "Make sauces & dressings", "done"], ["10:10 AM", "Assemble bowls & soups", "next"], ["10:45 AM", "Label, chill & freeze", "upcoming"]].map(([time, label, state]) => (
+                    <li key={time} className={`flex items-center gap-2 ${state === "upcoming" ? "opacity-55" : ""}`}><span className="w-14 shrink-0 font-semibold text-[#41584A]">{time}</span><span className={`flex-1 ${state === "next" ? "font-bold text-[#173D26]" : ""}`}>{label}{state === "next" ? " · next" : ""}</span>{state === "done" ? <span className="grid h-4 w-4 place-items-center rounded-full bg-[#2A5F3A] text-[9px] text-white">✓</span> : <span className={`h-4 w-4 rounded-full border-2 ${state === "next" ? "border-[#2A5F3A] bg-[#EAF2E4]" : "border-[#C9D4CA] bg-white"}`} />}</li>
                   ))}
                 </ul>
                 <div className="mt-3 rounded-2xl bg-[#EAF2E4] p-3 text-xs text-[#173D26]"><b>Freezer Plan</b><span className="block text-[#41584A]">3 meals frozen for busy days</span></div>

@@ -279,7 +279,7 @@ function Dashboard() {
                 {hero && <PrepImage src={hero.image} alt={hero.title} className="h-14 w-16 shrink-0 rounded-xl object-cover" />}
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-primary">{profile.data?.prep_day ?? "Sunday"} Prep Day</p>
-                  <p className="text-xs text-muted-foreground">{plural(prepPlan?.batches.length ?? 0, "recipe")} · {plan.data?.prep_done.length ?? 0} of {plural(prepTotal, "step")} done</p>
+                  <p className="text-xs text-muted-foreground">{plural(prepPlan?.batches.length ?? 0, "recipe")} · {(plan.data?.prep_done.length ?? 0) > 0 ? `${plan.data?.prep_done.length} of ${plural(prepTotal, "step")} done` : `${plural(prepTotal, "step")} ready when you are`}</p>
                 </div>
                 <Link to="/prep-app/kitchen" className="shrink-0 rounded-full bg-[#2A5F3A] px-4 py-2 text-sm font-bold text-white hover:bg-[#234f30]">Resume</Link>
               </div>
@@ -324,9 +324,13 @@ function Dashboard() {
               <h2 className="text-lg font-bold text-primary">{isToday ? "Today's meals" : `${DAY_LABEL[day]}'s meals`}</h2>
               <span className="text-xs font-semibold text-muted-foreground">{plannedProtein}g protein · {plannedKcal} kcal planned</span>
             </div>
-            <div className="mt-4">
-              <MacroRing value={eatenProtein} target={target} label="protein eaten" sub={plannedProtein < target ? `Plan is ${target - plannedProtein}g short — try a swap` : undefined} />
-            </div>
+            {eatenProtein > 0 ? (
+              <div className="mt-4">
+                <MacroRing value={eatenProtein} target={target} label="protein eaten" sub={plannedProtein < target ? `Plan is ${target - plannedProtein}g short — try a swap` : undefined} />
+              </div>
+            ) : (
+              <p className="mt-3 rounded-2xl bg-[#EAF2E4] px-4 py-3 text-sm text-[#41584A]">Tick a meal as eaten and your protein progress will appear here. Planned today: <b className="text-[#173D26]">{plannedProtein}g</b> of your {target}g target.</p>
+            )}
             <div className="mt-5 grid gap-3">
               {SLOTS.map((s) => {
                 const r = dayMeals[s] ? RECIPE_BY_ID[dayMeals[s]!] : null;

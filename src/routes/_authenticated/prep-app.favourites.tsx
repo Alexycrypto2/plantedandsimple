@@ -21,12 +21,10 @@ function Favourites() {
     <div>
       <PageHeader eyebrow="Recipes you love" title="Favourites" />
       <p className="-mt-3 mb-5 text-sm text-[#41584A]">{total ? `${total} saved recipe${total === 1 ? "" : "s"}, ready whenever you are.` : "Your most-loved meals will live here."}</p>
-      {total > 0 && (
-        <label className="relative mb-6 block">
+      <label className="relative mb-6 block">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5C6E60]" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your favourites…" className="h-11 w-full rounded-full border bg-white pl-10 pr-4 text-sm shadow-[0_4px_16px_rgba(42,95,58,.06)] outline-none focus:border-primary" />
-        </label>
-      )}
+      </label>
       {list.length ? (
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{list.map((r) => <RecipeCard key={r.id} r={r} />)}</div>
       ) : total ? (
