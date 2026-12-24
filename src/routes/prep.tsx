@@ -1,6 +1,6 @@
 import { pageHead, withImage } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { SiteLayout } from "@/components/SiteLayout";
 import { withCreemPreload, preloadCreemEmbedIdle, creemWarmHandlers } from "@/lib/creem-embed";
@@ -92,6 +92,27 @@ function PriceTag({ className = "" }: { className?: string }) {
   );
 }
 
+
+function PreviewPhone({ title, body, children }: { title: string; body: string; children: ReactNode }) {
+  return (
+    <figure className="text-center">
+      <div className="mx-auto w-full max-w-[300px] rounded-[2.2rem] bg-[#173D26] p-2 shadow-[0_24px_60px_rgba(42,95,58,.22)]">
+        <div className="min-h-[520px] rounded-[1.9rem] bg-[#FAF6EE] p-4 text-left">
+          <p className="mb-3 flex items-center gap-1.5 text-xs font-bold text-[#2A5F3A]"><span className="grid h-6 w-6 place-items-center rounded-full bg-[#2A5F3A] text-white">🌿</span>PlantedAndSimple</p>
+          {children}
+          <div className="mt-4 grid grid-cols-5 rounded-full bg-white px-1 py-2 text-center text-[9px] font-semibold text-[#41584A] shadow-sm">
+            {["Home", "Planner", "Recipes", "Grocery", "Profile"].map((x) => <span key={x} className={x === title || (title === "Prep Day" && x === "Profile") ? "rounded-full bg-[#2A5F3A] py-1 text-white" : "py-1"}>{title === "Prep Day" && x === "Profile" ? "Prep" : x}</span>)}
+          </div>
+        </div>
+      </div>
+      <figcaption className="mt-5">
+        <span className="font-display text-xl italic text-forest-deep">{title}</span>
+        <span className="mt-1 block text-sm leading-relaxed text-charcoal/65">{body}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
 function PrepSalesPage() {
   const navigate = useNavigate();
   const [showSticky, setShowSticky] = useState(false);
@@ -180,6 +201,68 @@ function PrepSalesPage() {
             <span>30 plant-based recipes included</span>
             <span aria-hidden="true" className="hidden sm:inline text-sage">•</span>
             <span>60-day money-back guarantee</span>
+          </div>
+        </section>
+
+
+        {/* App preview — design preview screens, honestly labelled */}
+        <section className="bg-[#FAF6EE] px-6 py-16 sm:py-24">
+          <div className="mx-auto max-w-7xl">
+            <p className="text-center font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-sage">Inside the app</p>
+            <h2 className="mt-3 text-center font-display text-4xl italic leading-tight text-forest-deep sm:text-5xl">Calm on your phone. Clear all week.</h2>
+            <p className="mx-auto mt-4 max-w-2xl text-center text-base leading-relaxed text-charcoal/70">Your week, your grocery budget and shareable list, and your prep day with a freezer plan — in one premium, easy place.</p>
+            <div className="mt-12 grid gap-8 sm:grid-cols-3">
+              <PreviewPhone title="Home" body="Today's meals, your week and budget at a glance.">
+                <p className="font-display text-xl text-[#173D26]">Good morning</p>
+                <p className="text-[11px] text-[#41584A]">Ready to prep a week of nourishing plants?</p>
+                <div className="relative mt-3 overflow-hidden rounded-2xl">
+                  <img src={actionMealPrep} alt="" className="h-36 w-full object-cover" />
+                  <span className="absolute left-2 top-2 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#2A5F3A]">This Week</span>
+                  <span className="absolute bottom-2 left-2 font-display text-lg text-white drop-shadow">Nourish Bowl Week</span>
+                </div>
+                <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[10px] text-[#41584A]">
+                  <span className="rounded-xl bg-white p-2"><b className="block font-display text-base text-[#173D26]">18</b>meals planned</span>
+                  <span className="rounded-xl bg-white p-2"><b className="block font-display text-base text-[#173D26]">100%</b>vegan</span>
+                  <span className="rounded-xl bg-white p-2"><b className="block font-display text-base text-[#173D26]">2.5 hrs</b>total prep</span>
+                </div>
+                <div className="mt-3 rounded-2xl bg-[#2A5F3A] p-3 text-white">
+                  <p className="text-[10px] font-semibold text-white/85">Weekly Budget Estimate</p>
+                  <p className="font-display text-2xl">$68.40 <span className="text-xs text-white/75">/ week</span></p>
+                  <div className="mt-2 h-1.5 rounded-full bg-black/25"><div className="h-full w-4/5 rounded-full bg-white" /></div>
+                </div>
+              </PreviewPhone>
+              <PreviewPhone title="Grocery" body="One list, a weekly budget estimate, and one-tap sharing.">
+                <p className="font-display text-xl text-[#173D26]">Grocery List</p>
+                <p className="text-[11px] text-[#41584A]">18 items · 4 categories</p>
+                <div className="mt-3 rounded-2xl bg-[#2A5F3A] p-3 text-white">
+                  <p className="text-sm font-bold">Share Grocery List</p>
+                  <p className="text-[11px] text-white/80">Send to family or notes</p>
+                </div>
+                <div className="mt-3 rounded-2xl bg-white p-3">
+                  <p className="text-[10px] font-semibold text-[#41584A]">Budget Estimate</p>
+                  <p className="font-display text-2xl text-[#173D26]">$68.40 <span className="text-xs text-[#41584A]">of $85.00</span></p>
+                  <div className="mt-2 h-1.5 rounded-full bg-[#EAF2E4]"><div className="h-full w-4/5 rounded-full bg-[#2A5F3A]" /></div>
+                </div>
+                <ul className="mt-3 space-y-2 rounded-2xl bg-white p-3 text-xs text-[#173D26]">
+                  {["Kale (1 bunch)", "Sweet potatoes (4)", "Avocados (3)", "Quinoa (500g)", "Chickpeas (2 cans)"].map((x) => <li key={x} className="flex gap-2"><span className="grid h-4 w-4 place-items-center rounded-full bg-[#2A5F3A] text-[9px] text-white">✓</span>{x}</li>)}
+                </ul>
+              </PreviewPhone>
+              <PreviewPhone title="Prep Day" body="A calm timeline, freezer plan and leftovers handled.">
+                <p className="font-display text-xl text-[#173D26]">Prep Day</p>
+                <p className="text-[11px] text-[#41584A]">Sunday prep, step by step</p>
+                <div className="relative mt-3 overflow-hidden rounded-2xl">
+                  <img src={prepFeaturePlanner} alt="" className="h-32 w-full object-cover" />
+                  <span className="absolute bottom-2 left-2 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#2A5F3A]">On track</span>
+                </div>
+                <ul className="mt-3 space-y-2.5 rounded-2xl bg-white p-3 text-xs text-[#173D26]">
+                  {[["9:00 AM", "Cook grains & roast veg"], ["9:35 AM", "Make sauces & dressings"], ["10:10 AM", "Assemble bowls & soups"], ["10:45 AM", "Label, chill & freeze"]].map(([time, label]) => (
+                    <li key={time} className="flex items-center gap-2"><span className="w-14 shrink-0 font-semibold text-[#41584A]">{time}</span><span className="flex-1">{label}</span><span className="grid h-4 w-4 place-items-center rounded-full bg-[#2A5F3A] text-[9px] text-white">✓</span></li>
+                  ))}
+                </ul>
+                <div className="mt-3 rounded-2xl bg-[#EAF2E4] p-3 text-xs text-[#173D26]"><b>Freezer Plan</b><span className="block text-[#41584A]">3 meals frozen for busy days</span></div>
+              </PreviewPhone>
+            </div>
+            <p className="mt-8 text-center text-xs text-charcoal/50">Design preview screens. Your meals, budget and dates will show your own week.</p>
           </div>
         </section>
 

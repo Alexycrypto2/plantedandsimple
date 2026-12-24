@@ -1,11 +1,11 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Lock, Loader2 } from "lucide-react";
+import { Lock } from "lucide-react";
 import { getPrepAccess } from "@/lib/prep-access.functions";
 import { getPrepLibrary } from "@/lib/prep-library.functions";
 import { applyLibrary } from "@/prep-kit/data/library";
-import { AppShell } from "@/prep-kit/components/AppShell";
+import { AppShell, PrepSkeleton } from "@/prep-kit/components/AppShell";
 
 export const Route = createFileRoute("/_authenticated/prep-app")({
   head: () => ({
@@ -32,11 +32,7 @@ function PrepGate() {
   });
 
   if (q.isLoading || (q.data?.allowed && lib.isLoading)) {
-    return (
-      <div className="grid min-h-screen place-items-center bg-background">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-      </div>
-    );
+    return <div className="min-h-screen bg-[#FAF6EE] px-4 py-10"><div className="mx-auto max-w-3xl"><PrepSkeleton label="Opening your Meal Prep System" /></div></div>;
   }
   if (q.data?.allowed) return <AppShell><Outlet /></AppShell>;
 

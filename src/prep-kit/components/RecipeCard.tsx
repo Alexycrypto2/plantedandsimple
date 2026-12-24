@@ -11,11 +11,11 @@ export function RecipeCard({ r }: { r: Recipe }) {
   return (
     <div className="group relative overflow-hidden rounded-[1.25rem] bg-white shadow-[0_10px_30px_rgba(42,95,58,.08)] ring-1 ring-[#2A5F3A]/[0.07] transition-shadow hover:shadow-[0_16px_40px_rgba(42,95,58,.14)]">
       <Link to="/prep-app/recipes/$id" params={{ id: r.id }} className="block">
-        <div className="aspect-[4/3] overflow-hidden bg-[#F1EAD9]">
+        <div className="aspect-[5/4] overflow-hidden bg-[#F1EAD9]">
           <PrepImage src={r.image} alt={r.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
         </div>
         <div className="p-4 pb-4 pr-12">
-          <h3 className="line-clamp-2 font-display text-[17px] font-bold leading-snug text-[#173D26]">{r.title}</h3>
+          <h3 className="line-clamp-2 font-display text-lg font-bold leading-snug text-[#173D26]">{r.title}</h3>
           <p className="mt-1.5 flex items-center gap-1.5 text-[13px] text-[#5C6E60]">
             {r.totalMinutes} min · {r.nutrition.calories} kcal
             {r.freezer && <Snowflake className="h-3.5 w-3.5 text-[#2A5F3A]" aria-label="Freezer friendly" />}
