@@ -44,6 +44,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               key={n.to}
               to={n.to}
+              preload="intent"
               className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-primary-foreground/85 transition-colors hover:bg-primary-foreground/10"
               activeProps={{ className: "bg-primary-foreground/15 text-primary-foreground" }}
             >
@@ -73,6 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link
             key={n.to}
             to={n.to}
+            preload="intent"
             className="flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-muted-foreground"
             activeProps={{ className: "text-primary" }}
           >

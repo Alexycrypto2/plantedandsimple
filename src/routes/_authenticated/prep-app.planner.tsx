@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Sparkles, RefreshCw, BookOpen, Save, Printer } from "lucide-react";
+import { Plus, Sparkles, RefreshCw, BookOpen, Save, Printer, X } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { PageHeader } from "@/prep-kit/components/AppShell";
 import { RecipePicker } from "@/prep-kit/components/RecipePicker";
@@ -132,7 +132,8 @@ function Planner() {
                       <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{s}</p>
                       <Link to="/prep-app/recipes/$id" params={{ id: r.id }} className="line-clamp-2 text-sm font-semibold leading-snug text-primary">{r.title}</Link>
                     </div>
-                    <button onClick={() => setPicker({ day: d, slot: s })} className="rounded-full p-1.5 text-primary hover:bg-card" aria-label={`Swap ${s}`}><RefreshCw className="h-4 w-4" /></button>
+                    <button onClick={() => setPicker({ day: d, slot: s })} className="rounded-full p-1.5 text-primary hover:bg-card" aria-label={`Swap ${s}`} title="Swap"><RefreshCw className="h-4 w-4" /></button>
+                    <button onClick={() => setSlot(d, s, null)} className="rounded-full p-1.5 text-muted-foreground hover:bg-card hover:text-destructive" aria-label={`Remove ${s}`} title="Remove"><X className="h-4 w-4" /></button>
                   </div>
                 ) : (
                   <button key={s} onClick={() => setPicker({ day: d, slot: s })} className="flex items-center gap-3 rounded-xl border border-dashed p-2 text-left text-sm text-muted-foreground hover:border-primary">

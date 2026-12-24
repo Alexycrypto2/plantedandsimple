@@ -32,6 +32,10 @@ function Grocery() {
     save.mutate({ id: plan.data.id, grocery_checked: [...next] });
   }
 
+  if (plan.isLoading) {
+    return (<><PageHeader eyebrow="Shop once" title="Grocery list" /><div className="animate-pulse space-y-3" aria-label="Loading grocery list"><div className="h-16 rounded-2xl bg-muted" /><div className="h-16 rounded-2xl bg-muted" /><div className="h-16 rounded-2xl bg-muted" /></div></>);
+  }
+
   const visible = items.filter((i) => !shopping || !inPantry(i, pantryNames));
   const toBuy = items.filter((i) => !inPantry(i, pantryNames));
   const left = toBuy.filter((i) => !checked.has(i.key)).length;

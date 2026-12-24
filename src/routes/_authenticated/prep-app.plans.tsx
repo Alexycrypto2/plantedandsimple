@@ -24,12 +24,29 @@ function Plans() {
     navigate({ to: "/prep-app/planner" });
   }
 
+  // Collapse exact duplicates (same name + same meals), keeping the
+  // current/newest copy, and offer one-tap cleanup of the extras.
+  const seen = new Map<string, string>();
+  const dupIds: string[] = [];
+  for (const p of plans.data ?? []) {
+    const key = `${p.name}|${JSON.stringify(p.slots)}`;
+    if (seen.has(key) && !p.is_current) dupIds.push(p.id);
+    else seen.set(key, p.id);
+  }
+  const shown = (plans.data ?? []).filter((p) => !dupIds.includes(p.id));
+
   return (
     <div>
-      <PageHeader eyebrow="Keep the favourites" title="Saved weeks" />
+      <PageHeader eyebrow="Keep the favourites" title="Saved weeks">
+        {dupIds.length > 0 && (
+          <button onClick={() => { if (confirm(`Remove ${dupIds.length} duplicate week${dupIds.length > 1 ? "s" : ""}?`)) dupIds.forEach((id) => del.mutate(id)); }} className="rounded-full border bg-card px-4 py-2 text-sm font-semibold text-primary">
+            Clean {dupIds.length} duplicate{dupIds.length > 1 ? "s" : ""}
+          </button>
+        )}
+      </PageHeader>
       {!plans.data?.length ? <Empty title="No weeks yet">Every week you plan is kept here so you can repeat it.</Empty> : (
         <ul className="space-y-3">
-          {plans.data.map((p) => {
+          {shown.map((p) => {
             const meals = [...planRecipeCounts(p.slots).values()].reduce((a, b) => a + b, 0);
             return (
               <li key={p.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4">

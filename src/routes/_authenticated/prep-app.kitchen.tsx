@@ -27,7 +27,7 @@ function Prep() {
   if (!plan.isLoading && (!p || p.batches.length === 0)) {
     return (<><PageHeader eyebrow="Prep once" title="Prep day" /><Empty title="Plan a few meals first">Your prep-day workflow is built from this week's recipes. <Link to="/prep-app/planner" className="font-semibold text-primary underline">Open the planner</Link></Empty></>);
   }
-  if (!p) return null;
+  if (!p) return (<><PageHeader eyebrow="Prep once" title="Prep day" /><div className="animate-pulse space-y-3" aria-label="Loading prep day"><div className="h-24 rounded-3xl bg-muted" /><div className="h-16 rounded-2xl bg-muted" /><div className="h-16 rounded-2xl bg-muted" /></div></>);
 
   function toggle(id: string) {
     if (!plan.data) return;

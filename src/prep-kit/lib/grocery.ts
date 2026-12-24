@@ -83,6 +83,13 @@ export function buildGrocery(slots: PlanSlots): GroceryItem[] {
 export function inPantry(item: GroceryItem, pantry: string[]) {
   return pantry.some((p) => {
     const k = normalizeKey(p);
-    return k && (item.key === k || item.key.includes(k) || k.includes(item.key));
+    if (!k) return false;
+    if (item.key === k) return true;
+    // Single generic words ("pepper", "oil") must match exactly, otherwise
+    // pantry "black pepper" also hides bell peppers and the excluded
+    // count disagrees with the pantry page. Multi-word staples may match
+    // a longer grocery name ("olive oil" in "extra virgin olive oil").
+    if (!k.includes(" ")) return false;
+    return item.key.endsWith(` ${k}`) || item.key.startsWith(`${k} `);
   });
 }

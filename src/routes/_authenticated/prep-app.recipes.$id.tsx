@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, Heart, ChefHat, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, Heart, ChefHat, X, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import { RECIPE_BY_ID, CATEGORY_LABEL } from "@/prep-kit/data/content";
 import { useFavorites, useToggleFavorite } from "@/prep-kit/lib/data";
 import { swapSuggestions } from "@/prep-kit/components/RecipePicker";
@@ -19,12 +19,34 @@ export const Route = createFileRoute("/_authenticated/prep-app/recipes/$id")({
   component: RecipeDetail,
 });
 
+const FRACTIONS: Record<string, number> = { "¼": 0.25, "½": 0.5, "¾": 0.75, "⅓": 1 / 3, "⅔": 2 / 3, "⅛": 0.125 };
+
+/** Scale the leading quantity of an ingredient line, e.g. "1 1/2 cups oats". */
+function scaleIngredient(line: string, factor: number): string {
+  if (factor === 1) return line;
+  const m = line.match(/^\s*(\d+\s+\d+\/\d+|\d+\/\d+|\d*\.\d+|\d+\s*[¼½¾⅓⅔⅛]|[¼½¾⅓⅔⅛]|\d+)\s*/);
+  if (!m) return line;
+  let qty = 0;
+  for (const part of m[1].trim().split(/\s+/)) {
+    if (part.includes("/")) { const [a, b] = part.split("/").map(Number); qty += b ? a / b : 0; }
+    else if (FRACTIONS[part]) qty += FRACTIONS[part];
+    else if (/\d+[¼½¾⅓⅔⅛]$/.test(part)) qty += Number(part.slice(0, -1)) + FRACTIONS[part.slice(-1)];
+    else qty += Number(part) || 0;
+  }
+  if (!qty) return line;
+  const scaled = qty * factor;
+  const pretty = Number.isInteger(scaled) ? String(scaled) : String(Math.round(scaled * 100) / 100);
+  return `${pretty} ${line.slice(m[0].length)}`;
+}
+
 function RecipeDetail() {
   const { r } = Route.useLoaderData();
   const favs = useFavorites();
   const toggle = useToggleFavorite();
   const fav = favs.data?.has(r.id) ?? false;
   const [cooking, setCooking] = useState(false);
+  const baseServes = Number(r.serves.match(/\d+/)?.[0] ?? 1) || 1;
+  const [servings, setServings] = useState(baseServes);
   const similar = swapSuggestions(r.id, r.category === "breakfast" ? "breakfast" : r.category === "snack" ? "snack" : "dinner").slice(0, 3);
 
   if (cooking) return <CookingMode steps={r.steps} title={r.title} onClose={() => setCooking(false)} />;
@@ -45,7 +67,7 @@ function RecipeDetail() {
             ))}
           </div>
           <div className="mt-2 grid grid-cols-4 gap-2 text-center">
-            {[["Prep", r.prep], ["Cook", r.cook], ["Serves", r.serves], ["Level", r.level]].map(([l, v]) => (
+            {[["Prep", r.prep], ["Cook", r.cook], ["Serves", String(servings)], ["Level", r.level]].map(([l, v]) => (
               <div key={l} className="rounded-lg bg-primary py-2 text-primary-foreground"><p className="font-display text-sm font-bold">{v}</p><p className="text-[10px] uppercase tracking-wider opacity-80">{l}</p></div>
             ))}
           </div>
@@ -67,9 +89,17 @@ function RecipeDetail() {
 
       <div className="grid gap-8 md:grid-cols-[1fr_1.4fr]">
         <section>
-          <h2 className="text-xl font-bold text-primary">Ingredients</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-xl font-bold text-primary">Ingredients</h2>
+            <div className="flex items-center gap-2" aria-label="Servings">
+              <button onClick={() => setServings(Math.max(1, servings - 1))} disabled={servings <= 1} className="rounded-full border p-1.5 text-primary disabled:opacity-40" aria-label="Fewer servings"><Minus className="h-4 w-4" /></button>
+              <span className="min-w-16 text-center text-sm font-semibold text-primary">{servings} serving{servings > 1 ? "s" : ""}</span>
+              <button onClick={() => setServings(Math.min(12, servings + 1))} disabled={servings >= 12} className="rounded-full border p-1.5 text-primary disabled:opacity-40" aria-label="More servings"><Plus className="h-4 w-4" /></button>
+            </div>
+          </div>
+          {servings !== baseServes && <p className="mt-1 text-xs text-muted-foreground">Quantities scaled from the cookbook's {baseServes} servings. Nutrition above is per serving.</p>}
           <ul className="mt-3 divide-y rounded-2xl border bg-card">
-            {r.ingredients.map((i: string, k: number) => <li key={k} className="px-4 py-2.5 text-sm">{i}</li>)}
+            {r.ingredients.map((i: string, k: number) => <li key={k} className="px-4 py-2.5 text-sm">{scaleIngredient(i, servings / baseServes)}</li>)}
           </ul>
         </section>
         <section>

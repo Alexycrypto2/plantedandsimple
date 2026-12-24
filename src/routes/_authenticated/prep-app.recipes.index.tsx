@@ -22,7 +22,8 @@ function Recipes() {
   const [cat, setCat] = useState<string>("all");
   const [prot, setProt] = useState<string | null>(null);
   const [book, setBook] = useState<string>("all");
-  const [quick, setQuick] = useState(false);
+  const [maxTime, setMaxTime] = useState<number | null>(null);
+  const [minProtein, setMinProtein] = useState<number | null>(null);
   const [freezer, setFreezer] = useState(false);
   const { fav } = Route.useSearch();
   const [favOnly, setFavOnly] = useState(!!fav);
@@ -33,11 +34,12 @@ function Recipes() {
     (book === "all" || (r.cookbook ?? "core") === book) &&
     (cat === "all" || r.category === cat) &&
     (!prot || r.proteins.some((p) => p.includes(prot))) &&
-    (!quick || r.totalMinutes <= 20) &&
+    (!maxTime || r.totalMinutes <= maxTime) &&
+    (!minProtein || r.nutrition.protein >= minProtein) &&
     (!freezer || r.freezer) &&
     (!favOnly || favs.data?.has(r.id)) &&
     (!q || (r.title + " " + r.ingredients.join(" ")).toLowerCase().includes(q.toLowerCase())),
-  ), [q, book, cat, prot, quick, freezer, favOnly, favs.data]);
+  ), [q, book, cat, prot, maxTime, minProtein, freezer, favOnly, favs.data]);
 
   const chip = (on: boolean) => `whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-semibold ${on ? "border-primary bg-primary text-primary-foreground" : "bg-card text-primary"}`;
 
@@ -58,7 +60,8 @@ function Recipes() {
       </div>
       <div className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1">
         {PROTEINS.map((p) => <button key={p} className={`${chip(prot === p)} capitalize`} onClick={() => setProt(prot === p ? null : p)}>{p === "bean" ? "Beans" : p}</button>)}
-        <button className={chip(quick)} onClick={() => setQuick(!quick)}>20 min or less</button>
+        {[15, 20, 30].map((t) => <button key={t} className={chip(maxTime === t)} onClick={() => setMaxTime(maxTime === t ? null : t)}>{t} min or less</button>)}
+        {[20, 30].map((g) => <button key={g} className={chip(minProtein === g)} onClick={() => setMinProtein(minProtein === g ? null : g)}>{g}g+ protein</button>)}
         <button className={chip(freezer)} onClick={() => setFreezer(!freezer)}>Freezer friendly</button>
         <button className={chip(favOnly)} onClick={() => setFavOnly(!favOnly)}>Favourites</button>
       </div>
