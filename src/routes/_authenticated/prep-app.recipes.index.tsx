@@ -53,7 +53,7 @@ function Recipes() {
       )}
       <div className="relative mb-4">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input className="pl-9" placeholder="Search recipes or ingredients…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Input className="h-12 rounded-full bg-white pl-10 shadow-[0_4px_16px_rgba(42,95,58,.06)]" placeholder="Search recipes or ingredients…" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
         {["all", ...Object.keys(CATEGORY_LABEL)].map((c) => <button key={c} className={chip(cat === c)} onClick={() => setCat(c)}>{c === "all" ? "All" : CATEGORY_LABEL[c]}</button>)}
@@ -66,7 +66,7 @@ function Recipes() {
         <button className={chip(favOnly)} onClick={() => setFavOnly(!favOnly)}>Favourites</button>
       </div>
       {list.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{list.map((r) => <RecipeCard key={r.id} r={r} />)}</div>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">{list.map((r) => <RecipeCard key={r.id} r={r} />)}</div>
       ) : (
         <Empty title="No recipes match">Try removing a filter.</Empty>
       )}
