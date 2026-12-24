@@ -96,8 +96,8 @@ function ProfilePage() {
           </a>
 
           {/* Stat cards */}
-          <div className="grid grid-cols-3 gap-3">
-            {stats.map((s) => (
+          <div className={`grid gap-3 ${stats.some((s) => s.value > 0) ? "grid-cols-3" : "hidden"}`}>
+            {stats.filter((s) => s.value > 0).map((s) => (
               <div key={s.label} className="rounded-3xl border border-[#2A5F3A]/10 bg-white p-3.5 shadow-[0_10px_30px_rgba(42,95,58,.06)] lg:flex lg:items-center lg:gap-3">
                 <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[#EAF2E4]"><s.icon className={`h-5 w-5 ${s.color}`} /></span>
                 <span className="mt-2 block lg:mt-0">
@@ -153,7 +153,7 @@ function ProfilePage() {
           <Link to="/contact" className="block hover:bg-[#FAF6EE]"><Row icon={HelpCircle} title="Help & Support" /></Link>
           <Link to="/prep-app/pantry" className="block hover:bg-[#FAF6EE]"><Row icon={Archive} title="Pantry" sub={`${pantry.data?.length ?? 0} pantry staple${(pantry.data?.length ?? 0)===1?"":"s"} you already have`} /></Link>
           <Link to="/prep-app/plans" className="block hover:bg-[#FAF6EE]"><Row icon={CalendarDays} title="Saved Weeks" /></Link>
-          <Link to="/prep-app/recipes" search={{ fav: true }} className="block hover:bg-[#FAF6EE]"><Row icon={Heart} title="Favourites" sub={`${favs.data?.size ?? 0} saved recipes`} /></Link>
+          <Link to="/prep-app/favourites" className="block hover:bg-[#FAF6EE]"><Row icon={Heart} title="Favourites" sub={(favs.data?.size ?? 0) ? `${favs.data!.size} saved recipe${favs.data!.size === 1 ? "" : "s"}` : "Recipes you love, in one place"} /></Link>
           <Link to="/prep-app/guides" className="block hover:bg-[#FAF6EE]"><Row icon={Lightbulb} title="Guides & Smoothies" /></Link>
         </nav>
       </div>

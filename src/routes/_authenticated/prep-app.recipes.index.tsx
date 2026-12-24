@@ -86,7 +86,7 @@ function Recipes() {
       {list.length ? (
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{list.map((r) => <RecipeCard key={r.id} r={r} />)}</div>
       ) : (
-        <Empty title="No recipes match">Try removing a filter.</Empty>
+        <Empty title="No recipes match"><p>Try a different search, or clear the filters to see every recipe again.</p><button type="button" onClick={() => { setQ(""); setCat("all"); setProt(null); setBook("all"); setMaxTime(null); setMinProtein(null); setFreezer(false); setFavOnly(false); }} className="mt-4 rounded-full bg-[#2A5F3A] px-5 py-2.5 font-semibold text-white">Clear filters</button></Empty>
       )}
     </div>
   );

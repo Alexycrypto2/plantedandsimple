@@ -49,6 +49,7 @@ import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedPrepAppIndexRouteImport } from './routes/_authenticated/prep-app.index'
+import { Route as AuthenticatedPrepAppFavouritesRouteImport } from './routes/_authenticated/prep-app.favourites'
 import { Route as AuthenticatedPrepAppGroceryRouteImport } from './routes/_authenticated/prep-app.grocery'
 import { Route as AuthenticatedPrepAppGuidesRouteImport } from './routes/_authenticated/prep-app.guides'
 import { Route as AuthenticatedPrepAppKitchenRouteImport } from './routes/_authenticated/prep-app.kitchen'
@@ -281,6 +282,12 @@ const AuthenticatedPrepAppIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedPrepAppRoute,
   } as any)
+const AuthenticatedPrepAppFavouritesRoute =
+  AuthenticatedPrepAppFavouritesRouteImport.update({
+    id: '/favourites',
+    path: '/favourites',
+    getParentRoute: () => AuthenticatedPrepAppRoute,
+  } as any)
 const AuthenticatedPrepAppGroceryRoute =
   AuthenticatedPrepAppGroceryRouteImport.update({
     id: '/grocery',
@@ -482,6 +489,7 @@ export interface FileRoutesByFullPath {
   '/recipes/': typeof RecipesIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/prep-app/favourites': typeof AuthenticatedPrepAppFavouritesRoute
   '/prep-app/grocery': typeof AuthenticatedPrepAppGroceryRoute
   '/prep-app/guides': typeof AuthenticatedPrepAppGuidesRoute
   '/prep-app/kitchen': typeof AuthenticatedPrepAppKitchenRoute
@@ -547,6 +555,7 @@ export interface FileRoutesByTo {
   '/recipes': typeof RecipesIndexRoute
   '/shop': typeof ShopIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/prep-app/favourites': typeof AuthenticatedPrepAppFavouritesRoute
   '/prep-app/grocery': typeof AuthenticatedPrepAppGroceryRoute
   '/prep-app/guides': typeof AuthenticatedPrepAppGuidesRoute
   '/prep-app/kitchen': typeof AuthenticatedPrepAppKitchenRoute
@@ -618,6 +627,7 @@ export interface FileRoutesById {
   '/recipes/': typeof RecipesIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/_authenticated/prep-app/favourites': typeof AuthenticatedPrepAppFavouritesRoute
   '/_authenticated/prep-app/grocery': typeof AuthenticatedPrepAppGroceryRoute
   '/_authenticated/prep-app/guides': typeof AuthenticatedPrepAppGuidesRoute
   '/_authenticated/prep-app/kitchen': typeof AuthenticatedPrepAppKitchenRoute
@@ -689,6 +699,7 @@ export interface FileRouteTypes {
     | '/recipes/'
     | '/shop/'
     | '/.lovable/oauth/consent'
+    | '/prep-app/favourites'
     | '/prep-app/grocery'
     | '/prep-app/guides'
     | '/prep-app/kitchen'
@@ -754,6 +765,7 @@ export interface FileRouteTypes {
     | '/recipes'
     | '/shop'
     | '/.lovable/oauth/consent'
+    | '/prep-app/favourites'
     | '/prep-app/grocery'
     | '/prep-app/guides'
     | '/prep-app/kitchen'
@@ -824,6 +836,7 @@ export interface FileRouteTypes {
     | '/recipes/'
     | '/shop/'
     | '/.lovable/oauth/consent'
+    | '/_authenticated/prep-app/favourites'
     | '/_authenticated/prep-app/grocery'
     | '/_authenticated/prep-app/guides'
     | '/_authenticated/prep-app/kitchen'
@@ -1187,6 +1200,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPrepAppIndexRouteImport
       parentRoute: typeof AuthenticatedPrepAppRoute
     }
+    '/_authenticated/prep-app/favourites': {
+      id: '/_authenticated/prep-app/favourites'
+      path: '/favourites'
+      fullPath: '/prep-app/favourites'
+      preLoaderRoute: typeof AuthenticatedPrepAppFavouritesRouteImport
+      parentRoute: typeof AuthenticatedPrepAppRoute
+    }
     '/_authenticated/prep-app/grocery': {
       id: '/_authenticated/prep-app/grocery'
       path: '/grocery'
@@ -1387,6 +1407,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedPrepAppRouteChildren {
+  AuthenticatedPrepAppFavouritesRoute: typeof AuthenticatedPrepAppFavouritesRoute
   AuthenticatedPrepAppGroceryRoute: typeof AuthenticatedPrepAppGroceryRoute
   AuthenticatedPrepAppGuidesRoute: typeof AuthenticatedPrepAppGuidesRoute
   AuthenticatedPrepAppKitchenRoute: typeof AuthenticatedPrepAppKitchenRoute
@@ -1401,6 +1422,7 @@ interface AuthenticatedPrepAppRouteChildren {
 }
 
 const AuthenticatedPrepAppRouteChildren: AuthenticatedPrepAppRouteChildren = {
+  AuthenticatedPrepAppFavouritesRoute: AuthenticatedPrepAppFavouritesRoute,
   AuthenticatedPrepAppGroceryRoute: AuthenticatedPrepAppGroceryRoute,
   AuthenticatedPrepAppGuidesRoute: AuthenticatedPrepAppGuidesRoute,
   AuthenticatedPrepAppKitchenRoute: AuthenticatedPrepAppKitchenRoute,

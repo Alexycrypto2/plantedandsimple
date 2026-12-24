@@ -1,18 +1,16 @@
 import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { CalendarDays, ShoppingBasket, ChefHat, Heart, Check, Shuffle, Search, SlidersHorizontal, ArrowRight, Leaf, Clock3, Info } from "lucide-react";
+import { CalendarDays, Check, Shuffle, Search, SlidersHorizontal, ArrowRight, Leaf, Clock3, Info } from "lucide-react";
 import { toast } from "sonner";
-import { useCurrentPlan, useFavorites, usePantry, useProfile, useSavePlan } from "@/prep-kit/lib/data";
+import { useCurrentPlan, usePantry, useProfile, useSavePlan } from "@/prep-kit/lib/data";
 import { MacroRing } from "@/prep-kit/components/MacroRing";
 import { RecipePicker } from "@/prep-kit/components/RecipePicker";
 import { RECIPE_BY_ID } from "@/prep-kit/data/content";
 import { DAYS, DAY_LABEL, SLOTS, type Day, type PlanSlots, type Slot } from "@/prep-kit/data/types";
 import { planRecipeCounts, buildGrocery, groceryCounts, pantryCoverageLabel, readCustomGrocery, plural } from "@/prep-kit/lib/grocery";
 import { estimateGrocery, readBudget } from "@/prep-kit/lib/budget";
-import { RecipeCard } from "@/prep-kit/components/RecipeCard";
 import { PrepImage } from "@/prep-kit/components/PrepImage";
-import { Empty } from "@/prep-kit/components/AppShell";
-import { BadgeShelf } from "@/prep-kit/components/BadgeShelf";
+import { Empty, PrepSkeleton } from "@/prep-kit/components/AppShell";
 import { buildPrepPlan } from "@/prep-kit/lib/prep";
 
 export const Route = createFileRoute("/_authenticated/prep-app/")({
@@ -47,26 +45,6 @@ function useEatenWeek() {
   return { eaten, toggle };
 }
 
-function isoDaysAgo(n: number): string {
-  const now = new Date();
-  const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() - n);
-  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
-}
-function loggedOn(iso: string): boolean {
-  try { return (JSON.parse(localStorage.getItem(`prep-eaten-${iso}`) ?? "[]") as string[]).length > 0; } catch { return false; }
-}
-/** Consecutive days with at least one meal ticked, counting back from today (or yesterday if today not logged yet). */
-function useStreak(dep: unknown) {
-  const [state, setState] = useState({ count: 0, today: false });
-  useEffect(() => {
-    const today = loggedOn(isoDaysAgo(0));
-    let n = 0;
-    for (let i = today ? 0 : 1; i < 366 && loggedOn(isoDaysAgo(i)); i++) n++;
-    setState({ count: n, today });
-  }, [dep]);
-  return state;
-}
-
 const fmtPrep = (mins: number) => (mins >= 60 ? `${(mins / 60).toFixed(1).replace(/\.0$/, "")} hrs` : `${mins} min`);
 /** Budget helper may return a plain number or an object carrying the total. */
 const asMoney = (v: unknown): number => {
@@ -78,11 +56,9 @@ const asMoney = (v: unknown): number => {
 function Dashboard() {
   const navigate = useNavigate();
   const { eaten, toggle } = useEatenWeek();
-  const streak = useStreak(eaten);
   const profile = useProfile();
   const plan = useCurrentPlan();
   const pantry = usePantry();
-  const favs = useFavorites();
   const savePlan = useSavePlan();
   const [day, setDay] = useState<Day>(todayKey());
   const [swap, setSwap] = useState<Slot | null>(null);
@@ -99,7 +75,6 @@ function Dashboard() {
   const gCounts = groceryCounts(grocery, pantryNames, new Set(plan.data?.grocery_checked ?? []), readCustomGrocery());
   const estimate = asMoney(estimateGrocery(grocery, pantryNames));
   const budget = asMoney(readBudget()) || 85;
-  const checked = gCounts.ticked;
   const protein = (k: Slot) => (dayMeals[k] ? RECIPE_BY_ID[dayMeals[k]!]?.nutrition.protein ?? 0 : 0);
   const plannedProtein = SLOTS.reduce((s, k) => s + protein(k), 0);
   const plannedKcal = SLOTS.reduce((s, k) => s + (dayMeals[k] ? RECIPE_BY_ID[dayMeals[k]!]?.nutrition.calories ?? 0 : 0), 0);
@@ -109,7 +84,6 @@ function Dashboard() {
   const prepPlan = plan.data ? buildPrepPlan(slots, Number(profile.data?.servings ?? 1) || 1) : null;
   const storageByTitle = new Map((prepPlan?.storage ?? []).map((x) => [x.recipe, x]));
   const prepTotal = prepPlan?.tasks.length ?? 0;
-  const favList = [...(favs.data ?? [])].map((id) => RECIPE_BY_ID[id]).filter((r): r is NonNullable<typeof r> => !!r).slice(0, 3);
 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
@@ -173,11 +147,6 @@ function Dashboard() {
             <SlidersHorizontal className="h-5 w-5" />
           </Link>
         </form>
-        <div className={`mt-3 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm ${streak.today ? "border-primary bg-primary text-primary-foreground" : "bg-card text-primary"}`}>
-          <span aria-hidden>🔥</span>
-          <span className="font-bold">{streak.count > 0 ? `${streak.count}-day streak` : "Start your streak"}</span>
-          <span className="opacity-80">· {streak.count === 0 ? "Tick off today's meals to begin" : streak.today ? "Logged today, keep it going!" : "Log today to keep it alive"}</span>
-        </div>
         {plan.data ? (() => {
           const today = todayKey();
           const tMeals = slots[today] ?? {};
@@ -200,7 +169,9 @@ function Dashboard() {
         })() : null}
       </div>
 
-      {!plan.isLoading && !plan.data ? (
+      {plan.isLoading || profile.isLoading ? (
+        <PrepSkeleton />
+      ) : !plan.data ? (
         <Empty title="No plan for this week yet">
           <p>Start from a cookbook week or let us suggest one.</p>
           <Link to="/prep-app/planner" className="mt-4 inline-flex rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground">Plan my week</Link>
@@ -211,7 +182,7 @@ function Dashboard() {
           <div className="grid items-start gap-4 lg:grid-cols-[1.7fr_1fr]">
             {hero ? (
               <Link to="/prep-app/planner" className="group relative block overflow-hidden rounded-[1.5rem] shadow-sm">
-                <PrepImage src={hero.image} alt={hero.title} className="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-60 lg:h-60" />
+                <PrepImage src={hero.image} alt={hero.title} className="h-64 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-72 lg:h-72" />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
                 <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-[#2A5F3A]">This Week</span>
                 <span className="absolute bottom-4 left-4 right-16 text-white">
@@ -363,7 +334,7 @@ function Dashboard() {
                 return r ? (
                   <div key={s} className={`flex items-center gap-3 rounded-2xl border p-3 transition-colors ${done ? "border-primary/30 bg-secondary" : "bg-card"}`}>
                     <Link to="/prep-app/recipes/$id" params={{ id: r.id }} className="flex min-w-0 flex-1 items-center gap-3">
-                      <PrepImage src={r.image} alt={r.title} className={`h-20 w-20 shrink-0 rounded-xl object-cover ${done ? "opacity-70" : ""}`} />
+                      <PrepImage src={r.image} alt={r.title} className={`h-24 w-24 shrink-0 rounded-2xl object-cover ${done ? "opacity-70" : ""}`} />
                       <div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{s}</p><p className={`line-clamp-2 text-sm font-semibold text-primary ${done ? "line-through opacity-70" : ""}`}>{r.title}</p><p className="mt-1 flex flex-wrap gap-1.5 text-[11px] font-semibold"><span className="rounded-full bg-primary/10 px-2 py-0.5 text-primary">{r.nutrition.protein}g protein</span><span className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">{r.nutrition.calories} kcal</span>{(() => { const st = storageByTitle.get(r.title); return st ? <span title={st.note ?? undefined} className="rounded-full bg-gold/15 px-2 py-0.5 text-primary">{st.where === "freezer" ? "❄️ Freeze · thaw night before" : `🌿 Eat ${st.eatBy.toLowerCase()}`}</span> : null; })()}</p></div>
                     </Link>
                     <button type="button" onClick={() => setSwap(s)} aria-label={`Swap ${s}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-full border bg-card text-muted-foreground hover:text-primary">
@@ -380,49 +351,15 @@ function Dashboard() {
             </div>
           </section>
 
-          <section className="grid gap-3 sm:grid-cols-3">
-            <Stat to="/prep-app/planner" icon={CalendarDays} label="Meals planned" value={`${meals} / 28`} />
-            <Stat to="/prep-app/grocery" icon={ShoppingBasket} label="Grocery items" value={`${checked} / ${gCounts.toBuy} ticked`}  />
-            <Stat to="/prep-app/kitchen" icon={ChefHat} label="Prep day" value={profile.data?.prep_day ?? "Sunday"} />
-          </section>
         </>
       )}
 
-      {plan.data && <BadgeShelf refresh={eaten} input={{ plannedMeals: meals, prepComplete: prepTotal > 0 && plan.data.prep_done.length >= prepTotal, groceryComplete: gCounts.toBuy > 0 && checked >= gCounts.toBuy, favourites: favs.data?.size ?? 0 }} />}
 
       {swap && (
         <RecipePicker open onOpenChange={(o) => !o && setSwap(null)} slot={swap} currentId={dayMeals[swap]} avoid={avoid} onPick={(id) => doSwap(swap, id)} />
       )}
 
-      <section>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-lg font-bold text-primary"><Heart className="h-4 w-4 text-gold" /> Your favourites</h2>
-          <Link to="/prep-app/recipes" className="text-sm font-semibold text-primary">All recipes →</Link>
-        </div>
-        {favList.length ? (
-          <div className="grid gap-4 sm:grid-cols-3">{favList.map((r) => <RecipeCard key={r.id} r={r} />)}
-            {favList.length < 3 && (
-              <Link to="/prep-app/recipes" className={`flex min-h-44 flex-col items-start justify-center rounded-[1.25rem] border border-dashed border-[#2A5F3A]/35 bg-[#EAF2E4]/60 p-5 hover:bg-[#EAF2E4] ${favList.length === 1 ? "sm:col-span-2" : ""}`}>
-                <Heart className="h-6 w-6 text-[#2A5F3A]" />
-                <span className="mt-2 font-display text-lg font-bold text-[#173D26]">Find more favourites</span>
-                <span className="mt-1 text-sm text-[#41584A]">Tap the heart on any recipe and it will live here for quick access.</span>
-                <span className="mt-3 rounded-full bg-[#2A5F3A] px-4 py-2 text-sm font-bold text-white">Browse recipes →</span>
-              </Link>
-            )}
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">Tap the heart on any recipe to keep it here.</p>
-        )}
-      </section>
     </div>
   );
 }
 
-function Stat({ to, icon: Icon, label, value }: { to: "/prep-app/planner" | "/prep-app/grocery" | "/prep-app/kitchen"; icon: typeof CalendarDays; label: string; value: string }) {
-  return (
-    <Link to={to} className="flex items-center gap-4 rounded-2xl border bg-card p-4 hover:shadow-sm">
-      <span className="rounded-full bg-secondary p-3 text-primary"><Icon className="h-5 w-5" /></span>
-      <div><p className="text-xs text-muted-foreground">{label}</p><p className="font-display font-bold text-primary">{value}</p></div>
-    </Link>
-  );
-}

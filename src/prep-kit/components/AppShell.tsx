@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Home, BookOpen, CalendarDays, ShoppingBasket, ChefHat, Archive, Lightbulb, User, LogOut, Leaf, Bell, Sprout } from "lucide-react";
+import { Home, BookOpen, CalendarDays, ShoppingBasket, ChefHat, Archive, Lightbulb, User, LogOut, Leaf, Bell, Sprout, Heart } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentPlan, useProfile, useUser } from "@/prep-kit/lib/data";
@@ -16,6 +16,7 @@ const MAIN_NAV = [
 ] as const;
 
 const SECONDARY_NAV = [
+  { to: "/prep-app/favourites", label: "Favourites", icon: Heart },
   { to: "/prep-app/pantry", label: "Pantry", icon: Archive },
   { to: "/prep-app/plans", label: "Saved weeks", icon: CalendarDays },
   { to: "/prep-app/guides", label: "Guides", icon: Lightbulb },
@@ -89,7 +90,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               key={n.to}
               to={n.to}
-              preload="intent"
+              preload="viewport"
               aria-current={isActive(n.to) ? "page" : undefined}
               className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-sm transition-colors ${isActive(n.to) ? "bg-white font-bold text-[#173D26] shadow" : "font-medium text-white/85 hover:bg-white/10"}`}
             >
@@ -103,7 +104,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               key={n.to}
               to={n.to}
-              preload="intent"
+              preload="viewport"
               aria-current={isActive(n.to) ? "page" : undefined}
               className={`flex items-center gap-2.5 rounded-full px-4 py-1.5 text-[13px] transition-colors ${isActive(n.to) ? "bg-white font-bold text-[#173D26]" : "text-white/70 hover:bg-white/10 hover:text-white"}`}
             >
@@ -160,7 +161,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link
             key={n.to}
             to={n.to}
-            preload="intent"
+            preload="viewport"
             aria-current={isActive(n.to) ? "page" : undefined}
             className={`flex flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-semibold transition-colors ${isActive(n.to) ? "bg-[#2A5F3A] text-white shadow" : "text-[#41584A]"}`}
           >
@@ -189,9 +190,21 @@ export function PageHeader({ eyebrow, title, leaf = true, children }: { eyebrow?
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-[1.75rem] border border-dashed border-[#2A5F3A]/25 bg-white p-8 text-center shadow-[0_10px_30px_rgba(42,95,58,.07)]">
-      <p className="font-display text-lg font-bold text-[#2A5F3A]">{title}</p>
-      <div className="mt-2 text-sm text-[#5C6E60]">{children}</div>
+    <div className="rounded-[1.75rem] border border-dashed border-[#2A5F3A]/25 bg-white px-6 py-10 text-center shadow-[0_10px_30px_rgba(42,95,58,.07)]">
+      <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#EAF2E4] text-[#2A5F3A]"><Sprout className="h-7 w-7" /></span>
+      <p className="mt-4 font-display text-xl font-bold text-[#173D26]">{title}</p>
+      <div className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#5C6E60]">{children}</div>
+    </div>
+  );
+}
+
+export function PrepSkeleton({ label = "Loading your week" }: { label?: string }) {
+  return (
+    <div className="space-y-5" role="status" aria-label={label}>
+      <div className="h-10 w-2/3 animate-pulse rounded-full bg-[#E7DFCE]" />
+      <div className="h-64 animate-pulse rounded-[1.5rem] bg-[#E7DFCE]" />
+      <div className="grid gap-4 sm:grid-cols-3">{[0,1,2].map((i) => <div key={i} className="h-32 animate-pulse rounded-[1.25rem] bg-white shadow-sm" />)}</div>
+      <p className="text-center text-sm font-semibold text-[#41584A]">{label}…</p>
     </div>
   );
 }
