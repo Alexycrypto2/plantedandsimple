@@ -7,21 +7,25 @@ export type Profile = Tables<"prep_profiles">;
 export type MealPlan = Omit<Tables<"prep_meal_plans">, "slots"> & { slots: PlanSlots };
 
 async function uid() {
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) throw new Error("Not signed in");
-  return data.user.id;
+  // Local session read (no network round-trip) — getUser() on every query
+  // made each prep-app page feel slow to navigate to.
+  const { data } = await supabase.auth.getSession();
+  if (!data.session?.user) throw new Error("Not signed in");
+  return data.session.user.id;
 }
+
+const STALE = 60_000;
 
 export function useUser() {
   return useQuery({
-    queryKey: ["user"],
+    queryKey: ["user"], staleTime: STALE,
     queryFn: async () => (await supabase.auth.getUser()).data.user,
   });
 }
 
 export function useProfile() {
   return useQuery({
-    queryKey: ["profile"],
+    queryKey: ["profile"], staleTime: STALE,
     queryFn: async () => {
       const id = await uid();
       const { data, error } = await supabase.from("prep_profiles").select("*").eq("id", id).maybeSingle();
@@ -48,7 +52,7 @@ export function useUpdateProfile() {
 
 export function useFavorites() {
   return useQuery({
-    queryKey: ["favorites"],
+    queryKey: ["favorites"], staleTime: STALE,
     queryFn: async () => {
       const { data, error } = await supabase.from("prep_favorites").select("recipe_id");
       if (error) throw error;
@@ -74,7 +78,7 @@ export function useToggleFavorite() {
 
 export function usePlans() {
   return useQuery({
-    queryKey: ["plans"],
+    queryKey: ["plans"], staleTime: STALE,
     queryFn: async () => {
       const { data, error } = await supabase.from("prep_meal_plans").select("*").order("updated_at", { ascending: false });
       if (error) throw error;
@@ -104,6 +108,15 @@ export function useSavePlan() {
         if (error) throw error;
         return p.id;
       }
+      // Avoid duplicate saved weeks: an identical name + slots week is
+      // re-opened instead of inserted again.
+      const { data: existing } = await supabase.from("prep_meal_plans").select("id,name,slots").eq("user_id", user_id);
+      const dup = (existing ?? []).find((x) => x.name === (p.name ?? null) && JSON.stringify(x.slots) === JSON.stringify(p.slots ?? {}));
+      if (dup) {
+        const { error } = await supabase.from("prep_meal_plans").update(row).eq("id", dup.id);
+        if (error) throw error;
+        return dup.id;
+      }
       const { data, error } = await supabase.from("prep_meal_plans").insert(row).select("id").single();
       if (error) throw error;
       return data.id;
@@ -125,7 +138,7 @@ export function useDeletePlan() {
 
 export function usePantry() {
   return useQuery({
-    queryKey: ["pantry"],
+    queryKey: ["pantry"], staleTime: STALE,
     queryFn: async () => {
       const { data, error } = await supabase.from("prep_pantry_items").select("*").order("name");
       if (error) throw error;

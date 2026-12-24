@@ -125,7 +125,7 @@ export function buildPrepPlan(slots: PlanSlots, servings = 1): PrepPlan {
     amounts: amountsFor(lentils, ["lentil"]), recipes: titles(lentils), active: 5, passive: 25 });
   const longCooks = batches.filter((b) => (b.recipe.mealPrep || b.recipe.freezer) && mins(b.recipe.cook) >= 25).sort((a, b) => mins(b.recipe.cook) - mins(a.recipe.cook));
   for (const b of longCooks) tasks.push({ id: `cook-${b.recipe.id}`, station: "passive", title: `${b.recipe.title}${b.batches > 1 ? ` ×${b.batches}` : ""}`,
-    detail: `Assemble and let it cook. ${b.recipe.storage.fridge ?? ""}`.trim(), amounts: [], recipes: [b.recipe.title], active: mins(b.recipe.prep), passive: mins(b.recipe.cook) });
+    detail: `Assemble and let it cook. ${b.recipe.storage.fridge ?? ""}`.trim(), amounts: [], recipes: [b.recipe.title], active: Math.min(mins(b.recipe.prep), 15), passive: mins(b.recipe.cook) });
 
   // Board
   if (veg.length) tasks.push({ id: "chop", station: "board", title: "Wash & chop all vegetables", detail: "Wash produce first, then dice onions, peppers and crunchy veg in one go. Store in glass containers.",
@@ -137,7 +137,7 @@ export function buildPrepPlan(slots: PlanSlots, servings = 1): PrepPlan {
   if (tempeh.length) tasks.push({ id: "tempeh", station: "stove", title: "Prepare the tempeh", detail: "Slice or crumble, then cook as each recipe directs.", amounts: amountsFor(tempeh, ["tempeh"]), recipes: titles(tempeh), active: 12, passive: 0 });
   const quick = batches.filter((b) => !longCooks.includes(b) && (b.recipe.mealPrep || b.recipe.freezer));
   for (const b of quick) tasks.push({ id: `cook-${b.recipe.id}`, station: "stove", title: `${b.recipe.title}${b.batches > 1 ? ` ×${b.batches}` : ""}`,
-    detail: `${b.recipe.prep} prep · ${b.recipe.cook} cook.`, amounts: [], recipes: [b.recipe.title], active: mins(b.recipe.prep) + mins(b.recipe.cook), passive: 0 });
+    detail: `${b.recipe.prep} prep · ${b.recipe.cook} cook. Chopping, proteins and sauces are already covered by the shared tasks above, so this is assembly time only.`, amounts: [], recipes: [b.recipe.title], active: Math.min(mins(b.recipe.prep), 10), passive: mins(b.recipe.cook) });
   if (sauces.length) tasks.push({ id: "sauces", station: "stove", title: "Whisk dressings & sauces", detail: "Make every dressing now and store in small jars — add to meals on the day.",
     amounts: amountsFor(sauces, ["tahini", "dressing", "sauce"]), recipes: titles(sauces), active: 10, passive: 0 });
 
@@ -154,8 +154,8 @@ export function buildPrepPlan(slots: PlanSlots, servings = 1): PrepPlan {
   let end = 0;
   for (const t of tasks) {
     t.start = cursor;
+    end = Math.max(end, cursor + t.active + t.passive);
     cursor += t.active;
-    end = Math.max(end, cursor + t.passive);
   }
   const activeMinutes = tasks.reduce((s, t) => s + t.active, 0);
 
