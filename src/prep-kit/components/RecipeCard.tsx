@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Heart, Snowflake } from "lucide-react";
 import type { Recipe } from "@/prep-kit/data/types";
 import { useFavorites, useToggleFavorite } from "@/prep-kit/lib/data";
+import { PrepImage } from "@/prep-kit/components/PrepImage";
 
 export function RecipeCard({ r }: { r: Recipe }) {
   const favs = useFavorites();
@@ -11,7 +12,7 @@ export function RecipeCard({ r }: { r: Recipe }) {
     <div className="group relative overflow-hidden rounded-[1.25rem] bg-white shadow-[0_10px_30px_rgba(42,95,58,.08)] ring-1 ring-[#2A5F3A]/[0.07] transition-shadow hover:shadow-[0_16px_40px_rgba(42,95,58,.14)]">
       <Link to="/prep-app/recipes/$id" params={{ id: r.id }} className="block">
         <div className="aspect-[4/3] overflow-hidden bg-[#F1EAD9]">
-          <img src={r.image} alt={r.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+          <PrepImage src={r.image} alt={r.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
         </div>
         <div className="p-4 pb-4 pr-12">
           <h3 className="line-clamp-2 font-display text-[17px] font-bold leading-snug text-[#173D26]">{r.title}</h3>

@@ -93,3 +93,22 @@ export function inPantry(item: GroceryItem, pantry: string[]) {
     return item.key.endsWith(` ${k}`) || item.key.startsWith(`${k} `);
   });
 }
+
+export const CUSTOM_GROCERY_KEY = "prep-custom-grocery-items";
+export interface CustomGroceryItem { id: string; name: string; done: boolean }
+export function readCustomGrocery(): CustomGroceryItem[] {
+  try { const v = JSON.parse(localStorage.getItem(CUSTOM_GROCERY_KEY) ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; }
+}
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** ONE source of truth for every grocery count shown anywhere.
+ * total = planned ingredients; inPantry excluded from shopping;
+ * toBuy = planned not in pantry + user's extras; ticked/left within toBuy. */
+export function groceryCounts(items: GroceryItem[], pantryNames: string[], checkedKeys: Set<string>, custom: CustomGroceryItem[] = []) {
+  const plannedToBuy = items.filter((i) => !inPantry(i, pantryNames));
+  const inPantryCount = items.length - plannedToBuy.length;
+  const ticked = plannedToBuy.filter((i) => checkedKeys.has(i.key)).length + custom.filter((c) => c.done).length;
+  const toBuy = plannedToBuy.length + custom.length;
+  const categories = AISLES.filter((a) => items.some((i) => i.aisle === a)).length + (custom.length ? 1 : 0);
+  return { total: items.length, inPantry: inPantryCount, plannedToBuy: plannedToBuy.length, extras: custom.length, toBuy, ticked, left: toBuy - ticked, categories };
+}

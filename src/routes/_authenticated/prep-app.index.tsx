@@ -7,9 +7,10 @@ import { MacroRing } from "@/prep-kit/components/MacroRing";
 import { RecipePicker } from "@/prep-kit/components/RecipePicker";
 import { RECIPE_BY_ID } from "@/prep-kit/data/content";
 import { DAYS, DAY_LABEL, SLOTS, type Day, type PlanSlots, type Slot } from "@/prep-kit/data/types";
-import { planRecipeCounts, buildGrocery, inPantry } from "@/prep-kit/lib/grocery";
+import { planRecipeCounts, buildGrocery, groceryCounts, readCustomGrocery, plural } from "@/prep-kit/lib/grocery";
 import { estimateGrocery, readBudget } from "@/prep-kit/lib/budget";
 import { RecipeCard } from "@/prep-kit/components/RecipeCard";
+import { PrepImage } from "@/prep-kit/components/PrepImage";
 import { Empty } from "@/prep-kit/components/AppShell";
 import { BadgeShelf } from "@/prep-kit/components/BadgeShelf";
 import { buildPrepPlan } from "@/prep-kit/lib/prep";
@@ -95,10 +96,10 @@ function Dashboard() {
   const meals = [...counts.values()].reduce((a, b) => a + b, 0);
   const grocery = plan.data ? buildGrocery(slots) : [];
   const pantryNames = (pantry.data ?? []).map((p) => p.name);
-  const toBuy = grocery.filter((i) => !inPantry(i, pantryNames)).length;
+  const gCounts = groceryCounts(grocery, pantryNames, new Set(plan.data?.grocery_checked ?? []), readCustomGrocery());
   const estimate = asMoney(estimateGrocery(grocery, pantryNames));
   const budget = asMoney(readBudget()) || 85;
-  const checked = plan.data?.grocery_checked.length ?? 0;
+  const checked = gCounts.ticked;
   const protein = (k: Slot) => (dayMeals[k] ? RECIPE_BY_ID[dayMeals[k]!]?.nutrition.protein ?? 0 : 0);
   const plannedProtein = SLOTS.reduce((s, k) => s + protein(k), 0);
   const plannedKcal = SLOTS.reduce((s, k) => s + (dayMeals[k] ? RECIPE_BY_ID[dayMeals[k]!]?.nutrition.calories ?? 0 : 0), 0);
@@ -183,13 +184,13 @@ function Dashboard() {
           const tEaten = eaten[today] ?? [];
           const tProtein = SLOTS.reduce((a, k) => a + (tMeals[k] && tEaten.includes(k) ? RECIPE_BY_ID[tMeals[k]!]?.nutrition.protein ?? 0 : 0), 0);
           const isPrepDay = (profile.data?.prep_day ?? "Sunday").toLowerCase() === new Date().toLocaleDateString("en-US", { weekday: "long" }).toLowerCase();
-          const left = grocery.length - checked;
+          const left = gCounts.left;
           const banner = tProtein >= target
             ? { to: "/prep-app/planner" as const, icon: "🎉", text: "Daily protein goal reached! Great work today." }
             : isPrepDay
               ? { to: "/prep-app/kitchen" as const, icon: "👨‍🍳", text: "It's prep day. Batch cook your staples for the week." }
               : left > 0
-                ? { to: "/prep-app/grocery" as const, icon: "🛒", text: `${left} grocery item${left === 1 ? "" : "s"} left before your ${profile.data?.prep_day ?? "Sunday"} prep.` }
+                ? { to: "/prep-app/grocery" as const, icon: "🛒", text: `${plural(left, "grocery item")} left before your ${profile.data?.prep_day ?? "Sunday"} prep.` }
                 : null;
           return banner ? (
             <Link to={banner.to} className="mt-3 flex items-center gap-3 rounded-2xl border border-gold/40 bg-secondary px-4 py-3 text-sm font-semibold text-primary hover:shadow-sm">
@@ -210,7 +211,7 @@ function Dashboard() {
           <div className="grid items-start gap-4 lg:grid-cols-[1.7fr_1fr]">
             {hero ? (
               <Link to="/prep-app/planner" className="group relative block overflow-hidden rounded-[1.5rem] shadow-sm">
-                <img src={hero.image} alt={hero.title} className="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-60 lg:h-60" />
+                <PrepImage src={hero.image} alt={hero.title} className="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-60 lg:h-60" />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
                 <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-[#2A5F3A]">This Week</span>
                 <span className="absolute bottom-4 left-4 right-16 text-white">
@@ -253,7 +254,7 @@ function Dashboard() {
               </div>
               {estimate > budget && <p className="mt-1.5 text-xs font-semibold text-[#FFC83D]">Over your ${budget.toFixed(0)} budget — the yellow bar is full.</p>}
               <div className="mt-3 flex items-end justify-between gap-3 text-sm">
-                <p className="text-white/85">Groceries<br /><span className="font-semibold text-white">{toBuy} items to buy</span></p>
+                <p className="text-white/85">Groceries<br /><span className="font-semibold text-white">{plural(gCounts.left, "item")} left to buy{gCounts.inPantry ? ` · ${gCounts.inPantry} in pantry` : ""}</span></p>
                 <p className="text-right text-white/85">{estimate <= budget
                   ? <><span className="font-semibold text-white">${(budget - estimate).toFixed(2)}</span> under budget</>
                   : <><span className="font-semibold text-white">${(estimate - budget).toFixed(2)}</span> over budget</>}</p>
@@ -304,10 +305,10 @@ function Dashboard() {
                 <Link to="/prep-app/kitchen" className="text-sm font-semibold text-[#2A5F3A]">See all ›</Link>
               </div>
               <div className="flex items-center gap-3 rounded-[1.25rem] border bg-card p-3">
-                {hero && <img src={hero.image} alt="" className="h-14 w-16 shrink-0 rounded-xl object-cover" />}
+                {hero && <PrepImage src={hero.image} alt={hero.title} className="h-14 w-16 shrink-0 rounded-xl object-cover" />}
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-primary">{profile.data?.prep_day ?? "Sunday"} Prep Day</p>
-                  <p className="text-xs text-muted-foreground">{prepPlan?.batches.length ?? 0} recipes · {plan.data?.prep_done.length ?? 0} of {prepTotal} steps done</p>
+                  <p className="text-xs text-muted-foreground">{plural(prepPlan?.batches.length ?? 0, "recipe")} · {plan.data?.prep_done.length ?? 0} of {plural(prepTotal, "step")} done</p>
                 </div>
                 <Link to="/prep-app/kitchen" className="shrink-0 rounded-full bg-[#2A5F3A] px-4 py-2 text-sm font-bold text-white hover:bg-[#234f30]">Resume</Link>
               </div>
@@ -319,7 +320,7 @@ function Dashboard() {
                   <Link to="/prep-app/planner" className="text-sm font-semibold text-[#2A5F3A]">See all ›</Link>
                 </div>
                 <Link to="/prep-app/recipes/$id" params={{ id: upNext.recipe.id }} className="flex items-center gap-3 rounded-[1.25rem] border bg-card p-3 hover:shadow-sm">
-                  <img src={upNext.recipe.image} alt="" className="h-14 w-16 shrink-0 rounded-xl object-cover" />
+                  <PrepImage src={upNext.recipe.image} alt={upNext.recipe.title} className="h-14 w-16 shrink-0 rounded-xl object-cover" />
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{DAY_LABEL[upNext.day]} · {upNext.slot}</p>
                     <p className="truncate font-semibold text-primary">{upNext.recipe.title}</p>
@@ -362,7 +363,7 @@ function Dashboard() {
                 return r ? (
                   <div key={s} className={`flex items-center gap-3 rounded-2xl border p-3 transition-colors ${done ? "border-primary/30 bg-secondary" : "bg-card"}`}>
                     <Link to="/prep-app/recipes/$id" params={{ id: r.id }} className="flex min-w-0 flex-1 items-center gap-3">
-                      <img src={r.image} alt="" className={`h-20 w-20 shrink-0 rounded-xl object-cover ${done ? "opacity-70" : ""}`} />
+                      <PrepImage src={r.image} alt={r.title} className={`h-20 w-20 shrink-0 rounded-xl object-cover ${done ? "opacity-70" : ""}`} />
                       <div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{s}</p><p className={`line-clamp-2 text-sm font-semibold text-primary ${done ? "line-through opacity-70" : ""}`}>{r.title}</p><p className="mt-1 flex flex-wrap gap-1.5 text-[11px] font-semibold"><span className="rounded-full bg-primary/10 px-2 py-0.5 text-primary">{r.nutrition.protein}g protein</span><span className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">{r.nutrition.calories} kcal</span>{(() => { const st = storageByTitle.get(r.title); return st ? <span title={st.note ?? undefined} className="rounded-full bg-gold/15 px-2 py-0.5 text-primary">{st.where === "freezer" ? "❄️ Freeze · thaw night before" : `🌿 Eat ${st.eatBy.toLowerCase()}`}</span> : null; })()}</p></div>
                     </Link>
                     <button type="button" onClick={() => setSwap(s)} aria-label={`Swap ${s}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-full border bg-card text-muted-foreground hover:text-primary">
@@ -381,13 +382,13 @@ function Dashboard() {
 
           <section className="grid gap-3 sm:grid-cols-3">
             <Stat to="/prep-app/planner" icon={CalendarDays} label="Meals planned" value={`${meals} / 28`} />
-            <Stat to="/prep-app/grocery" icon={ShoppingBasket} label="Grocery items" value={`${checked} / ${grocery.length} ticked`} />
+            <Stat to="/prep-app/grocery" icon={ShoppingBasket} label="Grocery items" value={`${checked} / ${gCounts.toBuy} ticked`}  />
             <Stat to="/prep-app/kitchen" icon={ChefHat} label="Prep day" value={profile.data?.prep_day ?? "Sunday"} />
           </section>
         </>
       )}
 
-      {plan.data && <BadgeShelf refresh={eaten} input={{ plannedMeals: meals, prepComplete: prepTotal > 0 && plan.data.prep_done.length >= prepTotal, groceryComplete: grocery.length > 0 && checked >= grocery.length, favourites: favs.data?.size ?? 0 }} />}
+      {plan.data && <BadgeShelf refresh={eaten} input={{ plannedMeals: meals, prepComplete: prepTotal > 0 && plan.data.prep_done.length >= prepTotal, groceryComplete: gCounts.toBuy > 0 && checked >= gCounts.toBuy, favourites: favs.data?.size ?? 0 }} />}
 
       {swap && (
         <RecipePicker open onOpenChange={(o) => !o && setSwap(null)} slot={swap} currentId={dayMeals[swap]} avoid={avoid} onPick={(id) => doSwap(swap, id)} />
@@ -399,7 +400,16 @@ function Dashboard() {
           <Link to="/prep-app/recipes" className="text-sm font-semibold text-primary">All recipes →</Link>
         </div>
         {favList.length ? (
-          <div className="grid gap-4 sm:grid-cols-3">{favList.map((r) => <RecipeCard key={r.id} r={r} />)}</div>
+          <div className="grid gap-4 sm:grid-cols-3">{favList.map((r) => <RecipeCard key={r.id} r={r} />)}
+            {favList.length < 3 && (
+              <Link to="/prep-app/recipes" className={`flex min-h-44 flex-col items-start justify-center rounded-[1.25rem] border border-dashed border-[#2A5F3A]/35 bg-[#EAF2E4]/60 p-5 hover:bg-[#EAF2E4] ${favList.length === 1 ? "sm:col-span-2" : ""}`}>
+                <Heart className="h-6 w-6 text-[#2A5F3A]" />
+                <span className="mt-2 font-display text-lg font-bold text-[#173D26]">Find more favourites</span>
+                <span className="mt-1 text-sm text-[#41584A]">Tap the heart on any recipe and it will live here for quick access.</span>
+                <span className="mt-3 rounded-full bg-[#2A5F3A] px-4 py-2 text-sm font-bold text-white">Browse recipes →</span>
+              </Link>
+            )}
+          </div>
         ) : (
           <p className="text-sm text-muted-foreground">Tap the heart on any recipe to keep it here.</p>
         )}

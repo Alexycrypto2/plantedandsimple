@@ -14,6 +14,8 @@ import { FridgeSheet } from "@/prep-kit/components/FridgeSheet";
 import { buildSmartWeek } from "@/prep-kit/lib/smart-week";
 import { buildPrepPlan } from "@/prep-kit/lib/prep";
 import { RECIPES } from "@/prep-kit/data/recipes";
+import { PrepImage } from "@/prep-kit/components/PrepImage";
+import { plural } from "@/prep-kit/lib/grocery";
 
 export const Route = createFileRoute("/_authenticated/prep-app/planner")({
   head: () => ({ meta: [{ title: "Weekly planner — Planted & Simple" }, { name: "description", content: "Plan breakfast, lunch, dinner and snacks for the week." }, { property: "og:title", content: "Weekly planner — Planted & Simple" }, { property: "og:description", content: "Plan your plant-based week." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -174,7 +176,7 @@ function Planner() {
           const r = id ? RECIPE_BY_ID[id] : null;
           return r ? (
             <div key={s} className="flex items-center gap-3 rounded-[1.25rem] border bg-card p-3 shadow-sm">
-              <Link to="/prep-app/recipes/$id" params={{ id: r.id }} className="shrink-0"><img src={r.image} alt="" className="h-16 w-16 rounded-xl object-cover" /></Link>
+              <Link to="/prep-app/recipes/$id" params={{ id: r.id }} className="shrink-0"><PrepImage src={r.image} alt={r.title} className="h-16 w-16 rounded-xl object-cover" /></Link>
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{s}</p>
                 <Link to="/prep-app/recipes/$id" params={{ id: r.id }} className="line-clamp-2 text-sm font-semibold leading-snug text-primary">{r.title}</Link>
@@ -205,7 +207,7 @@ function Planner() {
               const r = id ? RECIPE_BY_ID[id] : null;
               return r ? (
                 <div key={s} className="overflow-hidden rounded-xl border bg-white">
-                  <Link to="/prep-app/recipes/$id" params={{ id: r.id }}><img src={r.image} alt="" className="h-16 w-full object-cover" /></Link>
+                  <Link to="/prep-app/recipes/$id" params={{ id: r.id }}><PrepImage src={r.image} alt={r.title} className="h-16 w-full object-cover" /></Link>
                   <div className="p-2">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{s}</p>
                     <Link to="/prep-app/recipes/$id" params={{ id: r.id }} className="line-clamp-2 text-xs font-semibold leading-snug text-primary">{r.title}</Link>
@@ -225,7 +227,7 @@ function Planner() {
       </section>
 
       {/* Freezer plan + weekly summary */}
-      <div className="mt-5 grid items-start gap-4 lg:grid-cols-[1.6fr_1fr]">
+      <div className="mt-5 grid items-stretch gap-4 lg:grid-cols-[1.6fr_1fr]">
         <section className="rounded-[1.5rem] bg-[#E9F1E2] p-5">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 font-semibold text-[#173D26]"><Snowflake className="h-5 w-5 text-[#2A5F3A]" /> Freezer Plan</h2>
@@ -235,12 +237,12 @@ function Planner() {
             <>
               <p className="mt-2 font-semibold text-primary">{freezerItems.length} meal{freezerItems.length === 1 ? "" : "s"} to freeze</p>
               <p className="text-sm text-muted-foreground">{freezerItems.map((x) => x.recipe).join(" · ")}</p>
-              <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
+              <div className="mt-3 grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(7.5rem, 1fr))" }}>
                 {freezerItems.map((x) => {
                   const r = recipeByTitle.get(x.recipe);
                   return (
-                    <div key={x.recipe} className="w-28 shrink-0">
-                      {r && <img src={r.image} alt="" className="h-20 w-full rounded-xl object-cover" />}
+                    <div key={x.recipe} className="min-w-0">
+                      <PrepImage src={r?.image} alt={x.recipe} className="h-20 w-full rounded-xl object-cover" />
                       <p className="mt-1.5 line-clamp-2 text-xs font-semibold leading-snug text-primary">{x.recipe}</p>
                       <p className="text-[11px] text-muted-foreground">{x.eatBy}</p>
                     </div>
@@ -255,10 +257,10 @@ function Planner() {
 
         <section className="rounded-[1.5rem] border bg-card p-5">
           <h2 className="font-semibold text-[#173D26]">Weekly Summary</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{weekMeals} meals planned · 100% vegan</p>
+          <p className="mt-1 text-sm text-muted-foreground">{plural(weekMeals, "meal")} planned · 100% vegan</p>
           <div className="mt-4 flex h-32 items-end gap-2 border-b border-[#2A5F3A]/15 pb-1" role="img" aria-label={`Meals per day: ${DAYS.map((d) => `${DAY_LABEL[d]} ${dayCount(d)}`).join(", ")}`}>
             {DAYS.map((d) => (
-              <div key={d} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5" title={`${DAY_LABEL[d]}: ${dayCount(d)} meals · ${dayProtein(d)}g protein`}>
+              <div key={d} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5" title={`${DAY_LABEL[d]}: ${plural(dayCount(d), "meal")} · ${dayProtein(d)}g protein`}>
                 <span className="text-[11px] font-bold text-[#2A5F3A]">{dayCount(d)}</span>
                 <div className={`w-full max-w-9 rounded-t-md ${d === selected ? "bg-[#2A5F3A]" : "bg-[#7FA98C]"}`} style={{ height: `${Math.max(8, (dayCount(d) / SLOTS.length) * 76)}px` }} />
                 <span className="text-[10px] font-bold uppercase text-muted-foreground">{d[0]}</span>

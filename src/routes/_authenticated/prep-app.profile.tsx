@@ -151,7 +151,7 @@ function ProfilePage() {
           <a href="#preferences" className="block hover:bg-[#FAF6EE]"><Row icon={Leaf} title="Dietary Preferences" sub={dietary.length ? dietary.join(", ") : "No allergies or dislikes set"} /></a>
           <button onClick={shareApp} className="block w-full hover:bg-[#FAF6EE]"><Row icon={Share2} title="Share App" sub={shared ? "Link copied!" : undefined} /></button>
           <Link to="/contact" className="block hover:bg-[#FAF6EE]"><Row icon={HelpCircle} title="Help & Support" /></Link>
-          <Link to="/prep-app/pantry" className="block hover:bg-[#FAF6EE]"><Row icon={Archive} title="Pantry" sub={`${pantry.data?.length ?? 0} items you already have`} /></Link>
+          <Link to="/prep-app/pantry" className="block hover:bg-[#FAF6EE]"><Row icon={Archive} title="Pantry" sub={`${pantry.data?.length ?? 0} item${(pantry.data?.length ?? 0)===1?"":"s"} you already have`} /></Link>
           <Link to="/prep-app/plans" className="block hover:bg-[#FAF6EE]"><Row icon={CalendarDays} title="Saved Weeks" /></Link>
           <Link to="/prep-app/recipes" search={{ fav: true }} className="block hover:bg-[#FAF6EE]"><Row icon={Heart} title="Favourites" sub={`${favs.data?.size ?? 0} saved recipes`} /></Link>
           <Link to="/prep-app/guides" className="block hover:bg-[#FAF6EE]"><Row icon={Lightbulb} title="Guides & Smoothies" /></Link>
