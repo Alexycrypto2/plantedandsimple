@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Home, BookOpen, CalendarDays, ShoppingBasket, ChefHat, Archive, Lightbulb, User, LogOut, Leaf, Bell, Sprout } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentPlan, useProfile, useUser } from "@/prep-kit/lib/data";
 import { DAYS, SLOTS } from "@/prep-kit/data/types";
@@ -43,6 +43,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const profile = useProfile();
   const user = useUser();
   const plan = useCurrentPlan();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
 
   const isActive = (to: string) => (to === "/prep-app" ? pathname === to : pathname === to || pathname.startsWith(`${to}/`));
   const onKitchen = isActive("/prep-app/kitchen");

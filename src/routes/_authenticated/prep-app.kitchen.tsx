@@ -74,7 +74,7 @@ function Prep() {
       <Header sub={`${prepDateLabel(prepDay)} · serving ${servings}`} />
 
       {/* Hero + timeline side by side on desktop; stacked hero → timeline → freezer on mobile */}
-      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[1.15fr_.85fr] lg:items-start">
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start">
         <section className="relative overflow-hidden rounded-3xl shadow-[0_16px_40px_rgba(42,95,58,.18)] lg:col-start-1 lg:row-start-1">
           {hero?.image && <img src={hero.image} alt={hero.title} className="h-56 w-full object-cover sm:h-64 lg:h-72" />}
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
@@ -85,7 +85,7 @@ function Prep() {
           </div>
         </section>
 
-        <section className="lg:col-start-2 lg:row-span-3 lg:row-start-1">
+        <section className="lg:col-start-2 lg:row-span-6 lg:row-start-1">
           <div className="mb-3 flex items-center justify-between gap-3 print:hidden">
             <p className="eyebrow">The workflow</p>
             <div className="inline-flex rounded-full border border-[#2A5F3A]/15 bg-white p-1 text-sm font-semibold">
@@ -99,15 +99,15 @@ function Prep() {
               {p.tasks.map((t, i) => {
                 const on = done.has(t.id);
                 return (
-                  <li key={t.id} className="relative flex gap-3 pb-5 last:pb-0">
+                  <li key={t.id} className="relative flex gap-3 pb-4 last:pb-0">
                     {i < p.tasks.length - 1 && <span className="absolute bottom-0 left-[52px] top-6 border-l-2 border-dotted border-[#2A5F3A]/30" aria-hidden="true" />}
                     <span className="w-11 flex-none pt-0.5 text-right text-xs font-bold text-[#41584A]">+{fmt(t.start ?? 0)}</span>
                     <button onClick={() => toggle(t.id)} className="flex min-w-0 flex-1 items-start gap-3 text-left" aria-label={on ? `Mark ${t.title} not done` : `Mark ${t.title} done`}>
                       <span className="min-w-0 flex-1">
                         <span className={`block text-sm font-bold text-[#173D26] ${on ? "opacity-50 line-through" : ""}`}>{t.title}</span>
-                        <span className="mt-0.5 block text-xs text-[#41584A]">{t.detail}</span>
+                        <span className="mt-0.5 line-clamp-2 block text-xs text-[#41584A]">{t.detail}</span>
                         {(t.active > 0 || t.passive > 0) && <span className="mt-1 block text-[11px] font-semibold text-[#2A5F3A]">{[t.active > 0 ? `${t.active}m hands-on` : "", t.passive > 0 ? `${t.passive}m unattended` : ""].filter(Boolean).join(" · ")}</span>}
-                        {t.amounts.length > 0 && <span className="mt-1.5 block rounded-xl bg-[#FAF6EE] px-3 py-2 text-xs text-[#173D26]">{t.amounts.map((a) => <span key={a} className="block">{a}</span>)}</span>}
+                        {t.amounts.length > 0 && <span className="mt-1.5 flex flex-wrap gap-1">{t.amounts.map((a) => <span key={a} className="rounded-full bg-[#FAF6EE] px-2 py-0.5 text-[11px] font-semibold text-[#173D26]">{a}</span>)}</span>}
                         {t.recipes.length > 1 && <span className="mt-1 block text-[11px] text-[#41584A]">For: {t.recipes.join(" · ")}</span>}
                       </span>
                       <span className={`mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-full border-2 ${on ? "border-[#2A5F3A] bg-[#2A5F3A] text-white" : "border-[#2A5F3A]/35 bg-white"}`}>{on && <Check className="h-4 w-4" />}</span>
@@ -171,10 +171,9 @@ function Prep() {
         <button onClick={() => setLive(true)} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#2A5F3A] px-5 py-4 font-display text-base font-bold text-white shadow-[0_16px_40px_rgba(42,95,58,.25)] print:hidden lg:col-start-1 lg:row-start-3">
           {pct >= 100 ? "Review Prep Steps" : completed > 0 ? "Start Next Step" : "Start Prep"} <ArrowRight className="h-5 w-5" />
         </button>
-      </div>
 
-      {/* Compact summary stats */}
-      <section className="rounded-3xl border border-[#2A5F3A]/10 bg-white p-4 shadow-[0_10px_30px_rgba(42,95,58,.06)]">
+      {/* Compact summary stats — fills the left column beside the timeline on desktop */}
+      <section className="rounded-3xl border border-[#2A5F3A]/10 bg-white p-4 shadow-[0_10px_30px_rgba(42,95,58,.06)] lg:col-start-1">
         <div className="grid grid-cols-4 gap-2 text-center">
           <Stat icon={Clock} label="Total time" value={fmt(p.stats.totalMinutes)} />
           <Stat icon={Hand} label="Hands-on" value={fmt(p.stats.activeMinutes)} />
@@ -189,9 +188,9 @@ function Prep() {
       </section>
 
       {p.shared.length > 0 && (
-        <section>
+        <section className="lg:col-start-1">
           <p className="eyebrow">Prep once, eat many times</p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {p.shared.map((c) => (
               <div key={c.name} className="rounded-3xl border border-[#2A5F3A]/10 bg-white p-4">
                 <div className="flex items-baseline justify-between"><span className="font-display text-lg font-bold text-[#173D26]">{c.name}</span><span className="text-xs font-bold text-[#2A5F3A]">{c.recipes.length} meals</span></div>
@@ -203,7 +202,7 @@ function Prep() {
       )}
 
       {/* Equipment + storage */}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 lg:col-start-1 lg:grid-cols-1 xl:grid-cols-2">
         <section className="rounded-3xl border border-[#2A5F3A]/10 bg-white p-5">
           <p className="eyebrow">Before you start</p>
           <ul className="mt-3 space-y-2 text-sm text-[#173D26]">{p.equipment.map((e) => <li key={e} className="flex gap-2"><span className="mt-1.5 h-1.5 w-1.5 flex-none rounded-full bg-[#2A5F3A]" />{e}</li>)}</ul>
@@ -219,6 +218,7 @@ function Prep() {
             ))}
           </ul>
         </section>
+      </div>
       </div>
     </div>
   );
@@ -246,7 +246,7 @@ function TaskRow({ t, on, onToggle }: { t: PrepTask; on: boolean; onToggle: () =
             {t.passive > 0 && <span className="rounded-full border border-[#2A5F3A]/30 px-2 py-0.5 text-[11px] font-semibold text-[#173D26]">{t.passive}m unattended</span>}
           </span>
           <span className="mt-2 block text-sm text-[#41584A]">{t.detail}</span>
-          {t.amounts.length > 0 && <span className="mt-2 block rounded-xl bg-[#FAF6EE] px-3 py-2 text-sm">{t.amounts.map((a) => <span key={a} className="block text-[#173D26]">{a}</span>)}</span>}
+          {t.amounts.length > 0 && <span className="mt-2 flex flex-wrap gap-1">{t.amounts.map((a) => <span key={a} className="rounded-full bg-[#FAF6EE] px-2 py-0.5 text-[11px] font-semibold text-[#173D26]">{a}</span>)}</span>}
           {t.recipes.length > 1 && <span className="mt-2 block text-xs text-[#41584A]">For: {t.recipes.join(" · ")}</span>}
         </span>
       </button>

@@ -147,9 +147,9 @@ function Dashboard() {
   if (profile.data && !profile.data.onboarded) return <Navigate to="/prep-app/onboarding" />;
 
   const glanceStats = [
-    { icon: CalendarDays, value: `${meals}`, label: "meals planned" },
-    { icon: Leaf, value: "100%", label: "vegan" },
-    { icon: Clock3, value: fmtPrep(prepPlan?.stats.totalMinutes ?? 0), label: "total prep" },
+    { icon: CalendarDays, value: `${meals}`, label: "meals planned", sub: "breakfast to snack" },
+    { icon: Leaf, value: "100%", label: "vegan", sub: "every recipe" },
+    { icon: Clock3, value: fmtPrep(prepPlan?.stats.totalMinutes ?? 0), label: "total prep", sub: "one prep day" },
   ];
 
   return (
@@ -207,10 +207,10 @@ function Dashboard() {
       ) : (
         <>
           {/* This Week hero + desktop stats side-by-side */}
-          <div className="grid gap-4 lg:grid-cols-[1.7fr_1fr]">
+          <div className="grid items-start gap-4 lg:grid-cols-[1.7fr_1fr]">
             {hero ? (
               <Link to="/prep-app/planner" className="group relative block overflow-hidden rounded-[1.5rem] shadow-sm">
-                <img src={hero.image} alt={hero.title} className="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-60 lg:h-full lg:min-h-56" />
+                <img src={hero.image} alt={hero.title} className="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-60 lg:h-60" />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
                 <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-[#2A5F3A]">This Week</span>
                 <span className="absolute bottom-4 left-4 right-16 text-white">
@@ -226,20 +226,21 @@ function Dashboard() {
                 <span className="mt-1 text-sm text-muted-foreground">Add your first meal and your week will appear here.</span>
               </Link>
             )}
-            <div className="hidden grid-cols-3 gap-3 lg:grid">
-              {glanceStats.map(({ icon: Icon, value, label }) => (
-                <div key={label} className="flex flex-col justify-center rounded-[1.25rem] border bg-card p-4">
-                  <Icon className="h-5 w-5 text-[#2A5F3A]" />
-                  <p className="mt-2 font-display text-2xl text-[#173D26]">{value}</p>
-                  <p className="text-xs text-muted-foreground">{label}</p>
+            <div className="hidden h-60 grid-cols-3 gap-3 lg:grid">
+              {glanceStats.map(({ icon: Icon, value, label, sub }) => (
+                <div key={label} className="flex flex-col items-start justify-center rounded-[1.25rem] border bg-card p-4">
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-[#EAF2E4]"><Icon className="h-5 w-5 text-[#2A5F3A]" /></span>
+                  <p className="mt-3 font-display text-3xl text-[#173D26]">{value}</p>
+                  <p className="text-xs font-semibold text-[#173D26]">{label}</p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">{sub}</p>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Mobile: glance then budget · Desktop: budget + glance grid */}
-          <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2">
-            <section className="order-2 rounded-[1.5rem] bg-[#2A5F3A] p-5 text-white shadow-[0_16px_40px_rgba(42,95,58,.25)] lg:order-1">
+          <div className="flex flex-col items-start gap-4 lg:grid lg:grid-cols-2">
+            <section className="order-2 w-full rounded-[1.5rem] bg-[#2A5F3A] p-5 text-white shadow-[0_16px_40px_rgba(42,95,58,.25)] lg:order-1">
               <p className="flex items-center gap-1.5 text-sm font-semibold text-white/90">Weekly Budget Estimate
                 <span title="Rough US estimate for items not in your pantry. Your store price will differ."><Info className="h-4 w-4 text-white/70" /></span>
               </p>
@@ -247,19 +248,24 @@ function Dashboard() {
                 <p className="font-display text-4xl">${estimate.toFixed(2)}<span className="text-base text-white/75"> / week</span></p>
                 <p className="text-sm text-white/80">of ${budget.toFixed(2)} budget</p>
               </div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/25">
-                <div className="h-full rounded-full bg-white transition-all" style={{ width: `${Math.min(100, budget ? (estimate / budget) * 100 : 0)}%` }} />
+              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-black/25" role="progressbar" aria-valuenow={Math.round(estimate)} aria-valuemax={Math.round(budget)} aria-label="Budget estimate against weekly budget">
+                <div className={`h-full rounded-full transition-all ${estimate > budget ? "bg-[#FFC83D]" : "bg-white"}`} style={{ width: `${Math.min(100, budget ? (estimate / budget) * 100 : 0)}%` }} />
               </div>
+              {estimate > budget && <p className="mt-1.5 text-xs font-semibold text-[#FFC83D]">Over your ${budget.toFixed(0)} budget — the yellow bar is full.</p>}
               <div className="mt-3 flex items-end justify-between gap-3 text-sm">
                 <p className="text-white/85">Groceries<br /><span className="font-semibold text-white">{toBuy} items to buy</span></p>
                 <p className="text-right text-white/85">{estimate <= budget
                   ? <><span className="font-semibold text-white">${(budget - estimate).toFixed(2)}</span> under budget</>
                   : <><span className="font-semibold text-white">${(estimate - budget).toFixed(2)}</span> over budget</>}</p>
               </div>
+              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/20 pt-4 text-sm">
+                <p className="text-white/85">Per meal<br /><span className="font-display text-xl font-bold text-white">{meals ? `$${(estimate / meals).toFixed(2)}` : "—"}</span></p>
+                <p className="text-white/85">Budget per meal<br /><span className="font-display text-xl font-bold text-white">{meals ? `$${(budget / meals).toFixed(2)}` : "—"}</span></p>
+              </div>
               <Link to="/prep-app/grocery" className="mt-4 block rounded-full bg-white py-2.5 text-center text-sm font-bold text-[#2A5F3A] hover:bg-white/90">View breakdown</Link>
             </section>
 
-            <section className="order-1 rounded-[1.5rem] border bg-card p-5 lg:order-2">
+            <section className="order-1 w-full rounded-[1.5rem] border bg-card p-5 lg:order-2">
               <div className="flex items-center justify-between">
                 <h2 className="font-semibold text-[#173D26]">This Week at a Glance</h2>
                 <Link to="/prep-app/planner" className="text-sm font-semibold text-[#2A5F3A]">View plan ›</Link>

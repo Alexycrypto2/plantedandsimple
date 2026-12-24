@@ -55,7 +55,8 @@ function ProfilePage() {
   const budget = typeof rawBudget === "number" && rawBudget > 0 ? rawBudget : 85;
   const dietary = [...(p?.allergies ?? []), ...(p?.dislikes ?? [])].filter(Boolean);
   const perDay = DAYS.map((d) => SLOTS.filter((s) => slots[d]?.[s]).length);
-  const goalPct = Math.min(100, Math.round((planned / 21) * 100));
+  const mainMeals = DAYS.reduce((n, d) => n + (["breakfast", "lunch", "dinner"] as const).filter((s) => slots[d]?.[s]).length, 0);
+  const goalPct = Math.min(100, Math.round((mainMeals / 21) * 100));
   const ring = 2 * Math.PI * 30;
   const [notify, setNotify] = useState<boolean>(() => { try { return localStorage.getItem(NOTIFY_KEY) !== "0"; } catch { return true; } });
   const [shared, setShared] = useState(false);
@@ -97,10 +98,12 @@ function ProfilePage() {
           {/* Stat cards */}
           <div className="grid grid-cols-3 gap-3">
             {stats.map((s) => (
-              <div key={s.label} className="rounded-3xl border border-[#2A5F3A]/10 bg-white p-4 shadow-[0_10px_30px_rgba(42,95,58,.06)]">
-                <s.icon className={`h-5 w-5 ${s.color}`} />
-                <p className="mt-2 font-display text-2xl font-extrabold text-[#173D26]">{s.value}</p>
-                <p className="text-xs text-[#41584A]">{s.label}</p>
+              <div key={s.label} className="rounded-3xl border border-[#2A5F3A]/10 bg-white p-3.5 shadow-[0_10px_30px_rgba(42,95,58,.06)] lg:flex lg:items-center lg:gap-3">
+                <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[#EAF2E4]"><s.icon className={`h-5 w-5 ${s.color}`} /></span>
+                <span className="mt-2 block lg:mt-0">
+                  <span className="block font-display text-2xl font-extrabold leading-none text-[#173D26]">{s.value}</span>
+                  <span className="mt-1 block text-xs text-[#41584A]">{s.label}</span>
+                </span>
               </div>
             ))}
           </div>
@@ -120,7 +123,7 @@ function ProfilePage() {
                   </div>
                 ))}
               </div>
-              <div className="relative h-20 w-20 flex-none" aria-label={`${goalPct}% of your 21-meal week goal`}>
+              <div className="relative h-20 w-20 flex-none" aria-label={`${goalPct}% of your 21 main-meal week goal`}>
                 <svg viewBox="0 0 72 72" className="h-20 w-20 -rotate-90">
                   <circle cx="36" cy="36" r="30" fill="none" stroke="#EAF2E4" strokeWidth="7" />
                   <circle cx="36" cy="36" r="30" fill="none" stroke="#2A5F3A" strokeWidth="7" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring - (ring * goalPct) / 100} />
@@ -131,7 +134,7 @@ function ProfilePage() {
                 </span>
               </div>
             </div>
-            <p className="mt-3 text-xs text-[#41584A]">{planned} of 21 meals planned this week.</p>
+            <p className="mt-3 text-xs text-[#41584A]">{mainMeals} of 21 main meals planned this week{planned > mainMeals ? `, plus ${planned - mainMeals} snack${planned - mainMeals === 1 ? "" : "s"}` : ""}.</p>
           </section>
         </div>
 
@@ -155,12 +158,12 @@ function ProfilePage() {
         </nav>
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-2">
-        <BadgeShelf input={{ plannedMeals: planned, prepComplete: prepN > 0 && (plan.data?.prep_done.length ?? 0) >= prepN, groceryComplete: groceryN > 0 && ticked >= groceryN, favourites: favs.data?.size ?? 0 }} />
+      <div className="grid items-start gap-5 lg:grid-cols-[1.7fr_1fr]">
         <section id="preferences" className="scroll-mt-24">
           <p className="eyebrow mb-3">Your preferences</p>
-          <ProfileForm submitLabel="Save changes" />
+          <ProfileForm submitLabel="Save changes" wide />
         </section>
+        <BadgeShelf input={{ plannedMeals: planned, prepComplete: prepN > 0 && (plan.data?.prep_done.length ?? 0) >= prepN, groceryComplete: groceryN > 0 && ticked >= groceryN, favourites: favs.data?.size ?? 0 }} />
       </div>
 
       <p className="flex items-center justify-center gap-1.5 pb-2 text-xs font-semibold text-[#41584A]"><Leaf className="h-3.5 w-3.5 text-[#2A5F3A]" /> PlantedAndSimple</p>
