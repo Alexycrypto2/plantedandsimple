@@ -1,9 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Sparkles, RefreshCw, BookOpen, Save, Printer, X } from "lucide-react";
+import { Plus, Sparkles, RefreshCw, BookOpen, Save, Printer, X, Leaf, Snowflake } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
-import { PageHeader } from "@/prep-kit/components/AppShell";
 import { RecipePicker } from "@/prep-kit/components/RecipePicker";
 import { COOKBOOK_PLANS, RECIPE_BY_ID } from "@/prep-kit/data/content";
 import { DAYS, DAY_LABEL, SLOTS, type Day, type PlanSlots, type Slot } from "@/prep-kit/data/types";
@@ -11,15 +10,23 @@ import { useCurrentPlan, usePantry, useProfile, useSavePlan } from "@/prep-kit/l
 import { generateAiPlan } from "@/prep-kit/lib/ai.functions";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 import { FridgeSheet } from "@/prep-kit/components/FridgeSheet";
 import { buildSmartWeek } from "@/prep-kit/lib/smart-week";
+import { buildPrepPlan } from "@/prep-kit/lib/prep";
 import { RECIPES } from "@/prep-kit/data/recipes";
 
 export const Route = createFileRoute("/_authenticated/prep-app/planner")({
   head: () => ({ meta: [{ title: "Weekly planner — Planted & Simple" }, { name: "description", content: "Plan breakfast, lunch, dinner and snacks for the week." }, { property: "og:title", content: "Weekly planner — Planted & Simple" }, { property: "og:description", content: "Plan your plant-based week." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Planner,
 });
+
+/** Date of the given weekday in the current Mon–Sun week. */
+function dateForDay(d: Day): Date {
+  const now = new Date();
+  const diff = DAYS.indexOf(d) - (now.getDay() + 6) % 7;
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
+}
+const fmtDay = (d: Day) => dateForDay(d).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
 function Planner() {
   const plan = useCurrentPlan();
@@ -33,6 +40,7 @@ function Planner() {
   const [aiNote, setAiNote] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
   const [aiReason, setAiReason] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Day>(DAYS[(new Date().getDay() + 6) % 7]!);
   const planning = useRef(false);
   const [proteinTarget, setProteinTarget] = useState(100);
   const savedTarget = profile.data?.protein_target;
@@ -83,23 +91,52 @@ function Planner() {
   }
 
   const dayProtein = (d: Day) => SLOTS.reduce((sum, slot) => { const id = slots[d]?.[slot]; return sum + (id ? RECIPE_BY_ID[id]?.nutrition.protein ?? 0 : 0); }, 0);
+  const dayCount = (d: Day) => SLOTS.filter((s) => slots[d]?.[s]).length;
+  const weekMeals = DAYS.reduce((n, d) => n + dayCount(d), 0);
   const weekRecipes = [...new Set(DAYS.flatMap((d) => SLOTS.map((s) => slots[d]?.[s]).filter((id): id is string => Boolean(id))))].map((id) => RECIPE_BY_ID[id]).filter(Boolean);
+  const storage = plan.data ? buildPrepPlan(slots, Number(profile.data?.servings ?? 1) || 1).storage : [];
+  const freezerItems = storage.filter((x) => x.where === "freezer");
+  const recipeByTitle = new Map(weekRecipes.map((r) => [r.title, r]));
+
+  const addMeal = () => {
+    const empty = SLOTS.find((s) => !slots[selected]?.[s]);
+    if (empty) setPicker({ day: selected, slot: empty });
+    else toast.info(`${DAY_LABEL[selected]} is full — swap a meal instead.`);
+  };
+
+  const toolBtn = "flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-xs font-semibold text-primary hover:border-primary/50";
+
+  const mealActions = (d: Day, s: Slot) => (
+    <>
+      <button onClick={() => setPicker({ day: d, slot: s })} className="rounded-full p-1.5 text-primary hover:bg-muted" aria-label={`Swap ${s}`} title="Swap"><RefreshCw className="h-4 w-4" /></button>
+      <button onClick={() => setSlot(d, s, null)} className="rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive" aria-label={`Remove ${s}`} title="Remove"><X className="h-4 w-4" /></button>
+    </>
+  );
 
   return (
     <div className="planner-page">
-      <PageHeader eyebrow={plan.data?.name ?? "This week"} title="Weekly planner">
-        <div className="flex flex-wrap gap-2">
-          <button onClick={() => setStartOpen(true)} className="flex items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-semibold text-primary"><BookOpen className="h-4 w-4" /> Cookbook weeks</button>
-          <button onClick={() => setAiOpen(true)} className="flex items-center gap-2 rounded-full bg-gold px-4 py-2 text-sm font-semibold text-gold-foreground"><Sparkles className="h-4 w-4" /> Suggest a week</button>
-          <Button variant="outline" disabled={!weekRecipes.length} onClick={() => window.print()}><Printer /> Fridge sheet</Button>
-          {plan.data && <Link to="/prep-app/plans" className="flex items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-semibold text-primary"><Save className="h-4 w-4" /> Saved weeks</Link>}
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="flex items-center gap-2 font-display text-4xl leading-tight text-[#173D26]">Planner <Leaf className="h-6 w-6 text-[#2A5F3A]" /></h1>
+          <p className="mt-1 text-sm text-muted-foreground">{plan.data?.name ?? "Your week at a glance"}</p>
         </div>
-      </PageHeader>
-      <section className="mb-6 flex flex-wrap items-end gap-3 border-b border-border pb-5">
-        <label className="text-sm font-semibold text-primary">Daily protein target (g)<input aria-label="Daily protein target" type="number" min={20} max={200} step={5} value={proteinTarget} onChange={(e) => setProteinTarget(Math.min(200, Math.max(20, Number(e.target.value) || 100)))} className="mt-1 block w-28 rounded-md border border-input bg-background px-3 py-2" /></label>
-        <Button disabled={aiBusy || save.isPending || profile.isLoading || pantry.isLoading} onClick={() => runAi("smart")}><Sparkles /> {aiBusy ? "Building…" : "Build my week"}</Button>
-        <Button variant="link" asChild><Link to="/prep-app/grocery">Grocery list →</Link></Button>
-      </section>
+        <div className="flex flex-wrap gap-1.5">
+          <button onClick={() => setStartOpen(true)} className={toolBtn}><BookOpen className="h-3.5 w-3.5" /> Cookbook weeks</button>
+          <button onClick={() => setAiOpen(true)} className="flex items-center gap-1.5 rounded-full bg-gold px-3 py-1.5 text-xs font-semibold text-gold-foreground"><Sparkles className="h-3.5 w-3.5" /> Suggest a week</button>
+          <button disabled={!weekRecipes.length} onClick={() => window.print()} className={`${toolBtn} disabled:opacity-50`}><Printer className="h-3.5 w-3.5" /> Fridge sheet</button>
+          {plan.data && <Link to="/prep-app/plans" className={toolBtn}><Save className="h-3.5 w-3.5" /> Saved weeks</Link>}
+        </div>
+      </div>
+
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <span className="rounded-full border bg-card px-4 py-1.5 text-sm font-semibold text-primary">{fmtDay("mon")} – {fmtDay("sun")}</span>
+        <label className="flex items-center gap-2 text-xs font-semibold text-primary">Protein target
+          <input aria-label="Daily protein target (g)" type="number" min={20} max={200} step={5} value={proteinTarget}
+            onChange={(e) => setProteinTarget(Math.min(200, Math.max(20, Number(e.target.value) || 100)))}
+            className="w-16 rounded-full border border-input bg-white px-2.5 py-1.5 text-center text-sm" /> g/day
+        </label>
+        <Link to="/prep-app/grocery" className="text-sm font-semibold text-[#2A5F3A]">Grocery list →</Link>
+      </div>
 
       {aiReason && (
         <div className="mb-5 rounded-2xl border border-gold/40 bg-accent p-4 text-sm">
@@ -114,43 +151,136 @@ function Planner() {
         </div>
       )}
 
-      <div className="space-y-4">
+      {/* Day pills */}
+      <nav aria-label="Choose a day" className="mb-4 grid grid-cols-7 gap-1.5">
+        {DAYS.map((d) => {
+          const active = d === selected;
+          return (
+            <button key={d} type="button" onClick={() => setSelected(d)} aria-pressed={active}
+              className={`flex flex-col items-center rounded-xl border py-2 transition-colors ${active ? "border-[#2A5F3A] bg-[#2A5F3A] text-white shadow-sm" : "bg-card text-primary hover:bg-muted"}`}>
+              <span className="text-[11px] font-bold uppercase tracking-wider opacity-80">{d[0]}</span>
+              <span className="font-display text-base font-bold leading-tight">{dateForDay(d).getDate()}</span>
+              <span className={`mt-0.5 h-1 w-1 rounded-full ${dayCount(d) ? (active ? "bg-white" : "bg-[#2A5F3A]") : "bg-transparent"}`} />
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Mobile: selected day only */}
+      <section className="space-y-2.5 lg:hidden" aria-label={`${DAY_LABEL[selected]} meals`}>
+        <p className="text-xs font-semibold text-muted-foreground">{DAY_LABEL[selected]} · {dayProtein(selected)}g protein{profile.data?.protein_target ? ` / ${profile.data.protein_target}g` : ""}</p>
+        {SLOTS.map((s) => {
+          const id = slots[selected]?.[s];
+          const r = id ? RECIPE_BY_ID[id] : null;
+          return r ? (
+            <div key={s} className="flex items-center gap-3 rounded-[1.25rem] border bg-card p-3 shadow-sm">
+              <Link to="/prep-app/recipes/$id" params={{ id: r.id }} className="shrink-0"><img src={r.image} alt="" className="h-16 w-16 rounded-xl object-cover" /></Link>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{s}</p>
+                <Link to="/prep-app/recipes/$id" params={{ id: r.id }} className="line-clamp-2 text-sm font-semibold leading-snug text-primary">{r.title}</Link>
+                <p className="mt-0.5 text-xs text-muted-foreground">{r.totalMinutes} min · {r.nutrition.calories} kcal</p>
+              </div>
+              <div className="flex shrink-0 flex-col">{mealActions(selected, s)}</div>
+            </div>
+          ) : (
+            <button key={s} onClick={() => setPicker({ day: selected, slot: s })} className="flex w-full items-center gap-3 rounded-[1.25rem] border border-dashed bg-card/60 p-3 text-left text-sm text-muted-foreground hover:border-primary">
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-muted"><Plus className="h-5 w-5" /></span>
+              <span><span className="block text-[11px] font-bold uppercase tracking-wider">{s}</span>Add a meal</span>
+            </button>
+          );
+        })}
+      </section>
+
+      {/* Desktop: 7-column week grid */}
+      <section className="hidden grid-cols-7 gap-2.5 lg:grid" aria-label="Week grid">
         {DAYS.map((d) => (
-          <section key={d} className="rounded-2xl border bg-card p-4">
-            <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="font-display text-lg font-bold text-primary">{DAY_LABEL[d]}</h2>
-              <span className="text-xs font-semibold text-gold">{dayProtein(d)}g protein{profile.data?.protein_target ? ` / ${profile.data.protein_target}g` : ""}</span>
-            </div>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              {SLOTS.map((s) => {
-                const id = slots[d]?.[s];
-                const r = id ? RECIPE_BY_ID[id] : null;
-                return r ? (
-                  <div key={s} className="group flex items-center gap-3 rounded-xl bg-muted/60 p-2">
-                    <Link to="/prep-app/recipes/$id" params={{ id: r.id }}><img src={r.image} alt="" className="h-14 w-14 flex-none rounded-lg object-cover" /></Link>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{s}</p>
-                      <Link to="/prep-app/recipes/$id" params={{ id: r.id }} className="line-clamp-2 text-sm font-semibold leading-snug text-primary">{r.title}</Link>
-                    </div>
-                    <button onClick={() => setPicker({ day: d, slot: s })} className="rounded-full p-1.5 text-primary hover:bg-card" aria-label={`Swap ${s}`} title="Swap"><RefreshCw className="h-4 w-4" /></button>
-                    <button onClick={() => setSlot(d, s, null)} className="rounded-full p-1.5 text-muted-foreground hover:bg-card hover:text-destructive" aria-label={`Remove ${s}`} title="Remove"><X className="h-4 w-4" /></button>
+          <div key={d} className={`space-y-2 rounded-[1.25rem] border p-2 ${d === selected ? "border-[#2A5F3A]/50 bg-card shadow-sm" : "bg-card/60"}`}>
+            <button type="button" onClick={() => setSelected(d)} aria-pressed={d === selected}
+              className={`w-full rounded-xl py-1.5 text-center ${d === selected ? "bg-[#2A5F3A] text-white" : "text-primary hover:bg-muted"}`}>
+              <span className="block text-[11px] font-bold uppercase tracking-wider opacity-80">{d}</span>
+              <span className="block font-display text-base font-bold leading-tight">{dateForDay(d).getDate()}</span>
+            </button>
+            {SLOTS.map((s) => {
+              const id = slots[d]?.[s];
+              const r = id ? RECIPE_BY_ID[id] : null;
+              return r ? (
+                <div key={s} className="overflow-hidden rounded-xl border bg-white">
+                  <Link to="/prep-app/recipes/$id" params={{ id: r.id }}><img src={r.image} alt="" className="h-16 w-full object-cover" /></Link>
+                  <div className="p-2">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{s}</p>
+                    <Link to="/prep-app/recipes/$id" params={{ id: r.id }} className="line-clamp-2 text-xs font-semibold leading-snug text-primary">{r.title}</Link>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">{r.totalMinutes} min · {r.nutrition.calories} kcal</p>
+                    <div className="mt-1 flex justify-end">{mealActions(d, s)}</div>
                   </div>
-                ) : (
-                  <button key={s} onClick={() => setPicker({ day: d, slot: s })} className="flex items-center gap-3 rounded-xl border border-dashed p-2 text-left text-sm text-muted-foreground hover:border-primary">
-                    <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-muted"><Plus className="h-5 w-5" /></span>
-                    <span><span className="block text-[11px] font-bold uppercase tracking-wider">{s}</span>Add</span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+                </div>
+              ) : (
+                <button key={s} onClick={() => setPicker({ day: d, slot: s })} className="flex w-full flex-col items-center gap-1 rounded-xl border border-dashed py-4 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:border-primary">
+                  <Plus className="h-4 w-4" /> {s}
+                </button>
+              );
+            })}
+            <p className="pb-1 text-center text-[11px] font-semibold text-gold">{dayProtein(d)}g protein</p>
+          </div>
         ))}
+      </section>
+
+      {/* Freezer plan + weekly summary */}
+      <div className="mt-5 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <section className="rounded-[1.5rem] bg-[#E9F1E2] p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-2 font-semibold text-[#173D26]"><Snowflake className="h-5 w-5 text-[#2A5F3A]" /> Freezer Plan</h2>
+            <Link to="/prep-app/kitchen" className="text-sm font-semibold text-[#2A5F3A]">View all ›</Link>
+          </div>
+          {freezerItems.length ? (
+            <>
+              <p className="mt-2 font-semibold text-primary">{freezerItems.length} meal{freezerItems.length === 1 ? "" : "s"} to freeze</p>
+              <p className="text-sm text-muted-foreground">{freezerItems.map((x) => x.recipe).join(" · ")}</p>
+              <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
+                {freezerItems.map((x) => {
+                  const r = recipeByTitle.get(x.recipe);
+                  return (
+                    <div key={x.recipe} className="w-28 shrink-0">
+                      {r && <img src={r.image} alt="" className="h-20 w-full rounded-xl object-cover" />}
+                      <p className="mt-1.5 line-clamp-2 text-xs font-semibold leading-snug text-primary">{x.recipe}</p>
+                      <p className="text-[11px] text-muted-foreground">{x.eatBy}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <p className="mt-2 text-sm text-muted-foreground">{weekMeals ? "Nothing needs freezing this week — later-week freezer-friendly meals will show here." : "Plan some meals and your freezer plan will appear here."}</p>
+          )}
+        </section>
+
+        <section className="rounded-[1.5rem] border bg-card p-5">
+          <h2 className="font-semibold text-[#173D26]">Weekly Summary</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{weekMeals} meals planned · 100% vegan</p>
+          <div className="mt-4 flex h-24 items-end gap-2" role="img" aria-label={`Meals per day: ${DAYS.map((d) => `${DAY_LABEL[d]} ${dayCount(d)}`).join(", ")}`}>
+            {DAYS.map((d) => (
+              <div key={d} className="flex flex-1 flex-col items-center gap-1.5" title={`${DAY_LABEL[d]}: ${dayCount(d)} meals · ${dayProtein(d)}g protein`}>
+                <div className={`w-full rounded-t-md ${d === selected ? "bg-[#2A5F3A]" : "bg-[#2A5F3A]/45"}`} style={{ height: `${Math.max(6, (dayCount(d) / SLOTS.length) * 100)}%` }} />
+                <span className="text-[10px] font-bold uppercase text-muted-foreground">{d[0]}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <div className="mt-5 flex flex-col items-center gap-2 lg:flex-row">
+        <button onClick={addMeal} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#2A5F3A] py-3.5 font-bold text-white shadow-sm hover:bg-[#234f30] lg:w-auto lg:px-8">
+          <Plus className="h-5 w-5" /> Add Meal
+        </button>
+        <button onClick={() => runAi("smart")} disabled={aiBusy || save.isPending || profile.isLoading || pantry.isLoading}
+          className="flex items-center gap-1.5 py-1 text-sm font-semibold text-[#2A5F3A] disabled:opacity-60">
+          <Sparkles className="h-4 w-4" /> {aiBusy ? "Building your week…" : "Auto-fill week"}
+        </button>
       </div>
 
       {weekRecipes.length > 0 && <section className="mt-8 border-t border-border pt-6">
-        <h2 className="text-xl font-bold text-primary">This week’s storage & reheating</h2>
-        <p className="mt-2 text-sm text-muted-foreground">Refrigerate within 2 hours at 4°C / 40°F or below. Freeze suitable later-week portions, or cook a fresh batch midweek. Follow the recipe’s shorter storage limit.</p>
-        <div className="mt-4 divide-y divide-border">{weekRecipes.map((r) => <div key={r.id} className="py-3"><Link to="/prep-app/recipes/$id" params={{ id: r.id }} className="font-semibold text-primary">{r.title}</Link><dl className="mt-1 grid gap-2 text-xs sm:grid-cols-3"><div><dt className="font-semibold">Fridge</dt><dd>{r.storage.fridge || "No recipe-specific guidance; prepare fresh."}</dd></div><div><dt className="font-semibold">Freezer</dt><dd>{r.freezer ? r.storage.freezer || "See recipe before freezing." : "Not marked freezer-friendly; prepare a fresh batch."}</dd></div><div><dt className="font-semibold">Reheat</dt><dd>{r.storage.reheat || "Follow the recipe’s serving instructions."}</dd></div></dl></div>)}</div>
+        <h2 className="text-xl font-bold text-primary">This week's storage & reheating</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Refrigerate within 2 hours at 4°C / 40°F or below. Freeze suitable later-week portions, or cook a fresh batch midweek. Follow the recipe's shorter storage limit.</p>
+        <div className="mt-4 divide-y divide-border">{weekRecipes.map((r) => <div key={r.id} className="py-3"><Link to="/prep-app/recipes/$id" params={{ id: r.id }} className="font-semibold text-primary">{r.title}</Link><dl className="mt-1 grid gap-2 text-xs sm:grid-cols-3"><div><dt className="font-semibold">Fridge</dt><dd>{r.storage.fridge || "No recipe-specific guidance; prepare fresh."}</dd></div><div><dt className="font-semibold">Freezer</dt><dd>{r.freezer ? r.storage.freezer || "See recipe before freezing." : "Not marked freezer-friendly; prepare a fresh batch."}</dd></div><div><dt className="font-semibold">Reheat</dt><dd>{r.storage.reheat || "Follow the recipe's serving instructions."}</dd></div></dl></div>)}</div>
       </section>}
       <FridgeSheet slots={slots} servings={profile.data?.servings ?? 1} />
 
