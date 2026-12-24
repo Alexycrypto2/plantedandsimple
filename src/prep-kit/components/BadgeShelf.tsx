@@ -37,13 +37,13 @@ export function BadgeShelf({ input, refresh }: { input: ShelfInput; refresh?: un
       </div>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
         {data.badges.map((b) => (
-          <div key={b.id} title={b.hint} className={`rounded-2xl border p-3 text-center ${b.earned ? "border-gold/60 bg-secondary" : "bg-card"}`}>
-            <div className={`text-3xl ${b.earned ? "" : "opacity-55"}`} aria-hidden>{b.icon}</div>
-            <p className="mt-1 text-xs font-bold leading-tight text-primary">{b.title}</p>
+          <div key={b.id} title={b.hint} aria-label={b.earned ? `${b.title}, earned` : `${b.title}, locked`} className={`rounded-2xl border p-3 text-center ${b.earned ? "border-gold/70 bg-secondary shadow-[0_10px_28px_rgba(42,95,58,.14)] ring-1 ring-gold/40" : "border-[#E3E7E1] bg-[#F4F5F2]"}`}>
+            <div className={`text-3xl ${b.earned ? "" : "opacity-35 grayscale"}`} aria-hidden>{b.icon}</div>
+            <p className={`mt-1 text-xs font-bold leading-tight ${b.earned ? "text-primary" : "text-[#8A968D]"}`}>{b.title}</p>
             {b.earned ? <p className="mt-1 text-[10px] font-semibold text-gold">Earned</p> : (
-              <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-gold" style={{ width: `${(b.progress / b.goal) * 100}%` }} /></div>
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#E1E6DF]"><div className="h-full rounded-full bg-[#A8B8AB]" style={{ width: `${(b.progress / b.goal) * 100}%` }} /></div>
             )}
-            {!b.earned && <p className="mt-1 text-[10px] text-muted-foreground">{b.hint}</p>}
+            {!b.earned && <p className="mt-1 text-[10px] text-[#98A39A]">Locked · {b.hint}</p>}
           </div>
         ))}
       </div>
