@@ -55,7 +55,7 @@ function Prep() {
       </PageHeader>
 
       {/* Summary */}
-      <section className="overflow-hidden rounded-3xl bg-primary text-primary-foreground shadow-sm">
+      <section className="overflow-hidden rounded-[1.75rem] bg-[#2A5F3A] text-primary-foreground shadow-[0_16px_40px_rgba(42,95,58,.25)]">
         <div className="grid grid-cols-2 divide-primary-foreground/15 sm:grid-cols-4 sm:divide-x">
           <Stat icon={Clock} label="Total time" value={fmt(p.stats.totalMinutes)} />
           <Stat icon={Hand} label="Hands-on" value={fmt(p.stats.activeMinutes)} />
@@ -122,6 +122,28 @@ function Prep() {
           ))}
         </ol>
       )}
+
+      {/* Freezer & leftovers */}
+      <section className="rounded-[1.75rem] bg-[#EAF2E4] p-5 shadow-[0_10px_30px_rgba(42,95,58,.08)]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="flex items-center gap-2 font-display text-xl font-bold text-[#173D26]"><Snowflake className="h-5 w-5 text-[#2A5F3A]" /> Freezer &amp; leftovers</p>
+          <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-[#2A5F3A]">{p.storage.filter((s) => s.where === "freezer").length} to freeze · {p.storage.filter((s) => s.where !== "freezer").length} in fridge</span>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {(["freezer", "fridge"] as const).map((where) => (
+            <div key={where} className="rounded-3xl bg-white p-4">
+              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#2A5F3A]">{where === "freezer" ? <Snowflake className="h-4 w-4" /> : <Refrigerator className="h-4 w-4" />} {where === "freezer" ? "Freeze for later" : "Eat first (fridge)"}</p>
+              <ul className="mt-3 space-y-2 text-sm">
+                {p.storage.filter((s) => (where === "freezer") === (s.where === "freezer")).map((s) => (
+                  <li key={s.recipe} className="flex items-start justify-between gap-3"><span className="font-semibold text-[#173D26]">{s.recipe}</span><span className="flex-none text-xs text-muted-foreground">{s.eatBy}</span></li>
+                ))}
+                {!p.storage.some((s) => (where === "freezer") === (s.where === "freezer")) && <li className="text-muted-foreground">Nothing here this week.</li>}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-[#2A5F3A]/80">Label containers with the recipe name and date before chilling or freezing. Follow each recipe's shorter storage limit.</p>
+      </section>
 
       {/* Equipment + storage */}
       <div className="grid gap-4 md:grid-cols-2">
