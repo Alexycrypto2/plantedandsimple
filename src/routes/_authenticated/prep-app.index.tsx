@@ -7,7 +7,7 @@ import { MacroRing } from "@/prep-kit/components/MacroRing";
 import { RecipePicker } from "@/prep-kit/components/RecipePicker";
 import { RECIPE_BY_ID } from "@/prep-kit/data/content";
 import { DAYS, DAY_LABEL, SLOTS, type Day, type PlanSlots, type Slot } from "@/prep-kit/data/types";
-import { planRecipeCounts, buildGrocery, groceryCounts, readCustomGrocery, plural } from "@/prep-kit/lib/grocery";
+import { planRecipeCounts, buildGrocery, groceryCounts, pantryCoverageLabel, readCustomGrocery, plural } from "@/prep-kit/lib/grocery";
 import { estimateGrocery, readBudget } from "@/prep-kit/lib/budget";
 import { RecipeCard } from "@/prep-kit/components/RecipeCard";
 import { PrepImage } from "@/prep-kit/components/PrepImage";
@@ -254,7 +254,7 @@ function Dashboard() {
               </div>
               {estimate > budget && <p className="mt-1.5 text-xs font-semibold text-[#FFC83D]">Over your ${budget.toFixed(0)} budget — the yellow bar is full.</p>}
               <div className="mt-3 flex items-end justify-between gap-3 text-sm">
-                <p className="text-white/85">Groceries<br /><span className="font-semibold text-white">{plural(gCounts.left, "item")} left to buy{gCounts.inPantry ? ` · ${gCounts.inPantry} in pantry` : ""}</span></p>
+                <p className="text-white/85">Groceries<br /><span className="font-semibold text-white">{plural(gCounts.left, "item")} left to buy{gCounts.inPantry ? ` · ${pantryCoverageLabel(gCounts.inPantry, gCounts.pantryStaples)}` : ""}</span></p>
                 <p className="text-right text-white/85">{estimate <= budget
                   ? <><span className="font-semibold text-white">${(budget - estimate).toFixed(2)}</span> under budget</>
                   : <><span className="font-semibold text-white">${(estimate - budget).toFixed(2)}</span> over budget</>}</p>
