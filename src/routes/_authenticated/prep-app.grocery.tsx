@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Check, Archive, Share2, Copy, ShoppingBasket, Printer, Plus, X, Leaf } from "lucide-react";
 import { Empty } from "@/prep-kit/components/AppShell";
 import { AISLES, buildGrocery, inPantry, groceryCounts, pantryCoverageLabel, plural, CUSTOM_GROCERY_KEY, type CustomGroceryItem } from "@/prep-kit/lib/grocery";
-import { estimateGrocery, readBudget, saveBudget } from "@/prep-kit/lib/budget";
+import { estimateGrocery, readBudget, saveBudget, suggestedBudget } from "@/prep-kit/lib/budget";
 import { useCurrentPlan, usePantry, usePantryMutations, useSavePlan } from "@/prep-kit/lib/data";
 
 export const Route = createFileRoute("/_authenticated/prep-app/grocery")({
@@ -40,7 +40,7 @@ function Grocery() {
   const save = useSavePlan();
   const [shopping, setShopping] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [budget, setBudget] = useState<number>(() => { const b: unknown = readBudget(); return typeof b === "number" && b > 0 ? b : 85; });
+  const [budget, setBudget] = useState<number | null>(() => readBudget());
   const [custom, setCustom] = useState<CustomItem[]>(() => { try { const v = JSON.parse(localStorage.getItem(CUSTOM_GROCERY_KEY) ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } });
   const [draft, setDraft] = useState("");
   useEffect(() => { try { localStorage.setItem(CUSTOM_GROCERY_KEY, JSON.stringify(custom)); } catch { /* ignore */ } }, [custom]);
@@ -86,7 +86,8 @@ function Grocery() {
   const visible = items.filter((i) => !shopping || !inPantry(i, pantryNames));
   const counts = groceryCounts(items, pantryNames, checked, custom);
   const { left, categories } = counts;
-  const pct = budget ? Math.min(100, (estimate / budget) * 100) : 0;
+  const suggested = suggestedBudget(estimate);
+  const pct = Math.min(100, (estimate / (budget ?? suggested)) * 100);
 
   return (
     <div>
@@ -103,13 +104,14 @@ function Grocery() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="flex items-center gap-2 text-sm font-bold text-[#173D26]"><ShoppingBasket className="h-4 w-4 text-[#2A5F3A]" /> Budget Estimate</p>
-            <p className="mt-2 font-display text-4xl font-bold text-[#173D26]">${estimate.toFixed(2)} <span className="text-sm font-normal text-[#41584A]">of ${budget.toFixed(2)}</span></p>
+            <p className="mt-2 font-display text-4xl font-bold text-[#173D26]">${estimate.toFixed(2)} <span className="text-sm font-normal text-[#41584A]">{budget ? `of $${budget.toFixed(2)} budget` : "estimated this week"}</span></p>
             <p className="mt-1 text-xs text-[#41584A]">Rough US estimate for items not in your pantry. Your store price will differ.</p>
           </div>
           <div className="flex flex-col items-start gap-3 sm:items-end">
             <label className="text-xs font-semibold text-[#41584A]">Budget $
-              <input type="number" min={10} step={5} value={budget} onChange={(e) => { const v = Number(e.target.value) || 85; setBudget(v); saveBudget(v); }} className="ml-2 w-24 rounded-full border border-[#2A5F3A]/25 bg-[#FAF6EE] px-3 py-2 text-sm font-bold text-[#173D26] outline-none focus:border-[#2A5F3A]" />
+              <input type="number" min={10} step={5} value={budget ?? ""} placeholder={String(suggested)} onChange={(e) => { const v = Number(e.target.value); if (v > 0) { setBudget(v); saveBudget(v); } else setBudget(null); }} className="ml-2 w-24 rounded-full border border-[#2A5F3A]/25 bg-[#FAF6EE] px-3 py-2 text-sm font-bold text-[#173D26] outline-none focus:border-[#2A5F3A]" />
             </label>
+            {!budget && <button type="button" onClick={() => { setBudget(suggested); saveBudget(suggested); }} className="rounded-full bg-[#2A5F3A] px-4 py-2 text-xs font-bold text-white">Set your weekly budget · use suggested ${suggested}</button>}
             <div className="flex gap-2 text-center">
               <span className="rounded-2xl bg-[#EAF2E4] px-3 py-2"><span className="block font-display text-lg font-bold leading-none text-[#173D26]">{left}</span><span className="text-[10px] font-bold uppercase tracking-wide text-[#41584A]">left to buy</span></span>
               <span className="rounded-2xl bg-[#FAF6EE] px-3 py-2"><span className="block font-display text-lg font-bold leading-none text-[#173D26]">{counts.inPantry}</span><span className="text-[10px] font-bold uppercase tracking-wide text-[#41584A]">covered by pantry</span></span>
@@ -117,10 +119,10 @@ function Grocery() {
             </div>
           </div>
         </div>
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#EAF2E4]"><div className={`h-full rounded-full transition-all ${estimate > budget ? "bg-[#C0392B]" : "bg-[#2A5F3A]"}`} style={{ width: `${pct}%` }} /></div>
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#EAF2E4]"><div className={`h-full rounded-full transition-all ${budget && estimate > budget ? "bg-[#C0392B]" : "bg-[#2A5F3A]"}`} style={{ width: `${pct}%` }} /></div>
         <div className="mt-2 flex justify-between text-xs font-semibold text-[#41584A]">
           <span>${estimate.toFixed(2)} spent</span>
-          <span>{estimate <= budget ? `$${(budget - estimate).toFixed(2)} left` : `$${(estimate - budget).toFixed(2)} over budget`}</span>
+          <span>{!budget ? `No budget set yet · suggested $${suggested}` : estimate <= budget ? `$${(budget - estimate).toFixed(2)} left` : `$${(estimate - budget).toFixed(2)} over budget`}</span>
         </div>
         <div className="mt-4 flex flex-wrap gap-2 print:hidden">
           <button onClick={() => setShopping(!shopping)} className={`rounded-full px-4 py-2.5 text-sm font-bold ${shopping ? "bg-[#2A5F3A] text-white" : "border border-[#2A5F3A]/30 bg-white text-[#2A5F3A]"}`}>{shopping ? "Exit grocery mode" : "Grocery mode"}</button>

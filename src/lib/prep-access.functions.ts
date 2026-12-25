@@ -35,29 +35,39 @@ function emailOf(claims: any): string | null {
   return e ? String(e).trim().toLowerCase() : null;
 }
 
+/** Shared entitlement check for every prep server function.
+ *  Exact lowercase email match (no ilike wildcards) and live purchases only,
+ *  so test/sandbox records never grant access. */
+export async function resolvePrepAccess(context: any, recordSeen = false): Promise<{ allowed: boolean; email: string | null }> {
+  const email = emailOf(context.claims);
+  const roles = await rolesOf(context.supabase, context.userId);
+  const isAdmin = roles.includes("boss") || roles.includes("admin");
+  if (!email) return { allowed: isAdmin, email: null };
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const [{ data: member }, { data: purchase }] = await Promise.all([
+    supabaseAdmin.from("prep_members").select("id,status").eq("email", email).maybeSingle(),
+    supabaseAdmin.from("prep_purchases").select("id").eq("email", email).eq("environment", "live").limit(1).maybeSingle(),
+  ]);
+  const allowed = decidePrepAccess({
+    isAdmin,
+    memberStatus: (member?.status as "active" | "revoked" | undefined) ?? null,
+    hasPurchase: !!purchase,
+  });
+  if (recordSeen && allowed && !isAdmin) {
+    if (member) await supabaseAdmin.from("prep_members").update({ last_seen_at: new Date().toISOString() }).eq("id", member.id);
+    else await supabaseAdmin.from("prep_members").insert({ email, status: "active", source: "purchase", last_seen_at: new Date().toISOString() });
+  }
+  return { allowed, email };
+}
+
+export async function requirePrepAccess(context: any): Promise<void> {
+  const { allowed } = await resolvePrepAccess(context);
+  if (!allowed) throw new Error("Forbidden");
+}
+
 export const getPrepAccess = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const email = emailOf(context.claims);
-    const roles = await rolesOf(context.supabase, context.userId);
-    const isAdmin = roles.includes("boss") || roles.includes("admin");
-    if (!email) return { allowed: isAdmin, email: null as string | null };
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [{ data: member }, { data: purchase }] = await Promise.all([
-      supabaseAdmin.from("prep_members").select("id,status").eq("email", email).maybeSingle(),
-      supabaseAdmin.from("prep_purchases").select("id").ilike("email", email).limit(1).maybeSingle(),
-    ]);
-    const allowed = decidePrepAccess({
-      isAdmin,
-      memberStatus: (member?.status as "active" | "revoked" | undefined) ?? null,
-      hasPurchase: !!purchase,
-    });
-    if (allowed && !isAdmin) {
-      if (member) await supabaseAdmin.from("prep_members").update({ last_seen_at: new Date().toISOString() }).eq("id", member.id);
-      else await supabaseAdmin.from("prep_members").insert({ email, status: "active", source: "purchase", last_seen_at: new Date().toISOString() });
-    }
-    return { allowed, email };
-  });
+  .handler(async ({ context }) => resolvePrepAccess(context, true));
 
 export type PrepMemberRow = {
   email: string;

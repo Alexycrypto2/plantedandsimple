@@ -29,7 +29,9 @@ export function buildFallbackWeek(RECIPES: Recipe[], data: z.infer<typeof Input>
 export const generateAiPlan = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => Input.parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { requirePrepAccess } = await import("@/lib/prep-access.functions");
+    await requirePrepAccess(context);
     const { resolveGeminiKey, GEMINI_OPENAI_URL, DEFAULT_GEMINI_TEXT_MODEL } = await import("@/lib/ai/gateway.server");
     const { loadPrepLibrary } = await import("@/lib/prep-library.server");
     const lib = await loadPrepLibrary().catch(() => null);

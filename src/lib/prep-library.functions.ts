@@ -14,7 +14,9 @@ const slugify = (s: string) =>
 /** Members: active cookbooks + recipes for the planner. */
 export const getPrepLibrary = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async () => {
+  .handler(async ({ context }) => {
+    const { requirePrepAccess } = await import("./prep-access.functions");
+    await requirePrepAccess(context);
     const { loadPrepLibrary } = await import("./prep-library.server");
     return loadPrepLibrary();
   });

@@ -8,7 +8,7 @@ import { RecipePicker } from "@/prep-kit/components/RecipePicker";
 import { RECIPE_BY_ID } from "@/prep-kit/data/content";
 import { DAYS, DAY_LABEL, SLOTS, type Day, type PlanSlots, type Slot } from "@/prep-kit/data/types";
 import { planRecipeCounts, buildGrocery, groceryCounts, pantryCoverageLabel, readCustomGrocery, plural } from "@/prep-kit/lib/grocery";
-import { estimateGrocery, readBudget } from "@/prep-kit/lib/budget";
+import { estimateGrocery, readBudget, suggestedBudget } from "@/prep-kit/lib/budget";
 import { PrepImage } from "@/prep-kit/components/PrepImage";
 import { Empty, PrepSkeleton } from "@/prep-kit/components/AppShell";
 import { buildPrepPlan } from "@/prep-kit/lib/prep";
@@ -74,7 +74,8 @@ function Dashboard() {
   const pantryNames = (pantry.data ?? []).map((p) => p.name);
   const gCounts = groceryCounts(grocery, pantryNames, new Set(plan.data?.grocery_checked ?? []), readCustomGrocery());
   const estimate = asMoney(estimateGrocery(grocery, pantryNames));
-  const budget = asMoney(readBudget()) || 85;
+  const budget = readBudget();
+  const suggested = suggestedBudget(estimate);
   const protein = (k: Slot) => (dayMeals[k] ? RECIPE_BY_ID[dayMeals[k]!]?.nutrition.protein ?? 0 : 0);
   const plannedProtein = SLOTS.reduce((s, k) => s + protein(k), 0);
   const plannedKcal = SLOTS.reduce((s, k) => s + (dayMeals[k] ? RECIPE_BY_ID[dayMeals[k]!]?.nutrition.calories ?? 0 : 0), 0);
@@ -218,23 +219,25 @@ function Dashboard() {
               </p>
               <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
                 <p className="font-display text-4xl">${estimate.toFixed(2)}<span className="text-base text-white/75"> / week</span></p>
-                <p className="text-sm text-white/80">of ${budget.toFixed(2)} budget</p>
+                <p className="text-sm text-white/80">{budget ? `of $${budget.toFixed(2)} budget` : "no budget set yet"}</p>
               </div>
-              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-black/25" role="progressbar" aria-valuenow={Math.round(estimate)} aria-valuemax={Math.round(budget)} aria-label="Budget estimate against weekly budget">
-                <div className={`h-full rounded-full transition-all ${estimate > budget ? "bg-[#FFC83D]" : "bg-white"}`} style={{ width: `${Math.min(100, budget ? (estimate / budget) * 100 : 0)}%` }} />
+              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-black/25" role="progressbar" aria-valuenow={Math.round(estimate)} aria-valuemax={Math.round(budget ?? suggested)} aria-label="Budget estimate against weekly budget">
+                <div className={`h-full rounded-full transition-all ${budget && estimate > budget ? "bg-[#FFC83D]" : "bg-white"}`} style={{ width: `${Math.min(100, (estimate / (budget ?? suggested)) * 100)}%` }} />
               </div>
-              {estimate > budget && <p className="mt-1.5 text-xs font-semibold text-[#FFC83D]">Over your ${budget.toFixed(0)} budget — the yellow bar is full.</p>}
+              {budget && estimate > budget ? <p className="mt-1.5 text-xs font-semibold text-[#FFC83D]">Over your ${budget.toFixed(0)} budget — the yellow bar is full.</p> : !budget ? <p className="mt-1.5 text-xs font-semibold text-white/85">Set your weekly budget to track this. A realistic start for this week: ${suggested}.</p> : null}
               <div className="mt-3 flex items-end justify-between gap-3 text-sm">
                 <p className="text-white/85">Groceries<br /><span className="font-semibold text-white">{plural(gCounts.left, "item")} left to buy{gCounts.inPantry ? ` · ${pantryCoverageLabel(gCounts.inPantry, gCounts.pantryStaples)}` : ""}</span></p>
-                <p className="text-right text-white/85">{estimate <= budget
-                  ? <><span className="font-semibold text-white">${(budget - estimate).toFixed(2)}</span> under budget</>
-                  : <><span className="font-semibold text-white">${(estimate - budget).toFixed(2)}</span> over budget</>}</p>
+                <p className="text-right text-white/85">{!budget
+                  ? <><span className="font-semibold text-white">Set budget</span><br />suggested ${suggested}</>
+                  : estimate <= budget
+                    ? <><span className="font-semibold text-white">${(budget - estimate).toFixed(2)}</span> under budget</>
+                    : <><span className="font-semibold text-white">${(estimate - budget).toFixed(2)}</span> over budget</>}</p>
               </div>
               <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/20 pt-4 text-sm">
                 <p className="text-white/85">Per meal<br /><span className="font-display text-xl font-bold text-white">{meals ? `$${(estimate / meals).toFixed(2)}` : "—"}</span></p>
-                <p className="text-white/85">Budget per meal<br /><span className="font-display text-xl font-bold text-white">{meals ? `$${(budget / meals).toFixed(2)}` : "—"}</span></p>
+                <p className="text-white/85">{budget ? "Budget per meal" : "Suggested per meal"}<br /><span className="font-display text-xl font-bold text-white">{meals ? `$${((budget ?? suggested) / meals).toFixed(2)}` : "—"}</span></p>
               </div>
-              <Link to="/prep-app/grocery" className="mt-4 block rounded-full bg-white py-2.5 text-center text-sm font-bold text-[#2A5F3A] hover:bg-white/90">View breakdown</Link>
+              <Link to="/prep-app/grocery" className="mt-4 block rounded-full bg-white py-2.5 text-center text-sm font-bold text-[#2A5F3A] hover:bg-white/90">{budget ? "View breakdown" : "Set your weekly budget"}</Link>
             </section>
 
             <section className="order-1 w-full rounded-[1.5rem] border bg-card p-5 lg:order-2">

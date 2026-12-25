@@ -5,7 +5,7 @@ import { useCurrentPlan, useFavorites, usePantry, useProfile, useUser } from "@/
 import { BadgeShelf } from "@/prep-kit/components/BadgeShelf";
 import { planRecipeCounts, buildGrocery } from "@/prep-kit/lib/grocery";
 import { buildPrepPlan } from "@/prep-kit/lib/prep";
-import { estimateGrocery, readBudget } from "@/prep-kit/lib/budget";
+import { estimateGrocery, readBudget, suggestedBudget } from "@/prep-kit/lib/budget";
 import { DAYS, SLOTS } from "@/prep-kit/data/types";
 import { ProfileForm, GOALS } from "./prep-app.onboarding";
 
@@ -51,8 +51,7 @@ function ProfilePage() {
   const goal = GOALS.find((g) => g.v === p?.goal);
   const rawEstimate: unknown = estimateGrocery(groceryItems, (pantry.data ?? []).map((x) => x.name));
   const estimate = typeof rawEstimate === "number" ? rawEstimate : Number((rawEstimate as { total?: number; estimate?: number } | null)?.total ?? (rawEstimate as { estimate?: number } | null)?.estimate ?? 0);
-  const rawBudget: unknown = readBudget();
-  const budget = typeof rawBudget === "number" && rawBudget > 0 ? rawBudget : 85;
+const budget = readBudget();
   const dietary = [...(p?.allergies ?? []), ...(p?.dislikes ?? [])].filter(Boolean);
   const perDay = DAYS.map((d) => SLOTS.filter((s) => slots[d]?.[s]).length);
   const mainMeals = DAYS.reduce((n, d) => n + (["breakfast", "lunch", "dinner"] as const).filter((s) => slots[d]?.[s]).length, 0);
@@ -140,7 +139,7 @@ function ProfilePage() {
 
         {/* Settings rows */}
         <nav className="divide-y divide-[#2A5F3A]/8 overflow-hidden rounded-3xl border border-[#2A5F3A]/10 bg-white shadow-[0_10px_30px_rgba(42,95,58,.06)]" aria-label="Profile options">
-          <Link to="/prep-app/grocery" className="block bg-[#EAF2E4]/70 hover:bg-[#EAF2E4]"><Row icon={Wallet} title="Budget & Spending" sub={`$${estimate.toFixed(2)} estimate · $${budget.toFixed(0)} budget / week`} /></Link>
+          <Link to="/prep-app/grocery" className="block bg-[#EAF2E4]/70 hover:bg-[#EAF2E4]"><Row icon={Wallet} title="Budget & Spending" sub={budget ? `$${estimate.toFixed(2)} estimate · $${budget.toFixed(0)} budget / week` : `$${estimate.toFixed(2)} estimate · set your weekly budget (suggested $${suggestedBudget(estimate)})`} /></Link>
           <div>
             <Row icon={Bell} title="Notifications" sub={notify ? "On" : "Off"} right={
               <button role="switch" aria-checked={notify} aria-label="Notifications" onClick={() => { const v = !notify; setNotify(v); try { localStorage.setItem(NOTIFY_KEY, v ? "1" : "0"); } catch { /* ignore */ } }} className={`relative h-7 w-12 flex-none rounded-full transition-colors ${notify ? "bg-[#2A5F3A]" : "bg-[#C9D6C9]"}`}>

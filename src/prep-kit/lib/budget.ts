@@ -23,14 +23,22 @@ export function estimateGrocery(items: GroceryItem[], pantryNames: string[]): nu
 }
 
 const BUDGET_KEY = "prep-weekly-budget";
-export const DEFAULT_BUDGET = 85;
 
-export function readBudget(): number {
+/** The budget the user set themselves, or null if they have not set one yet.
+ *  No budget set means no over/under warning — never judge a first week
+ *  against an invented default. Saved budgets are returned untouched. */
+export function readBudget(): number | null {
   try {
-    return Number(localStorage.getItem(BUDGET_KEY)) || DEFAULT_BUDGET;
+    const v = Number(localStorage.getItem(BUDGET_KEY));
+    return v > 0 ? v : null;
   } catch {
-    return DEFAULT_BUDGET;
+    return null;
   }
+}
+
+/** Realistic starting suggestion from the user's own estimate, rounded up to $10. */
+export function suggestedBudget(estimate: number): number {
+  return Math.max(50, Math.ceil(estimate / 10) * 10);
 }
 
 export function saveBudget(v: number): void {
