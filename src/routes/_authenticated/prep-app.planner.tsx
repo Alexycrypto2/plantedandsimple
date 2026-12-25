@@ -15,7 +15,7 @@ import { buildSmartWeek } from "@/prep-kit/lib/smart-week";
 import { buildPrepPlan } from "@/prep-kit/lib/prep";
 import { RECIPES } from "@/prep-kit/data/recipes";
 import { PrepImage } from "@/prep-kit/components/PrepImage";
-import { plural } from "@/prep-kit/lib/grocery";
+import { buildGrocery, groceryCounts, plural, readCustomGrocery } from "@/prep-kit/lib/grocery";
 
 export const Route = createFileRoute("/_authenticated/prep-app/planner")({
   head: () => ({ meta: [{ title: "Weekly planner — Planted & Simple" }, { name: "description", content: "Plan breakfast, lunch, dinner and snacks for the week." }, { property: "og:title", content: "Weekly planner — Planted & Simple" }, { property: "og:description", content: "Plan your plant-based week." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -96,7 +96,11 @@ function Planner() {
   const dayCount = (d: Day) => SLOTS.filter((s) => slots[d]?.[s]).length;
   const weekMeals = DAYS.reduce((n, d) => n + dayCount(d), 0);
   const weekRecipes = [...new Set(DAYS.flatMap((d) => SLOTS.map((s) => slots[d]?.[s]).filter((id): id is string => Boolean(id))))].map((id) => RECIPE_BY_ID[id]).filter(Boolean);
-  const storage = plan.data ? buildPrepPlan(slots, Number(profile.data?.servings ?? 1) || 1).storage : [];
+  const prepPlan = plan.data ? buildPrepPlan(slots, Number(profile.data?.servings ?? 1) || 1) : null;
+  const storage = prepPlan?.storage ?? [];
+  const groceryLeft = plan.data ? groceryCounts(buildGrocery(slots), (pantry.data ?? []).map((x) => x.name), new Set(plan.data.grocery_checked ?? []), readCustomGrocery()).left : 0;
+  const prepMins = prepPlan?.stats.totalMinutes ?? 0;
+  const prepTime = prepMins >= 60 ? `${Math.floor(prepMins / 60)}h ${prepMins % 60 ? `${prepMins % 60}m` : ""}`.trim() : `${prepMins}m`;
   const freezerItems = storage.filter((x) => x.where === "freezer");
   const recipeByTitle = new Map(weekRecipes.map((r) => [r.title, r]));
 
@@ -258,16 +262,19 @@ function Planner() {
         <section className="rounded-[1.5rem] border bg-card p-5">
           <h2 className="font-semibold text-[#173D26]">Weekly Summary</h2>
           <p className="mt-1 text-sm text-muted-foreground">{plural(weekMeals, "meal")} planned · 100% vegan</p>
-          <div className="mt-4 flex h-32 items-end gap-2 border-b border-[#2A5F3A]/15 pb-1" role="img" aria-label={`Meals per day: ${DAYS.map((d) => `${DAY_LABEL[d]} ${dayCount(d)}`).join(", ")}`}>
-            {DAYS.map((d) => (
-              <div key={d} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5" title={`${DAY_LABEL[d]}: ${plural(dayCount(d), "meal")} · ${dayProtein(d)}g protein`}>
-                <span className="text-[11px] font-bold text-[#2A5F3A]">{dayCount(d)}</span>
-                <div className={`w-full max-w-9 rounded-t-md ${d === selected ? "bg-[#2A5F3A]" : "bg-[#7FA98C]"}`} style={{ height: `${Math.max(8, (dayCount(d) / SLOTS.length) * 76)}px` }} />
-                <span className="text-[10px] font-bold uppercase text-muted-foreground">{d[0]}</span>
+          <div className="mt-4 grid grid-cols-2 gap-2.5">
+            {[
+              { value: String(weekMeals), label: "Meals planned" },
+              { value: String(freezerItems.length), label: freezerItems.length === 1 ? "Freezer meal" : "Freezer meals" },
+              { value: String(groceryLeft), label: "Grocery items left" },
+              { value: prepMins ? prepTime : "—", label: "Total prep time" },
+            ].map((t) => (
+              <div key={t.label} className="rounded-2xl bg-[#FAF6EE] px-3.5 py-3">
+                <p className="font-display text-2xl font-extrabold leading-none text-[#173D26]">{t.value}</p>
+                <p className="mt-1.5 text-xs font-semibold text-[#41584A]">{t.label}</p>
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">Bars show meals planned each day, out of {SLOTS.length}.</p>
           <Link to="/prep-app/grocery" className="mt-3 block rounded-full border border-[#2A5F3A]/30 py-2.5 text-center text-sm font-bold text-[#2A5F3A] hover:bg-[#EAF2E4]">View grocery list</Link>
         </section>
       </div>

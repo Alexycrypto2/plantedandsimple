@@ -7,6 +7,7 @@ import { planRecipeCounts, buildGrocery } from "@/prep-kit/lib/grocery";
 import { buildPrepPlan } from "@/prep-kit/lib/prep";
 import { estimateGrocery, readBudget, suggestedBudget } from "@/prep-kit/lib/budget";
 import { DAYS, SLOTS } from "@/prep-kit/data/types";
+import { RECIPE_BY_ID } from "@/prep-kit/data/content";
 import { ProfileForm, GOALS } from "./prep-app.onboarding";
 
 export const Route = createFileRoute("/_authenticated/prep-app/profile")({
@@ -53,9 +54,12 @@ function ProfilePage() {
   const estimate = typeof rawEstimate === "number" ? rawEstimate : Number((rawEstimate as { total?: number; estimate?: number } | null)?.total ?? (rawEstimate as { estimate?: number } | null)?.estimate ?? 0);
 const budget = readBudget();
   const dietary = [...(p?.allergies ?? []), ...(p?.dislikes ?? [])].filter(Boolean);
-  const perDay = DAYS.map((d) => SLOTS.filter((s) => slots[d]?.[s]).length);
+  const proteinPerDay = DAYS.map((d) => SLOTS.reduce((sum, slot) => { const id = slots[d]?.[slot]; return sum + (id ? RECIPE_BY_ID[id]?.nutrition.protein ?? 0 : 0); }, 0));
+  const proteinTarget = p?.protein_target ?? 100;
+  const avgProtein = Math.round(proteinPerDay.reduce((a, b) => a + b, 0) / DAYS.length);
+  const chartMax = Math.max(proteinTarget, ...proteinPerDay) * 1.15 || 1;
   const mainMeals = DAYS.reduce((n, d) => n + (["breakfast", "lunch", "dinner"] as const).filter((s) => slots[d]?.[s]).length, 0);
-  const goalPct = Math.min(100, Math.round((mainMeals / 21) * 100));
+  const goalPct = Math.min(100, Math.round((avgProtein / proteinTarget) * 100));
   const ring = 2 * Math.PI * 30;
   const [notify, setNotify] = useState<boolean>(() => { try { return localStorage.getItem(NOTIFY_KEY) !== "0"; } catch { return true; } });
   const [shared, setShared] = useState(false);
@@ -109,20 +113,23 @@ const budget = readBudget();
 
           {/* My Week */}
           <section className="rounded-3xl border border-[#2A5F3A]/10 bg-white p-5 shadow-[0_10px_30px_rgba(42,95,58,.06)]">
-            <p className="text-sm font-bold text-[#173D26]">My Week</p>
+            <p className="text-sm font-bold text-[#173D26]">My Week · Protein planned</p>
             <div className="mt-4 flex items-end gap-4">
-              <div className="flex flex-1 items-end justify-between gap-2">
-                {perDay.map((n, i) => (
-                  <div key={DAYS[i]} className="flex flex-1 flex-col items-center gap-1.5">
-                    <span className="text-[10px] font-bold text-[#2A5F3A]">{n || ""}</span>
+              <div className="relative flex flex-1 items-end justify-between gap-2" role="img" aria-label={`Protein planned per day: ${DAYS.map((d, i) => `${d} ${proteinPerDay[i]} grams`).join(", ")}. Target ${proteinTarget} grams.`}>
+                <div className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-dashed border-[#E07B2A]/70" style={{ bottom: `${24 + (proteinTarget / chartMax) * 96}px` }}>
+                  <span className="absolute -top-4 right-0 text-[9px] font-bold text-[#E07B2A]">{proteinTarget}g target</span>
+                </div>
+                {proteinPerDay.map((n, i) => (
+                  <div key={DAYS[i]} className="flex flex-1 flex-col items-center gap-1.5" title={`${DAYS[i]}: ${n}g protein planned`}>
+                    <span className="text-[10px] font-bold text-[#2A5F3A]">{n ? `${n}g` : ""}</span>
                     <div className="flex h-24 w-full max-w-7 items-end overflow-hidden rounded-t-lg bg-[#EAF2E4]">
-                      <div className="w-full rounded-t-lg bg-[#2A5F3A] transition-all" style={{ height: `${(n / SLOTS.length) * 100}%` }} />
+                      <div className={`w-full rounded-t-lg transition-all ${n >= proteinTarget ? "bg-[#2A5F3A]" : "bg-[#7FA98C]"}`} style={{ height: `${Math.max(n ? 4 : 0, (n / chartMax) * 100)}%` }} />
                     </div>
                     <span className="text-[11px] font-semibold uppercase text-[#41584A]">{DAYS[i][0]}</span>
                   </div>
                 ))}
               </div>
-              <div className="relative h-20 w-20 flex-none" aria-label={`${goalPct}% of your 21 main-meal week goal`}>
+              <div className="relative h-20 w-20 flex-none" aria-label={`${goalPct}% of your daily protein target on average`}>
                 <svg viewBox="0 0 72 72" className="h-20 w-20 -rotate-90">
                   <circle cx="36" cy="36" r="30" fill="none" stroke="#EAF2E4" strokeWidth="7" />
                   <circle cx="36" cy="36" r="30" fill="none" stroke="#2A5F3A" strokeWidth="7" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring - (ring * goalPct) / 100} />
@@ -133,7 +140,7 @@ const budget = readBudget();
                 </span>
               </div>
             </div>
-            <p className="mt-3 text-xs text-[#41584A]">{mainMeals} of 21 main meals planned this week{planned > mainMeals ? `, plus ${planned - mainMeals} snack${planned - mainMeals === 1 ? "" : "s"}` : ""}.</p>
+            <p className="mt-3 text-xs text-[#41584A]">Average {avgProtein}g protein planned per day · {mainMeals} of 21 main meals{planned > mainMeals ? `, plus ${planned - mainMeals} snack${planned - mainMeals === 1 ? "" : "s"}` : ""}.</p>
           </section>
         </div>
 
