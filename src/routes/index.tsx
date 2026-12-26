@@ -58,7 +58,19 @@ export const Route = createFileRoute("/")({
     ] as const);
     return {
       sections: home.sections.length ? home.sections : FALLBACK_SECTIONS,
-      settings: home.settings,
+      settings: {
+        ...home.settings,
+        why_choose: home.settings?.why_choose
+          ? {
+              ...home.settings.why_choose,
+              items: (home.settings.why_choose.items ?? []).map((it: any) =>
+                /cooked, photographed|tested, not guessed/i.test(`${it.title} ${it.body}`)
+                  ? { ...it, title: "Checked, Not Guessed", body: "Every recipe is checked for clear amounts, sensible steps and realistic timings before it reaches you." }
+                  : it,
+              ),
+            }
+          : home.settings?.why_choose,
+      },
       products: products.length ? products : FALLBACK_PRODUCTS,
       collections,
       recipes: recipes.length ? recipes : FALLBACK_RECIPES,
