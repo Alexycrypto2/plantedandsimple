@@ -12,13 +12,13 @@ import { loadCreemEmbed, getCreemSession, forgetCreemSession, warmCreemCheckout,
 import { Button } from '@/components/ui/button';
 import { LockKeyhole } from 'lucide-react';
 
-const checkoutCatalog = queryOptions({ queryKey: ['checkout-catalog'], queryFn: () => listPublishedProducts({ data: {} }) });
+const checkoutCatalog = queryOptions({ queryKey: ['checkout-catalog'], queryFn: () => listPublishedProducts({ data: {} }), staleTime: 5 * 60 * 1000 });
 
 type Search = { price?: string; slug?: string; ref?: string };
 
 export const Route = createFileRoute("/checkout")({
-  // Catalog only refines displayed prices; never block checkout on it.
-  loader: ({ context }) => { void context.queryClient.prefetchQuery(checkoutCatalog); },
+  // Catalog only refines displayed prices; it loads after the payment box
+  // is ready so it never competes with session creation on slow phones.
   validateSearch: (search: Record<string, unknown>): Search => ({
     price: typeof search.price === "string" ? search.price : undefined,
     slug: typeof search.slug === "string" ? search.slug : undefined,
@@ -43,27 +43,26 @@ type Phase = "loading" | "ready" | "error";
 
 function CheckoutPage() {
   const { price, slug, ref } = Route.useSearch();
-  const { data: catalog } = useQuery(checkoutCatalog);
   const base = PACKAGES.find(p => p.priceId === price || p.slug === slug);
   const [selected, setSelected] = useState<PackageId[]>(base ? [base.id] : []);
   const [recovery, setRecovery] = useState(false);
   const [recoveryOpen, setRecoveryOpen] = useState(false);
   const recoveryShown = useRef(false);
+  const navigate = useNavigate();
+  const [phase, setPhase] = useState<Phase>("loading");
+  const { data: catalog } = useQuery({ ...checkoutCatalog, enabled: phase === 'ready' });
   // Known live amounts render instantly; catalog values override when loaded.
   const prices: Partial<Record<PackageId, number>> = { cookbook: 999, prep: 2700, kit: 499 };
   for (const p of PACKAGES) { const row = catalog?.find(row => row.slug === p.slug); if (row) prices[p.id] = row.price_cents; }
-  const navigate = useNavigate();
-  const [phase, setPhase] = useState<Phase>("loading");
   const [message, setMessage] = useState<string>("");
   const [attempt, setAttempt] = useState(0);
   const [updating, setUpdating] = useState(false);
   const everReady = useRef(false);
   const opened = useRef(false);
 
-  // Warm the all-three bundle session immediately (in parallel with the
-  // first checkout), not only after idle — "Get all three" was the slow
-  // path because its session only started on click.
-  useEffect(() => { warmCreemCheckout(['cookbook', 'prep', 'kit'], { ref }); }, [ref]);
+  // Do not warm extra sessions while the first payment box is opening:
+  // parallel session creation competed with it on phones. The bundle is
+  // warmed on intent (touch/hover) and again once the first box is ready.
 
   useEffect(() => {
     const leaving = (event: MouseEvent) => {
@@ -82,8 +81,9 @@ function CheckoutPage() {
     if (everReady.current) setUpdating(true);
     else setPhase("loading");
     setMessage("");
-    // Debounce rapid selection toggles; first load runs immediately.
-    const delay = everReady.current ? 200 : 0;
+    // No artificial toggle delay: warmed/cached sessions mount at once,
+    // and the cancelled flag below drops stale mounts on rapid toggles.
+    const delay = 0;
     const timer = window.setTimeout(() => { void run(); }, delay);
 
     async function run() {
@@ -123,8 +123,9 @@ function CheckoutPage() {
                   // switching mounts instantly instead of waiting on the API.
                   const idle = (window as any).requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 600));
                   idle(() => {
-                    warmCreemCheckout(['cookbook', 'prep', 'kit'], { ref });
-                    for (const pkg of PACKAGES) warmCreemCheckout([pkg.id], { ref });
+                    // Warm only the likely upsell, not every selection:
+                    // extra parallel sessions slow the box in use.
+                    if (selected.length < 3) warmCreemCheckout(['cookbook', 'prep', 'kit'], { ref, recovery });
                   });
                 },
                 onComplete: (detail: any) => {
