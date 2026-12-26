@@ -587,7 +587,12 @@ function BlogsSection({ section, posts }: { section: HomepageSection; posts: Pub
   );
 }
 
-function WhyChoose({ section, items }: { section: HomepageSection; items: Array<{ icon: string; title: string; body: string }> }) {
+function WhyChoose({ section, items: rawItems }: { section: HomepageSection; items: Array<{ icon: string; title: string; body: string }> }) {
+  const items = rawItems.map((it) =>
+    /cooked, photographed|tested, not guessed/i.test(`${it.title} ${it.body}`)
+      ? { ...it, title: "Checked, Not Guessed", body: "Every recipe is checked for clear amounts, sensible steps and realistic timings before it reaches you." }
+      : it,
+  );
   if (!items.length) return null;
   return (
     <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6 md:py-24">
