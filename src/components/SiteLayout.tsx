@@ -125,7 +125,7 @@ export function SiteFooter() {
                 "Practical plant-based recipes and digital meal-planning guides for busy home cooks."}
             </p>
             <p className="mt-4 max-w-sm text-xs leading-relaxed text-cream/55">
-              Some recipes, text and food images are AI-assisted or illustrative and may not show the exact finished dish. Nutrition values are estimates.
+              Food images are illustrative and may not show the exact finished dish. Nutrition values are estimates.
             </p>
             {footer?.socials?.length ? (
               <div className="mt-6 flex gap-5 text-[10px] font-bold uppercase tracking-[0.22em]">

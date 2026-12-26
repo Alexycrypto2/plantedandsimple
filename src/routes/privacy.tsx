@@ -9,7 +9,7 @@ export const Route = createFileRoute("/privacy")({
 
 function PrivacyPage() {
   return (
-    <LegalShell title="Privacy Notice" updated="Updated December 21, 2026">
+    <LegalShell title="Privacy Notice" updated="Updated December 26, 2026">
       <p>
         This Privacy Notice describes how <strong>Plantedandsimple</strong>{" "}
         ("we", "us", "our") collects, uses, shares, and protects personal data
@@ -88,7 +88,7 @@ function PrivacyPage() {
         <li><strong>Cloudflare</strong> — website hosting, content delivery and security.</li>
         <li><strong>Supabase</strong> — database, file storage and account authentication.</li>
         <li><strong>Brevo</strong> — transactional email, free-guide delivery and mailing-list management.</li>
-        <li><strong>Google</strong> — Google Analytics measurement and optional Google sign-in.</li>
+        <li><strong>Google</strong> — Google Analytics measurement, optional Google sign-in and, if advertising is shown on the site, Google AdSense advertising.</li>
         <li><strong>Pinterest</strong> — Pinterest Tag measurement of page views, signups and purchases referred from Pinterest.</li>
         <li><strong>AI service providers</strong> — tools used to create or edit some recipes, articles, copy and images. Customer payment details are not sent to these providers.</li>
         <li>
@@ -134,13 +134,37 @@ function PrivacyPage() {
         personal data against unauthorised access, loss, or alteration.
       </p>
 
-      <h2>8. Cookies</h2>
+      <h2>8. Cookies and advertising</h2>
       <p>
         We use necessary storage for checkout, downloads and sign-in. We also
         use Google Analytics, the Pinterest Tag and our own site analytics to
         understand page views, signups and purchases. Those tools may set
-        cookies or similar identifiers. You can block or delete cookies in
-        your browser, although some site features may then work less well.
+        cookies or similar identifiers.
+      </p>
+      <p>
+        If advertising is shown on this site, third-party vendors, including
+        Google, use cookies to serve ads based on your previous visits to
+        this website or other websites. Google&apos;s use of advertising
+        cookies enables it and its partners to serve ads to you based on
+        your visit to this site and other sites on the internet. Other
+        third-party vendors or ad networks may also use cookies to serve ads
+        on this site.
+      </p>
+      <p>
+        You can opt out of personalised advertising by visiting{" "}
+        <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>.
+        You can also opt out of some third-party vendors&apos; use of cookies
+        for personalised advertising at{" "}
+        <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>.
+        You can block or delete cookies in your browser, although some site
+        features may then work less well.
+      </p>
+      <p>
+        Where consent is required, including for visitors in the EEA, the UK
+        and Switzerland, advertising and measurement cookies that are not
+        strictly necessary will only be used after you have given consent
+        through the consent choices shown on the site, and you can change
+        those choices at any time.
       </p>
 
       <h2>9. Changes</h2>
