@@ -9,7 +9,6 @@ import { DAYS, DAY_LABEL, SLOTS, type Day, type PlanSlots, type Slot } from "@/p
 import { useCurrentPlan, usePantry, useProfile, useSavePlan } from "@/prep-kit/lib/data";
 import { generateAiPlan } from "@/prep-kit/lib/ai.functions";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
 import { FridgeSheet } from "@/prep-kit/components/FridgeSheet";
 import { buildSmartWeek } from "@/prep-kit/lib/smart-week";
 import { buildPrepPlan } from "@/prep-kit/lib/prep";
@@ -39,7 +38,6 @@ function Planner() {
   const [picker, setPicker] = useState<{ day: Day; slot: Slot } | null>(null);
   const [startOpen, setStartOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
-  const [aiNote, setAiNote] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
   const [aiReason, setAiReason] = useState<string | null>(null);
   const [selected, setSelected] = useState<Day>(DAYS[(new Date().getDay() + 6) % 7]!);
@@ -78,7 +76,7 @@ function Planner() {
       const p = profile.data;
       const preferences = {
         goal: p?.goal ?? undefined, servings: p?.servings, dislikes: p?.dislikes ?? [], allergies: p?.allergies ?? [],
-        proteinTarget, pantry: (pantry.data ?? []).map((x) => x.name), note: [preset, aiNote].filter(Boolean).join(". ") || undefined,
+        proteinTarget, pantry: (pantry.data ?? []).map((x) => x.name), note: preset && preset !== "smart" ? preset : undefined,
       };
       const res = preset === "smart" ? buildSmartWeek(RECIPES, preferences) : await ai({ data: preferences });
       if (!res || !("slots" in res) || !res.slots) { toast.error("Couldn't build a plan — try Cookbook weeks."); return; }
@@ -335,11 +333,8 @@ function Planner() {
                 className="rounded-xl border bg-card px-3 py-2.5 text-left text-sm font-semibold text-primary hover:border-primary disabled:opacity-60">{label}</button>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">Tap a quick pick to build instantly, or describe your week:</p>
-          <Textarea placeholder="Anything for this week? e.g. quick dinners, use up chickpeas" value={aiNote} onChange={(e) => setAiNote(e.target.value)} maxLength={300} />
-          <button onClick={() => runAi()} disabled={aiBusy} className="flex items-center justify-center gap-2 rounded-full bg-primary py-2.5 font-semibold text-primary-foreground disabled:opacity-60">
-            <Sparkles className="h-4 w-4" /> {aiBusy ? "Planning your week…" : "Build my week"}
-          </button>
+          <p className="text-xs text-muted-foreground">Tap a quick pick and we will build the week for you.</p>
+          {aiBusy && <p className="flex items-center justify-center gap-2 rounded-full bg-primary/10 py-2.5 text-sm font-semibold text-primary"><Sparkles className="h-4 w-4" /> Planning your week…</p>}
         </DialogContent>
       </Dialog>
     </div>
