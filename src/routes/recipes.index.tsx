@@ -14,7 +14,7 @@ export const Route = createFileRoute("/recipes/")({
   loader: async (): Promise<{ recipes: Recipe[]; categories: Category[]; hubs: Hub[] }> => {
     const hubsP = getHubs().catch(() => [] as Hub[]);
     const [recipes, categories] = await Promise.allSettled([
-      listPublishedRecipes({ data: { limit: 60 } }), listCategories(),
+      listPublishedRecipes({ data: { limit: 250 } }), listCategories(),
     ]).then(([recipeResult, categoryResult]) => [
       recipeResult.status === "fulfilled" ? recipeResult.value : [],
       categoryResult.status === "fulfilled" ? categoryResult.value : [],
