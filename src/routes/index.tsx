@@ -594,6 +594,20 @@ function BlogsSection({ section, posts }: { section: HomepageSection; posts: Pub
             </Reveal>
           ))}
         </div>
+        <nav aria-label="Popular guides" className="mt-10 flex flex-wrap gap-2">
+          {[
+            ["Veganuary recipes for beginners", "veganuary-recipes-15-easy-vegan-recipes-for-beginners"],
+            ["Vegan tofu recipes", "vegan-tofu-recipes"],
+            ["Vegan lentil recipes", "vegan-lentil-recipes"],
+            ["Cozy vegan soup recipes", "vegan-soup-recipes-12-cozy-high-protein-ideas"],
+            ["Quick weeknight vegan dinners", "quick-vegan-weeknight-dinners-12-easy-recipes"],
+            ["Best vegan meal planning app with grocery list", "best-vegan-meal-planning-app-with-grocery-list"],
+          ].map(([label, slug]) => (
+            <Link key={slug} to="/blog/$slug" params={{ slug }} className="rounded-full border border-forest/25 bg-white px-4 py-2 text-sm font-medium text-forest-deep hover:bg-forest/5">
+              {label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </section>
   );
