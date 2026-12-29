@@ -137,7 +137,7 @@ export const listCollections = createServerFn({ method: "GET" })
 
 export const listPublishedRecipes = createServerFn({ method: "GET" })
   .inputValidator((d?: { limit?: number; category?: string | null }) => ({
-    limit: Math.min(Math.max(Number(d?.limit ?? 24), 1), 60),
+    limit: Math.min(Math.max(Number(d?.limit ?? 24), 1), 250),
     category: d?.category ?? null,
   }))
   .handler(async ({ data }): Promise<Recipe[]> => {
