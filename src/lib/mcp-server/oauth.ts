@@ -55,7 +55,7 @@ export async function pkceS256(verifier: string) {
 export function allowedRedirect(uri: string) {
   try {
     const u = new URL(uri);
-    if (u.protocol === "https:" && ["claude.ai", "claude.com"].includes(u.hostname)) return true;
+    if (u.protocol === "https:" && ["claude.ai", "claude.com", "agent.meta.ai"].includes(u.hostname)) return true;
     if (u.protocol === "http:" && ["localhost", "127.0.0.1"].includes(u.hostname)) return true;
     return false;
   } catch { return false; }
