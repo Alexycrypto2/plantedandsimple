@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { SiteLayout } from "@/components/SiteLayout";
 import { Mail } from "lucide-react";
-import freeBundle from "@/assets/free-cookbook-bundle.jpg";
+import { FreeCookbookCover } from "@/components/FreeCookbookCover";
 import freeCookbookAsset from "@/assets/free-cookbook.pdf.asset.json";
 import { trackEvent } from "@/lib/analytics";
 import { getPublishedProductBySlug } from "@/lib/products.functions";
@@ -35,13 +35,7 @@ function FreeCookbookPage() {
       <main>
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-[0.82fr_1fr] lg:gap-20 lg:py-24">
         <div className="mx-auto max-w-md overflow-hidden rounded-3xl bg-cream-warm shadow-card">
-          <img
-            src={freeBundle}
-            alt="20-Minute Plant Protein Kitchen free cookbook shown on a tablet, phone and printed recipe pages"
-            width={1024}
-            height={1280}
-            className="h-auto w-full"
-          />
+<FreeCookbookCover />
         </div>
         <div>
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.25em] text-sage">

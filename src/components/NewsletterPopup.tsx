@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { subscribeFreeGuide } from "@/lib/free-guide.functions";
 import { getSiteSettings } from "@/lib/library/library.functions";
 import { DEFAULT_POPUP, POPUP_SETTING_KEY, normalizePopup, popupAllowedOn, type PopupConfig } from "@/lib/popup-config";
-import bundle from "@/assets/free-cookbook-bundle.jpg";
+import { FreeCookbookCover } from "@/components/FreeCookbookCover";
 
 const STORAGE_KEY = "planted-newsletter-closed";
 const SUBSCRIBED_KEY = "planted-subscribed";
@@ -162,7 +162,7 @@ export function PopupView({ cfg, onClose, preview }: { cfg: PopupConfig; onClose
     return (
       <div role="dialog" aria-label="Free cookbook" className={`${pos} bottom-3 right-3 z-[80] w-[calc(100%-1.5rem)] max-w-[340px] overflow-hidden rounded-xl border border-forest/10 bg-cream shadow-2xl animate-in slide-in-from-bottom-4`}>
         {close}
-        <img src={bundle} alt="Free cookbook on tablet, phone and printed pages" className="h-24 w-full bg-cream-warm object-contain p-1" />
+        <div className="h-24 w-full overflow-hidden"><FreeCookbookCover compact /></div>
         <div className="p-4">{content}</div>
       </div>
     );
@@ -175,7 +175,7 @@ export function PopupView({ cfg, onClose, preview }: { cfg: PopupConfig; onClose
       <div className={`relative w-full overflow-hidden bg-cream shadow-2xl animate-in slide-in-from-bottom-6 ${drawer ? "max-w-xl rounded-t-2xl" : "max-w-[540px] rounded-xl"} max-h-[85vh] overflow-y-auto ${stacked ? "" : "sm:grid sm:grid-cols-[0.9fr_1fr]"}`}>
         {close}
         {drawer ? <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-forest/20" /> : null}
-        <img src={bundle} alt="Free cookbook on tablet, phone and printed pages" className={stacked ? "h-28 w-full bg-cream-warm object-contain p-1" : "h-28 w-full bg-cream-warm object-contain p-1 sm:h-full sm:min-h-[280px] sm:object-cover sm:p-0"} />
+        <div className={stacked ? "h-28 w-full overflow-hidden" : "h-28 w-full overflow-hidden sm:h-full sm:min-h-[280px]"}><FreeCookbookCover compact /></div>
         <div className="p-4 sm:p-6">{content}</div>
       </div>
     </div>
