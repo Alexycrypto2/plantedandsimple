@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
-import { pageUrl } from "@/lib/seo";
+import { pageUrl, latestDate } from "@/lib/seo";
 import { isDuplicateRecipeSlug } from "@/lib/duplicate-redirects";
 
 const escapeXml = (value: string) => value.replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[c] ?? c);
@@ -20,10 +20,9 @@ interface SitemapRow {
 
 /** Valid ISO date for <lastmod>, or undefined. Never invents a freshness date. */
 function lastmodOf(row: Record<string, unknown>): string | undefined {
-  const raw = row["updated_at"] ?? row["published_at"];
-  if (typeof raw !== "string" || !raw) return undefined;
-  const d = new Date(raw);
-  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+  const updated = typeof row["updated_at"] === "string" ? row["updated_at"] : undefined;
+  const published = typeof row["published_at"] === "string" ? row["published_at"] : undefined;
+  return latestDate(updated, published);
 }
 
 export const Route = createFileRoute("/sitemap.xml")({

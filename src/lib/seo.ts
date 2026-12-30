@@ -20,6 +20,17 @@ export function isUpdatedAfterPublished(published?: string | null, updated?: str
   return !Number.isNaN(p.getTime()) && !Number.isNaN(u.getTime()) && u.toISOString().slice(0, 10) > p.toISOString().slice(0, 10);
 }
 
+/** Latest valid ISO date among the inputs, or undefined. Keeps dateModified/lastmod from predating publication. */
+export function latestDate(...values: Array<string | null | undefined>) {
+  let best: Date | undefined;
+  for (const v of values) {
+    if (!v) continue;
+    const d = new Date(v);
+    if (!Number.isNaN(d.getTime()) && (!best || d > best)) best = d;
+  }
+  return best?.toISOString();
+}
+
 export function plainDescription(value: string) {
   return value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
 }
