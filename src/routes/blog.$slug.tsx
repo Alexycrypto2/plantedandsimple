@@ -1,5 +1,5 @@
 import { CookbookPrice } from "@/components/site/CookbookPrice";
-import { pageHead, pageUrl, plainDescription, jsonLd, breadcrumbs, absoluteImage, formatContentDate, isUpdatedAfterPublished } from "@/lib/seo";
+import { pageHead, pageUrl, plainDescription, jsonLd, breadcrumbs, absoluteImage, formatContentDate, isUpdatedAfterPublished, latestDate } from "@/lib/seo";
 import { createFileRoute, Link, notFound, redirect, useRouter } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
 import { ContentEndFunnel } from "@/components/site/ContentEndFunnel";
@@ -56,7 +56,7 @@ export const Route = createFileRoute("/blog/$slug")({
         "@context": "https://schema.org", "@type": "BlogPosting",
         headline: post.title, description, image,
         datePublished: post.published_at || undefined,
-        dateModified: post.updated_at || post.published_at || undefined,
+        dateModified: latestDate(post.updated_at, post.published_at),
         mainEntityOfPage: pageUrl(path),
         author: { "@type": "Organization", name: "PlantedAndSimple", url: pageUrl("/about") },
         publisher: { "@type": "Organization", name: "PlantedAndSimple", url: pageUrl("/") },
