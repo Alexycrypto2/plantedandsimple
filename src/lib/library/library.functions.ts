@@ -82,12 +82,13 @@ function mapRecipe(r: any, media: Map<string, string>): Recipe {
     status: r.status ?? "draft",
     is_featured: !!r.is_featured,
     published_at: r.published_at ?? null,
+    updated_at: r.updated_at ?? null,
     created_at: r.created_at,
   };
 }
 
 const RECIPE_COLUMNS =
-  "id, slug, title, subtitle, description, hero_image_id, gallery_ids, ingredients, instructions, nutrition, tips, prep_minutes, cook_minutes, total_time_minutes, servings, difficulty, tags, pinterest_description, seo_title, seo_description, status, is_featured, published_at, created_at";
+  "id, slug, title, subtitle, description, hero_image_id, gallery_ids, ingredients, instructions, nutrition, tips, prep_minutes, cook_minutes, total_time_minutes, servings, difficulty, tags, pinterest_description, seo_title, seo_description, status, is_featured, published_at, updated_at, created_at";
 
 /* ------------------------------------------------------------------ homepage */
 

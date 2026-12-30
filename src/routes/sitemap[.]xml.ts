@@ -10,6 +10,20 @@ interface SitemapEntry {
   path: string;
   changefreq?: "weekly" | "monthly";
   priority?: string;
+  lastmod?: string;
+}
+
+interface SitemapRow {
+  slug: string;
+  lastmod?: string;
+}
+
+/** Valid ISO date for <lastmod>, or undefined. Never invents a freshness date. */
+function lastmodOf(row: Record<string, unknown>): string | undefined {
+  const raw = row["updated_at"] ?? row["published_at"];
+  if (typeof raw !== "string" || !raw) return undefined;
+  const d = new Date(raw);
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
 }
 
 export const Route = createFileRoute("/sitemap.xml")({
@@ -29,22 +43,22 @@ export const Route = createFileRoute("/sitemap.xml")({
             return fetch(input, { ...init, headers });
           } },
         });
-        async function slugs(table: string, published: boolean) {
-          const result: string[] = [];
+        async function slugs(table: string, published: boolean, withDates = false): Promise<SitemapRow[]> {
+          const result: SitemapRow[] = [];
           const pageSize = 500;
           for (let offset = 0; ; offset += pageSize) {
-            let query = sb.from(table).select("slug").order("slug").range(offset, offset + pageSize - 1);
+            let query = sb.from(table).select(withDates ? "slug, updated_at, published_at" : "slug").order("slug").range(offset, offset + pageSize - 1);
             if (published) query = query.eq("status", "published");
             const { data, error } = await query;
             if (error) throw new Error(`Sitemap content query failed: ${table} (${error.code})`);
-            const rows = data ?? [];
-            result.push(...rows.map(row => String(row.slug)).filter(Boolean));
+            const rows = (data ?? []) as Array<Record<string, unknown>>;
+            result.push(...rows.filter(row => row.slug).map(row => ({ slug: String(row.slug), lastmod: lastmodOf(row) })));
             if (rows.length < pageSize) break;
           }
           return result;
         }
         const [recipes, posts, products, collections] = await Promise.all([
-          slugs("recipes", true), slugs("blog_posts", true), slugs("products", true), slugs("collections", false),
+          slugs("recipes", true, true), slugs("blog_posts", true, true), slugs("products", true), slugs("collections", false),
         ]);
         const entries: SitemapEntry[] = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
@@ -56,15 +70,15 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/planning-kit", changefreq: "monthly", priority: "0.7" },
           { path: "/about", changefreq: "monthly", priority: "0.5" },
           { path: "/contact", changefreq: "monthly", priority: "0.4" },
-          ...recipes.filter(slug => !isDuplicateRecipeSlug(slug)).map(slug => ({ path: `/recipes/${encodeURIComponent(slug)}`, priority: "0.6" })),
-          ...posts.map(slug => ({ path: `/blog/${encodeURIComponent(slug)}`, priority: "0.8" })),
-          ...products.map(slug => ({ path: `/shop/${encodeURIComponent(slug)}` })),
-          ...collections.map(slug => ({ path: `/collections/${encodeURIComponent(slug)}` })),
+          ...recipes.filter(r => !isDuplicateRecipeSlug(r.slug)).map(r => ({ path: `/recipes/${encodeURIComponent(r.slug)}`, priority: "0.6", lastmod: r.lastmod })),
+          ...posts.map(r => ({ path: `/blog/${encodeURIComponent(r.slug)}`, priority: "0.8", lastmod: r.lastmod })),
+          ...products.map(r => ({ path: `/shop/${encodeURIComponent(r.slug)}` })),
+          ...collections.map(r => ({ path: `/collections/${encodeURIComponent(r.slug)}` })),
         ];
 
         const urls = entries.map(
           (e) =>
-            `  <url>\n    <loc>${escapeXml(pageUrl(e.path))}</loc>${e.changefreq ? `\n    <changefreq>${e.changefreq}</changefreq>` : ""}${e.priority ? `\n    <priority>${e.priority}</priority>` : ""}\n  </url>`,
+            `  <url>\n    <loc>${escapeXml(pageUrl(e.path))}</loc>${e.lastmod ? `\n    <lastmod>${escapeXml(e.lastmod)}</lastmod>` : ""}${e.changefreq ? `\n    <changefreq>${e.changefreq}</changefreq>` : ""}${e.priority ? `\n    <priority>${e.priority}</priority>` : ""}\n  </url>`,
         );
 
         const xml = [

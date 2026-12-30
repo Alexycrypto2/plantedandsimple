@@ -50,6 +50,7 @@ export function recipeJsonLd(r: Recipe, url: string, image?: string, siteUrl = "
     name: r.title, description: r.description, image: image ? [image] : undefined, url,
     author: brand, publisher: brand,
     datePublished: r.published_at || undefined,
+    dateModified: r.updated_at || r.published_at || undefined,
     recipeYield: r.servings ? `${String(r.servings).replace(/\s*servings?$/i, "")} servings` : undefined,
     prepTime: r.prep_minutes ? `PT${r.prep_minutes}M` : undefined,
     cookTime: r.cook_minutes ? `PT${r.cook_minutes}M` : undefined,

@@ -69,6 +69,7 @@ export type Recipe = {
   status: "draft" | "published";
   is_featured: boolean;
   published_at: string | null;
+  updated_at?: string | null;
   created_at?: string;
   categories?: Array<{ id: string; slug: string; name: string }>;
 };

@@ -6,6 +6,20 @@ export function pageUrl(path: string) {
   return `${SITE_URL}${path.replace(/\/+$/, "")}`;
 }
 
+/** Human-readable content date, e.g. December 29, 2026. Empty for missing/invalid dates. */
+export function formatContentDate(value?: string | null) {
+  if (!value) return "";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+}
+
+/** True only when the update is on a later UTC day than publication, so same-day edits do not churn the visible date. */
+export function isUpdatedAfterPublished(published?: string | null, updated?: string | null) {
+  if (!published || !updated) return false;
+  const p = new Date(published), u = new Date(updated);
+  return !Number.isNaN(p.getTime()) && !Number.isNaN(u.getTime()) && u.toISOString().slice(0, 10) > p.toISOString().slice(0, 10);
+}
+
 export function plainDescription(value: string) {
   return value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
 }

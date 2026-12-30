@@ -17,6 +17,7 @@ export type PublicPost = {
   seo_title: string | null;
   seo_description: string | null;
   published_at: string | null;
+  updated_at?: string | null;
 };
 
 export type AdminPost = PublicPost & {
@@ -60,11 +61,12 @@ function mapPublic(r: any): PublicPost {
     seo_title: r.seo_title,
     seo_description: r.seo_description,
     published_at: r.published_at,
+    updated_at: r.updated_at ?? null,
   };
 }
 
 const publicSelect =
-  "id, slug, title, excerpt, content, featured_image_url, category, tags, seo_title, seo_description, published_at";
+  "id, slug, title, excerpt, content, featured_image_url, category, tags, seo_title, seo_description, published_at, updated_at";
 
 export const listPublishedPosts = createServerFn({ method: "GET" }).handler(
   async (): Promise<PublicPost[]> => {
