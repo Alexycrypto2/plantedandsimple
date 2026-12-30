@@ -1,5 +1,5 @@
 import { CookbookPrice } from "@/components/site/CookbookPrice";
-import { pageHead, pageUrl, plainDescription, jsonLd, breadcrumbs, absoluteImage } from "@/lib/seo";
+import { pageHead, pageUrl, plainDescription, jsonLd, breadcrumbs, absoluteImage, formatContentDate, isUpdatedAfterPublished } from "@/lib/seo";
 import { createFileRoute, Link, notFound, redirect, useRouter } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
 import { ContentEndFunnel } from "@/components/site/ContentEndFunnel";
@@ -56,6 +56,7 @@ export const Route = createFileRoute("/blog/$slug")({
         "@context": "https://schema.org", "@type": "BlogPosting",
         headline: post.title, description, image,
         datePublished: post.published_at || undefined,
+        dateModified: post.updated_at || post.published_at || undefined,
         mainEntityOfPage: pageUrl(path),
         author: { "@type": "Organization", name: "PlantedAndSimple", url: pageUrl("/about") },
         publisher: { "@type": "Organization", name: "PlantedAndSimple", url: pageUrl("/") },
@@ -98,7 +99,8 @@ function PostPage() {
         <h1 className="mt-2 font-display text-[1.75rem] italic leading-[1.15] text-forest-deep sm:mt-3 sm:text-4xl md:text-5xl">{post.title}</h1>
         <p className="mt-2 text-xs text-charcoal/55 sm:mt-3">
           By the PlantedAndSimple Kitchen
-          {post.published_at ? <> · {new Date(post.published_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</> : null}
+          {post.published_at ? <> · Published <time dateTime={post.published_at}>{formatContentDate(post.published_at)}</time></> : null}
+          {isUpdatedAfterPublished(post.published_at, post.updated_at) ? <> · Updated <time dateTime={post.updated_at ?? undefined}>{formatContentDate(post.updated_at)}</time></> : null}
           {" · "}{minutes} min read
         </p>
         <ShareBar title={post.title} image={post.featured_image_url} />
