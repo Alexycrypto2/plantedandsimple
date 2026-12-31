@@ -199,12 +199,12 @@ function PrepSalesPage() {
     });
   };
 
-  const BuyButton = ({ label, cta, className = "" }: { label: string; cta: string; className?: string }) => (
+  const BuyButton = ({ label, cta, className = "", light = false }: { label: string; cta: string; className?: string; light?: boolean }) => (
     <button
       type="button"
       onClick={() => onBuy(cta)}
       {...creemWarmHandlers(["prep"], { ref: getStoredAffiliateRef() ?? undefined })}
-      className={`inline-flex min-h-12 items-center justify-center rounded-full bg-forest px-8 py-3 text-sm font-bold uppercase tracking-[0.16em] text-cream shadow-lg transition hover:-translate-y-0.5 hover:bg-forest-deep ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center rounded-full px-8 py-3 text-sm font-bold uppercase tracking-[0.16em] shadow-lg transition hover:-translate-y-0.5 ${light ? "bg-[#FAF6EE] text-[#173F2C] ring-1 ring-[#E9D8A6]/70 hover:bg-[#E9D8A6] hover:text-[#173F2C]" : "bg-forest text-cream hover:bg-forest-deep"} ${className}`}
     >
       {label}
     </button>
@@ -448,13 +448,15 @@ function PrepSalesPage() {
         <section className="px-6 py-16 sm:py-24">
           <div className="mx-auto max-w-5xl overflow-hidden rounded-[2rem] border border-forest/15 bg-white shadow-[var(--shadow-card)]">
             <div className="grid md:grid-cols-[0.9fr_1.1fr]">
-              <div className="bg-cream-warm/70 p-8 sm:p-10">
+              <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden bg-[#F3EEDF] p-8 sm:p-10">
+                <div aria-hidden="true" className="absolute inset-x-10 top-8 h-full rounded-t-[170px] bg-[#2A5F3A]/10" />
                 <img
                   src={prepSystemCover}
                   alt="The Plant-Based Meal Prep & Kitchen System"
                   loading="lazy"
-                  className="w-full max-w-[220px] rounded-2xl shadow-xl ring-1 ring-forest/10"
+                  className="relative w-full max-w-[360px] rounded-2xl object-cover shadow-[0_28px_70px_rgba(23,63,44,.28)] ring-1 ring-forest/15"
                 />
+                <span className="absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#173F2C] px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#E9D8A6] shadow-lg">App + planner + grocery list</span>
               </div>
               <div className="p-8 sm:p-10">
                 <h2 className="font-display text-3xl italic text-forest-deep sm:text-4xl">
@@ -495,7 +497,7 @@ function PrepSalesPage() {
               days and we'll refund every cent — no questions, no forms, no
               hard feelings.
             </p>
-            <BuyButton label="Start your 60 days — $27" cta="guarantee" className="mt-8 bg-cream text-forest hover:bg-sage-soft hover:text-forest-deep" />
+            <BuyButton label="Start your 60 days — $27" cta="guarantee" light className="mt-8" />
             <p className="mt-5 text-sm text-cream/80">
               Already bought it?{" "}
               <a href="/auth?next=/prep-app" className="font-semibold underline">Sign in to open your Meal Prep System</a>
