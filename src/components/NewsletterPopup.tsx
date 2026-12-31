@@ -1,4 +1,5 @@
 import { trackLeadConversion } from "@/lib/ad-events";
+import { FREE_MOCKUP_IMAGE } from "@/lib/free-mockup-image";
 import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Check, X } from "lucide-react";
@@ -152,7 +153,7 @@ export function PopupView({ cfg, onClose, preview }: { cfg: PopupConfig; onClose
   );
 
   const coverPanel = (
-    <img src="/assets/free-cookbook-bundle-CMUmhS86.jpg" alt="12 High-Protein Plant Meals in 20 Minutes — free cookbook mockup" className="h-full max-h-56 w-full object-cover object-top sm:max-h-none" loading="lazy" />
+    <img src={FREE_MOCKUP_IMAGE} alt="12 High-Protein Plant Meals in 20 Minutes — free cookbook mockup" className="h-full max-h-56 w-full object-cover object-top sm:max-h-none" loading="lazy" />
   );
 
   const close = (

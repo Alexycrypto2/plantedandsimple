@@ -1,4 +1,5 @@
 import { pageHead } from "@/lib/seo";
+import { FREE_MOCKUP_IMAGE } from "@/lib/free-mockup-image";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -34,7 +35,7 @@ function FreeCookbookPage() {
       <main>
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-[0.82fr_1fr] lg:gap-20 lg:py-24">
         <div className="mx-auto max-w-md overflow-hidden rounded-3xl bg-cream-warm shadow-card">
-<img src="/assets/free-cookbook-bundle-CMUmhS86.jpg" alt="12 High-Protein Plant Meals in 20 Minutes — free cookbook mockup on phone and tablet" className="h-full w-full object-cover" loading="eager" />
+<img src={FREE_MOCKUP_IMAGE} alt="12 High-Protein Plant Meals in 20 Minutes — free cookbook mockup on phone and tablet" className="h-full w-full object-cover" loading="eager" />
         </div>
         <div>
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.25em] text-sage">
