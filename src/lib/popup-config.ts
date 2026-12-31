@@ -27,7 +27,7 @@ export const DEFAULT_POPUP: PopupConfig = {
   eyebrow: "Free 12-recipe guide",
   headline: "20-minute plant protein, beautifully simple.",
   body: "Fast, high-protein plant-based meals for real weeknights.",
-  perks: ["12 recipes, 20g+ protein", "Instant PDF download"],
+  perks: ["12 high-protein recipes", "Instant PDF download"],
   button: "Send my free cookbook",
   note: "Instant download · Unsubscribe anytime",
   delaySeconds: 12,

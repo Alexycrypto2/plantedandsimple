@@ -159,7 +159,7 @@ const FAQ = [
 ];
 
 function HighProteinGuide() {
-  const pills = [["Whole-Food Fuel", "No powders needed"], ["20–30 Min", "Weeknight speed"], ["20g–42g Protein", "Per serving"]];
+  const pills = [["Whole-Food Fuel", "No powders needed"], ["20–30 Min", "Weeknight speed"], ["High-Protein", "Beans, lentils & tofu"]];
   const chips: { label: string; slug?: string }[] = [
     { label: "Harissa Chickpea Power Bowl", slug: "harissa-chickpea-power-bowl" },
     { label: "Creamy Red Lentil Dahl", slug: "creamy-red-lentil-dahl" },
