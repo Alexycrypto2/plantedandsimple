@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { subscribeFreeGuide } from "@/lib/free-guide.functions";
 import { getSiteSettings } from "@/lib/library/library.functions";
 import { DEFAULT_POPUP, POPUP_SETTING_KEY, normalizePopup, popupAllowedOn, type PopupConfig } from "@/lib/popup-config";
-import { FreeCookbookCover } from "@/components/FreeCookbookCover";
 
 const STORAGE_KEY = "planted-newsletter-closed";
 const SUBSCRIBED_KEY = "planted-subscribed";
@@ -135,10 +134,10 @@ export function PopupView({ cfg, onClose, preview }: { cfg: PopupConfig; onClose
   const content = (
     <>
       <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-sage">{cfg.eyebrow}</p>
-      <h2 className={`mt-1.5 font-display italic leading-tight text-forest-deep ${compact ? "text-xl" : "text-xl sm:text-[1.7rem]"}`}>{cfg.headline}</h2>
+      <h2 className={`mt-1.5 font-display italic leading-tight text-forest-deep ${compact ? "text-xl" : "text-[1.45rem] sm:text-[1.7rem]"}`}>{cfg.headline}</h2>
       {cfg.body && !compact ? <p className="mt-2 text-sm leading-relaxed text-charcoal/70">{cfg.body}</p> : null}
       {cfg.perks.length && !compact ? (
-        <ul className="mt-3 space-y-1">
+        <ul className="mt-3 grid grid-cols-1 gap-1 min-[420px]:grid-cols-2">
           {cfg.perks.map((p) => <li key={p} className="flex items-center gap-2 text-xs font-medium text-charcoal/80"><Check className="h-3.5 w-3.5 text-forest" />{p}</li>)}
         </ul>
       ) : null}
@@ -152,6 +151,24 @@ export function PopupView({ cfg, onClose, preview }: { cfg: PopupConfig; onClose
     </>
   );
 
+  const coverPanel = (
+    <div className="flex h-full w-full flex-col justify-center bg-forest-deep px-5 py-5 text-cream sm:px-6">
+      <div className="flex items-center gap-3">
+        <span className="block h-11 w-11 shrink-0 overflow-hidden rounded-full ring-2 ring-cream/40">
+          <img src="/__l5e/assets-v1/b137bf5e-fbeb-4e86-950d-b92107a8e556/plantedandsimple-logo.png" alt="PlantedAndSimple logo" className="h-full w-full scale-[2.4] object-cover object-[50%_36%]" loading="lazy" />
+        </span>
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/70">PlantedAndSimple<br />Free starter cookbook</p>
+      </div>
+      <p className="mt-4 font-display text-[1.65rem] italic leading-[1.05]">12 High-Protein Plant Meals in 20 Minutes</p>
+      <ul className="mt-4 hidden space-y-1.5 text-[13px] text-cream/85 sm:block">
+        <li>· Crispy Tempeh Caesar Wraps</li>
+        <li>· Red Lentil Coconut Dal</li>
+        <li>· Creamy Sun-Dried Tomato Bean Pasta</li>
+      </ul>
+      <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-cream/60">12 recipes · 20 minutes · Free PDF</p>
+    </div>
+  );
+
   const close = (
     <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label="Close" className="absolute right-2 top-2 z-10 h-8 w-8 rounded-full bg-cream/90 text-charcoal hover:bg-cream-warm">
       <X className="h-4 w-4" />
@@ -162,7 +179,7 @@ export function PopupView({ cfg, onClose, preview }: { cfg: PopupConfig; onClose
     return (
       <div role="dialog" aria-label="Free cookbook" className={`${pos} bottom-3 right-3 z-[80] w-[calc(100%-1.5rem)] max-w-[340px] overflow-hidden rounded-xl border border-forest/10 bg-cream shadow-2xl animate-in slide-in-from-bottom-4`}>
         {close}
-        <div className="h-24 w-full overflow-hidden"><FreeCookbookCover compact /></div>
+        <div className="w-full overflow-hidden">{coverPanel}</div>
         <div className="p-4">{content}</div>
       </div>
     );
@@ -175,7 +192,7 @@ export function PopupView({ cfg, onClose, preview }: { cfg: PopupConfig; onClose
       <div className={`relative w-full overflow-hidden bg-cream shadow-2xl animate-in slide-in-from-bottom-6 ${drawer ? "max-w-xl rounded-t-2xl" : "max-w-[540px] rounded-xl"} max-h-[85vh] overflow-y-auto ${stacked ? "" : "sm:grid sm:grid-cols-[0.9fr_1fr]"}`}>
         {close}
         {drawer ? <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-forest/20" /> : null}
-        <div className={stacked ? "h-28 w-full overflow-hidden" : "h-28 w-full overflow-hidden sm:h-full sm:min-h-[280px]"}><FreeCookbookCover compact /></div>
+        <div className={stacked ? "w-full overflow-hidden" : "w-full overflow-hidden sm:h-full sm:min-h-[320px]"}>{coverPanel}</div>
         <div className="p-4 sm:p-6">{content}</div>
       </div>
     </div>

@@ -25,11 +25,11 @@ export const DEFAULT_POPUP: PopupConfig = {
   template: "split",
   pages: "recipes_blog",
   eyebrow: "Free 12-recipe guide",
-  headline: "20-minute plant protein, beautifully simple.",
-  body: "Fast, high-protein plant-based meals for real weeknights.",
-  perks: ["12 high-protein recipes", "Instant PDF download"],
-  button: "Send my free cookbook",
-  note: "Instant download · Unsubscribe anytime",
+  headline: "12 high-protein vegan dinners, ready in 20 minutes",
+  body: "The free 20-Minute Plant Protein Kitchen guide — tofu, tempeh, beans and lentils, no powders, no complicated steps.",
+  perks: ["12 recipes with photos", "5-day starter plan inside", "No protein powders", "Instant PDF, free"],
+  button: "Send my free guide",
+  note: "Free · Instant download · Unsubscribe anytime",
   delaySeconds: 12,
   scrollPercent: 50,
   exitIntent: true,
@@ -45,6 +45,9 @@ const str = (v: unknown, d: string, max = 200) => (typeof v === "string" ? v.sli
 export function normalizePopup(raw: unknown): PopupConfig {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const d = DEFAULT_POPUP;
+  const oldCopy = r.headline === "20-minute plant protein, beautifully simple."
+    || (Array.isArray(r.perks) && r.perks.some((p) => typeof p === "string" && /\d+g/.test(p)));
+  if (oldCopy) { r.eyebrow = d.eyebrow; r.headline = d.headline; r.body = d.body; r.perks = d.perks; r.button = d.button; r.note = d.note; }
   return {
     enabled: typeof r.enabled === "boolean" ? r.enabled : d.enabled,
     template: (["split", "drawer", "corner"] as const).includes(r.template as PopupTemplate) ? (r.template as PopupTemplate) : d.template,
