@@ -61,6 +61,13 @@ const INSIDE = [
   { icon: "📱", title: "Works on every device", body: "Phone, tablet, or computer — in the kitchen, the store, or on the couch." },
 ];
 
+const MODES = [
+  { icon: "🫘", title: "Budget Vegan", body: "Beans, lentils and chickpeas, one grocery list, the lowest-cost week. Shop once and use what you bought." },
+  { icon: "💪", title: "High-Protein Vegan", body: "Tofu, tempeh and edamame at the centre of the week, so filling dinners are planned, not guessed." },
+  { icon: "🌱", title: "Beginner / Veganuary", body: "Simple, familiar ingredients for your first seven days. No strange products, no daily thinking." },
+  { icon: "👨‍👩‍👧", title: "Family Vegan", body: "Bigger portions and family-friendly dinners, with leftovers built in for lunch tomorrow." },
+];
+
 const FAQ = [
   {
     q: "Is this a subscription?",
@@ -398,6 +405,35 @@ function PrepSalesPage() {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* Four vegan modes */}
+        <section className="bg-[#FAF6EE] px-6 py-16 sm:py-24">
+          <div className="mx-auto max-w-7xl">
+            <p className="text-center font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-sage">
+              One system, four ways to plan
+            </p>
+            <h2 className="mt-3 text-center font-display text-4xl italic text-forest-deep sm:text-5xl">
+              Pick the week that fits your life.
+            </h2>
+            <p className="mx-auto mt-4 max-w-2xl text-center text-base leading-relaxed text-charcoal/70">
+              Vegan only, on purpose. Choose a starting week below, then swap
+              any meal in the planner — your grocery list updates with you.
+            </p>
+            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {MODES.map((mode) => (
+                <div key={mode.title} className="rounded-2xl border border-forest/10 bg-white p-6 shadow-[var(--shadow-soft)]">
+                  <span className="text-2xl" aria-hidden="true">{mode.icon}</span>
+                  <h3 className="mt-3 font-display text-lg italic text-forest-deep">{mode.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-charcoal/65">{mode.body}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mx-auto mt-10 max-w-2xl text-center text-base font-semibold leading-relaxed text-[#2A5F3A]">
+              Pay once: $27. Not a $5/month subscription that keeps charging
+              you every month for weekly planning and a grocery list.
+            </p>
           </div>
         </section>
 
