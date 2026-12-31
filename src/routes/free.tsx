@@ -13,15 +13,15 @@ export const Route = createFileRoute("/free")({
 });
 
 // Details below are taken directly from the free guide PDF.
-const PILLS = ["12 recipes", "Ready in ~20 min", "Up to 29g protein", "No protein powders", "5-day starter plan"];
+const PILLS = ["12 recipes", "Ready in ~20 min", "High-protein dinners", "No protein powders", "5-day starter plan"];
 
 const PREVIEWS = [
-  { n: "04", chapter: "Lunch", name: "Crispy Tempeh Caesar Wraps", protein: 29 },
-  { n: "05", chapter: "Lunch", name: "Peanut Sesame Tofu Noodle Bowl", protein: 28 },
-  { n: "09", chapter: "Dinner", name: "Miso Ginger Tofu Stir-Fry", protein: 27 },
-  { n: "10", chapter: "Dinner", name: "Creamy Sun-Dried Tomato Bean Pasta", protein: 26 },
-  { n: "03", chapter: "Breakfast", name: "Green Protein Smoothie Bowl", protein: 24 },
-  { n: "07", chapter: "Dinner", name: "Red Lentil Coconut Dal", protein: 21 },
+  { n: "04", chapter: "Lunch", name: "Crispy Tempeh Caesar Wraps", anchor: "Tempeh" },
+  { n: "05", chapter: "Lunch", name: "Peanut Sesame Tofu Noodle Bowl", anchor: "Tofu" },
+  { n: "09", chapter: "Dinner", name: "Miso Ginger Tofu Stir-Fry", anchor: "Tofu" },
+  { n: "10", chapter: "Dinner", name: "Creamy Sun-Dried Tomato Bean Pasta", anchor: "Beans" },
+  { n: "03", chapter: "Breakfast", name: "Green Protein Smoothie Bowl", anchor: "Greens & seeds" },
+  { n: "07", chapter: "Dinner", name: "Red Lentil Coconut Dal", anchor: "Lentils" },
 ];
 
 const INSIDE = [
@@ -117,13 +117,13 @@ function FreePage() {
                   <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-sage">Recipe {r.n} · {r.chapter}</p>
                   <h3 className="mt-2 font-display text-lg leading-tight text-forest-deep md:text-xl">{r.name}</h3>
                 </div>
-                <p className="mt-4 font-display text-2xl italic text-forest">
-                  {r.protein}g <span className="font-sans text-[10px] font-bold uppercase not-italic tracking-[0.2em] text-charcoal/60">protein</span>
+                <p className="mt-4 font-display text-xl italic text-forest">
+                  {r.anchor} <span className="font-sans text-[10px] font-bold uppercase not-italic tracking-[0.2em] text-charcoal/60">protein anchor</span>
                 </p>
               </article>
             ))}
           </div>
-          <p className="mt-4 text-xs text-charcoal/55">Protein figures are per serving, as listed in the guide.</p>
+          <p className="mt-4 text-xs text-charcoal/55">Every recipe is built around a whole-food protein anchor — no powders needed.</p>
         </div>
       </section>
 
