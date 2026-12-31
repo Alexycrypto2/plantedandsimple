@@ -3,7 +3,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Home, BookOpen, CalendarDays, ShoppingBasket, ChefHat, Archive, Lightbulb, User, LogOut, Leaf, Bell, Sprout, Heart } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useCurrentPlan, useProfile, useUser } from "@/prep-kit/lib/data";
+import { useCurrentPlan, useFavorites, useProfile, useUser } from "@/prep-kit/lib/data";
+import { BadgeWatcher } from "@/prep-kit/components/BadgeShelf";
+import { buildGrocery, groceryCounts } from "@/prep-kit/lib/grocery";
+import { buildPrepPlan } from "@/prep-kit/lib/prep";
 import { DAYS, SLOTS } from "@/prep-kit/data/types";
 
 const MAIN_NAV = [
@@ -59,6 +62,18 @@ export function AppShell({ children }: { children: ReactNode }) {
     ? DAYS.reduce((n, d) => n + SLOTS.filter((s) => plan.data!.slots[d]?.[s]).length, 0)
     : 0;
   const goalPct = Math.min(100, Math.round((planned / 28) * 100));
+  const favs = useFavorites();
+  const badgeInput = (() => {
+    const slots = plan.data?.slots ?? {};
+    const grocery = plan.data ? buildGrocery(slots) : [];
+    const prepTasks = plan.data ? buildPrepPlan(slots, 1).tasks.length : 0;
+    return {
+      plannedMeals: planned,
+      prepComplete: prepTasks > 0 && (plan.data?.prep_done.length ?? 0) >= prepTasks,
+      groceryComplete: grocery.length > 0 && groceryCounts(grocery, [], new Set(plan.data?.grocery_checked ?? [])).left === 0,
+      favourites: favs.data?.size ?? 0,
+    };
+  })();
 
   async function signOut() {
     await qc.cancelQueries();
@@ -78,12 +93,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         .prep-shell main input,.prep-shell main select,.prep-shell main textarea{background:#fff;color:#1E2B22;border-radius:999px;border-color:rgba(42,95,58,.14);box-shadow:0 4px 16px rgba(42,95,58,.05)}
         .prep-shell main button{transition:transform .15s ease,opacity .15s ease}
         .prep-shell main button:active{transform:scale(.98)}
-        .prep-shell .eyebrow{color:#2A5F3A;letter-spacing:.14em}
+        .prep-shell .eyebrow{color:#A98A4F;letter-spacing:.18em;text-transform:uppercase}
+        .prep-shell main input[type=range]{accent-color:#2A5F3A}
+        .prep-shell main ::selection{background:#EAF2E4}
+        .prep-shell .gold{color:#A98A4F}
         @media print{.prep-shell{background:#fff}}
       `}</style>
 
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-y-auto bg-[#2A5F3A] p-5 text-white md:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-y-auto bg-gradient-to-b from-[#2A5F3A] to-[#173D26] p-5 text-white md:flex">
         <Link to="/prep-app" className="mb-8"><Logo light /></Link>
         <nav className="flex flex-col gap-1" aria-label="Main">
           {MAIN_NAV.map((n) => (
@@ -92,7 +110,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               to={n.to}
               preload="viewport"
               aria-current={isActive(n.to) ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-sm transition-colors ${isActive(n.to) ? "bg-white font-bold text-[#173D26] shadow" : "font-medium text-white/85 hover:bg-white/10"}`}
+              className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-sm transition-colors ${isActive(n.to) ? "bg-white font-bold text-[#173D26] shadow ring-1 ring-[#C9A86A]" : "font-medium text-white/85 hover:bg-white/10"}`}
             >
               <n.icon className="h-4 w-4 flex-none" /> {n.label}
             </Link>
@@ -117,9 +135,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mt-auto pt-6">
           <div className="rounded-[1.25rem] bg-[#EAF2E4] p-4 text-[#173D26]">
             <p className="flex items-center gap-1.5 text-[13px] font-bold"><Sprout className="h-4 w-4 text-[#2A5F3A]" /> Weekly Goal</p>
-            <p className="mt-1 text-xs text-[#41584A]">{planned} of 28 meals planned</p>
-            <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-[#2A5F3A]/15" role="progressbar" aria-valuenow={planned} aria-valuemin={0} aria-valuemax={28} aria-label="Meals planned this week">
-              <div className="h-full rounded-full bg-[#2A5F3A] transition-all" style={{ width: `${goalPct}%` }} />
+            <div className="mt-2 flex items-center gap-3">
+              <span className="relative grid h-14 w-14 flex-none place-items-center" role="progressbar" aria-valuenow={planned} aria-valuemin={0} aria-valuemax={28} aria-label="Meals planned this week">
+                <svg viewBox="0 0 56 56" className="h-14 w-14 -rotate-90"><circle cx="28" cy="28" r="24" fill="none" stroke="#DCE8D8" strokeWidth="5"/><circle cx="28" cy="28" r="24" fill="none" stroke="#C9A86A" strokeWidth="5" strokeLinecap="round" strokeDasharray={2*Math.PI*24} strokeDashoffset={2*Math.PI*24*(1-goalPct/100)} /></svg>
+                <span className="absolute text-[11px] font-extrabold text-[#173D26]">{planned}/28</span>
+              </span>
+              <span className="text-xs leading-relaxed text-[#41584A]">{planned} of 28 meals planned<br/>Keep going{profile.data?.display_name ? `, ${profile.data.display_name.split(/\s+/)[0]}` : ""}</span>
             </div>
           </div>
 
@@ -169,6 +190,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         ))}
       </nav>
+      <BadgeWatcher input={badgeInput} />
     </div>
   );
 }
