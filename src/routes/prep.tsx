@@ -145,12 +145,12 @@ function MockupCarousel({ title, screens, wide }: { title: string; screens: type
           <button type="button" aria-label={`Next ${title} screen`} onClick={() => go(active + 1)} className="grid h-10 w-10 place-items-center rounded-full bg-white text-lg font-bold text-[#2A5F3A] shadow-sm ring-1 ring-forest/10 transition hover:bg-[#2A5F3A] hover:text-white">›</button>
         </div>
       </div>
-      <p className="mt-1 text-sm text-charcoal/60">Swipe to check every screen{wide ? " · tap a screen to zoom" : ""}.</p>
+      <p className="mt-1 text-sm text-charcoal/60">Swipe to check every screen · tap a screen to zoom.</p>
       <div ref={trackRef} onScroll={onScroll} className="-mx-6 mt-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {screens.map((screen) => (
-          <figure key={screen.label} className={`shrink-0 snap-center ${wide ? "w-[86%] sm:w-[72%] lg:w-[62%]" : "w-[62%] max-w-[240px] sm:w-[34%] lg:w-[23%]"}`}>
+          <figure key={screen.label} className={`shrink-0 snap-center ${wide ? "w-[86%] sm:w-[72%] lg:w-[62%]" : "w-[58%] max-w-[230px] sm:w-[32%] lg:w-[22%]"}`}>
             <button type="button" onClick={() => setZoom(screen.src)} aria-label={`Zoom ${title} ${screen.label} screen`} className="block w-full cursor-zoom-in overflow-hidden rounded-[1.6rem] bg-white shadow-[0_24px_60px_rgba(42,95,58,.18)] ring-1 ring-forest/10">
-              <img src={screen.src} alt={`${title} ${screen.label} design preview`} loading="lazy" className={`w-full object-cover object-top ${wide ? "aspect-[16/10]" : "aspect-[9/19.5]"}`} />
+              <img src={screen.src} alt={`${title} ${screen.label} design preview`} loading="lazy" className={`w-full ${wide ? "aspect-[16/10] object-cover object-top" : "aspect-[366/811] bg-[#F7F2E7] object-contain"}`} />
             </button>
             <figcaption className="mt-4 text-center">
               <span className="font-display text-xl italic text-forest-deep">{screen.label}</span>
@@ -166,7 +166,7 @@ function MockupCarousel({ title, screens, wide }: { title: string; screens: type
       </div>
       {zoom && (
         <div role="dialog" aria-modal="true" aria-label="Zoomed design preview" className="fixed inset-0 z-[70] grid place-items-center bg-black/85 p-4" onClick={() => setZoom(null)}>
-          <img src={zoom} alt="Zoomed design preview" className="max-h-[92vh] w-auto max-w-full rounded-2xl shadow-2xl" />
+          <img src={zoom} alt="Zoomed design preview" className="h-auto max-h-[88dvh] w-auto max-w-[min(92vw,400px)] rounded-2xl object-contain shadow-2xl" />
           <button type="button" aria-label="Close zoom" className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white text-xl font-bold text-[#173D26]">×</button>
         </div>
       )}
