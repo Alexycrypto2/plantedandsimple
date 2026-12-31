@@ -213,8 +213,15 @@ function PrepSalesPage() {
   return (
     <SiteLayout>
       <main className="bg-[#FAF6EE]">
-        {/* Hero — cream editorial, real app preview */}
-        <section className="relative overflow-hidden bg-[#FAF6EE] px-6 pb-16 pt-14 sm:pb-24 sm:pt-20">
+        {/* Hero — rich food photography, warm cream, gold accents, real app preview */}
+        <section className="relative overflow-hidden px-6 pb-16 pt-14 sm:pb-24 sm:pt-20">
+          {/* Appetizing vegan food photo background with warm cream wash for readability */}
+          <img src={prepSystemCover} alt="" aria-hidden="true" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-center" />
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#FAF6EE] via-[#FAF6EE]/92 to-[#FAF6EE]/35" />
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#FAF6EE] via-transparent to-[#FAF6EE]/40" />
+          {/* Gold leaf accents */}
+          <div aria-hidden="true" className="pointer-events-none absolute -left-10 top-10 h-40 w-40 rounded-full border border-[#E9D8A6]/70" />
+          <div aria-hidden="true" className="pointer-events-none absolute -left-4 top-16 h-40 w-40 rounded-full border border-[#B9975B]/35" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_.95fr]">
             <div>
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B9975B]">The Meal Prep System — now open</p>
@@ -231,9 +238,18 @@ function PrepSalesPage() {
                 ))}
               </dl>
             </div>
-            <figure className="relative mx-auto w-full max-w-[280px] sm:max-w-[300px]">
-              <img src={phoneHome} alt="Meal Prep System app home design preview with glass week card" fetchPriority="high" className="relative aspect-[9/18.5] w-full rounded-[2rem] object-cover object-top shadow-[0_32px_80px_rgba(23,63,44,.28)] ring-1 ring-forest/15" />
-              <figcaption className="mt-4 text-center text-xs text-charcoal/50">Design preview. Your week, budget and dates will show your own plan.</figcaption>
+            <figure className="relative mx-auto w-full max-w-[340px] sm:max-w-[380px]">
+              {/* Arch food-photo frame behind phone */}
+              <div aria-hidden="true" className="absolute inset-x-0 top-0 mx-auto aspect-[4/5] w-full overflow-hidden rounded-t-[999px] rounded-b-[2rem] shadow-[0_32px_80px_rgba(23,63,44,.30)] ring-1 ring-[#E9D8A6]/80">
+                <img src={prepSystemCover} alt="" className="h-full w-full object-cover object-center" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#173F2C]/35 via-transparent to-transparent" />
+              </div>
+              <div className="relative mx-auto w-[72%] max-w-[280px] pt-16 sm:max-w-[300px]">
+                <img src={phoneHome} alt="Meal Prep System app home design preview with glass week card" fetchPriority="high" className="relative aspect-[9/18.5] w-full rounded-[2rem] object-cover object-top shadow-[0_32px_80px_rgba(23,63,44,.35)] ring-1 ring-white/60" />
+                <span className="absolute -left-8 top-28 hidden rounded-full bg-white/85 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#2A5F3A] shadow-lg ring-1 ring-[#E9D8A6] backdrop-blur sm:inline-block">7 dinners · planned</span>
+                <span className="absolute -right-8 bottom-28 hidden rounded-full bg-[#173F2C]/90 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#E9D8A6] shadow-lg backdrop-blur sm:inline-block">1 grocery list</span>
+              </div>
+              <figcaption className="relative mt-4 text-center text-xs text-charcoal/60">Design preview. Your week, budget and dates will show your own plan.</figcaption>
             </figure>
           </div>
         </section>
