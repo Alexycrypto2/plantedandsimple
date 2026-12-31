@@ -1,4 +1,4 @@
-import { pageHead, pageUrl, plainDescription, jsonLd, breadcrumbs, absoluteImage, formatContentDate, isUpdatedAfterPublished } from "@/lib/seo";
+import { pageHead, pageUrl, plainDescription, jsonLd, breadcrumbs, absoluteImage } from "@/lib/seo";
 import { recipeJsonLd, recipeTotalMinutes } from "@/lib/recipe-schema";
 import { cleanStep, cleanStepText, cleanTip, cleanServings, usNutritionLabel } from "@/lib/recipe-clean";
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
@@ -15,6 +15,7 @@ import type { Recipe } from "@/lib/library/types";
 import { getPageLinks, type PageLinks } from "@/lib/linking/linking.functions";
 import { RelatedSection, HubPills, PairingCallout } from "@/components/site/RelatedLinks";
 import { RecipeToolbar, ScalableIngredients, KitchenNote, PrintSheet } from "@/components/site/RecipeTools";
+import { AuthorByline } from "@/components/site/AuthorByline";
 
 type Data = { recipe: Recipe; related: { recipes: any[]; blogs: any[]; products: any[] }; links?: PageLinks | null };
 
@@ -93,13 +94,7 @@ function RecipeDetail() {
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-sage">Recipe</p>
           <h1 className="mt-2 font-display text-3xl italic leading-[1.1] text-forest-deep sm:mt-4 sm:text-4xl md:text-5xl lg:text-6xl">{r.title}</h1>
           {r.subtitle ? <p className="mt-2 text-base text-charcoal/65 sm:mt-4 sm:text-lg">{r.subtitle}</p> : null}
-          {(r.published_at || r.updated_at) ? (
-            <p className="mt-2 text-xs text-charcoal/55">
-              By the <Link to="/about" className="underline underline-offset-2">PlantedAndSimple Kitchen</Link>
-              {r.published_at ? <> · Published <time dateTime={r.published_at}>{formatContentDate(r.published_at)}</time></> : null}
-              {isUpdatedAfterPublished(r.published_at, r.updated_at) ? <> · Updated <time dateTime={r.updated_at ?? undefined}>{formatContentDate(r.updated_at)}</time></> : null}
-            </p>
-          ) : null}
+          <AuthorByline center sectionLabel="Recipes" sectionPath="/recipes" title={r.title} image={r.hero_image_url} publishedAt={r.published_at} updatedAt={r.updated_at} />
           <div className="mt-4 flex flex-wrap justify-center gap-1.5 sm:mt-6 sm:gap-2">
             {r.prep_minutes ? <Pill>{r.prep_minutes} min prep</Pill> : null}
             {r.cook_minutes ? <Pill>{r.cook_minutes} min cook</Pill> : null}
