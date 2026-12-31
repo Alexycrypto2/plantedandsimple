@@ -145,9 +145,9 @@ function MockupCarousel({ title, screens, wide }: { title: string; screens: type
       <p className="mt-1 text-sm text-charcoal/60">Swipe to check every screen{wide ? " · tap a screen to zoom" : ""}.</p>
       <div ref={trackRef} onScroll={onScroll} className="-mx-6 mt-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {screens.map((screen) => (
-          <figure key={screen.label} className={`shrink-0 snap-center ${wide ? "w-[86%] sm:w-[72%] lg:w-[62%]" : "w-[72%] max-w-[320px] sm:w-[42%] lg:w-[30%]"}`}>
-            <button type="button" onClick={() => setZoom(screen.src)} aria-label={`Zoom ${title} ${screen.label} screen`} className="block w-full cursor-zoom-in overflow-hidden rounded-[1.6rem] bg-white shadow-[0_24px_60px_rgba(42,95,58,.18)] ring-1 ring-forest/10">
-              <img src={screen.src} alt={`${title} ${screen.label} design preview`} loading="lazy" className="w-full object-cover" />
+          <figure key={screen.label} className={`shrink-0 snap-center ${wide ? "w-[86%] sm:w-[72%] lg:w-[62%]" : "w-[62%] max-w-[250px] sm:w-[36%] lg:w-[24%]"}`}>
+            <button type="button" onClick={() => setZoom(screen.src)} aria-label={`Zoom ${title} ${screen.label} screen`} className={`block w-full cursor-zoom-in overflow-hidden rounded-[1.6rem] bg-white shadow-[0_24px_60px_rgba(42,95,58,.18)] ring-1 ring-forest/10 ${wide ? "aspect-[16/10]" : "aspect-[9/18.5]"}`}>
+              <img src={screen.src} alt={`${title} ${screen.label} design preview`} loading="lazy" className="h-full w-full object-cover object-top" />
             </button>
             <figcaption className="mt-4 text-center">
               <span className="font-display text-xl italic text-forest-deep">{screen.label}</span>
@@ -212,10 +212,9 @@ function PrepSalesPage() {
 
   return (
     <SiteLayout>
-      <main>
+      <main className="bg-[#FAF6EE]">
         {/* Hero — cream editorial, real app preview */}
         <section className="relative overflow-hidden bg-[#FAF6EE] px-6 pb-16 pt-14 sm:pb-24 sm:pt-20">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-[#E9D8A6]/25 blur-3xl" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_.95fr]">
             <div>
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B9975B]">The Meal Prep System — now open</p>
@@ -232,16 +231,15 @@ function PrepSalesPage() {
                 ))}
               </dl>
             </div>
-            <figure className="relative mx-auto w-full max-w-[340px]">
-              <div aria-hidden="true" className="absolute inset-x-8 top-10 h-full rounded-t-[170px] bg-[#2A5F3A]/10" />
-              <img src={phoneHome} alt="Meal Prep System app home design preview with glass week card" fetchPriority="high" className="relative w-full rounded-[2rem] shadow-[0_32px_80px_rgba(23,63,44,.28)] ring-1 ring-forest/15" />
+            <figure className="relative mx-auto w-full max-w-[280px] sm:max-w-[300px]">
+              <img src={phoneHome} alt="Meal Prep System app home design preview with glass week card" fetchPriority="high" className="relative aspect-[9/18.5] w-full rounded-[2rem] object-cover object-top shadow-[0_32px_80px_rgba(23,63,44,.28)] ring-1 ring-forest/15" />
               <figcaption className="mt-4 text-center text-xs text-charcoal/50">Design preview. Your week, budget and dates will show your own plan.</figcaption>
             </figure>
           </div>
         </section>
 
         {/* Trust strip */}
-        <section className="border-b border-forest/10 bg-cream-warm px-6 py-5">
+        <section className="border-b border-forest/10 bg-[#F5EFE2] px-6 py-5">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2 text-center font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-forest/80">
             <span>One-time payment</span>
             <span aria-hidden="true" className="hidden sm:inline text-sage">•</span>
@@ -289,7 +287,7 @@ function PrepSalesPage() {
         </section>
 
         {/* How it works */}
-        <section id="how" className="bg-cream-warm/60 px-6 py-16 sm:py-24">
+        <section id="how" className="bg-[#F5EFE2] px-6 py-16 sm:py-24">
           <div className="mx-auto max-w-7xl">
             <p className="text-center font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-sage">
               How it works
@@ -343,7 +341,7 @@ function PrepSalesPage() {
         </section>
 
         {/* Feature scene: grocery */}
-        <section className="bg-cream-warm/60 px-6 py-16 sm:py-24">
+        <section className="bg-[#F5EFE2] px-6 py-16 sm:py-24">
           <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <div className="order-2 max-w-xl lg:order-1">
               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-sage">
@@ -426,7 +424,7 @@ function PrepSalesPage() {
         </section>
 
         {/* Cookbook bridge */}
-        <section className="bg-cream-warm/60 px-6 py-16 sm:py-20">
+        <section className="bg-[#F5EFE2] px-6 py-16 sm:py-20">
           <div className="mx-auto max-w-3xl text-center">
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-sage">
               Already own the cookbook?
@@ -531,7 +529,7 @@ function PrepSalesPage() {
         </section>
 
         {/* Final CTA */}
-        <section className="bg-cream-warm/60 px-6 py-16 sm:py-24">
+        <section className="bg-[#F5EFE2] px-6 py-16 sm:py-24">
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="font-display text-4xl italic leading-tight text-forest-deep sm:text-5xl">
               Next Sunday can feel completely different.
