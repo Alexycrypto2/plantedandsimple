@@ -29,8 +29,8 @@ export function AuthorByline({ sectionLabel, sectionPath, title, image, publishe
         <span className="max-w-[16rem] truncate sm:max-w-md">{title}</span>
       </nav>
       <div className={`mt-4 flex items-center gap-3 ${rowAlign}`}>
-        <Link to="/about" aria-label="About the PlantedAndSimple Kitchen" className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-forest text-cream shadow-sm">
-          <span className="font-display text-lg italic leading-none">P<span className="text-sage">&amp;</span>S</span>
+        <Link to="/about" aria-label="About the PlantedAndSimple Kitchen" className="block h-14 w-14 shrink-0 overflow-hidden rounded-full shadow-sm ring-1 ring-forest/15">
+          <img src="/__l5e/assets-v1/b137bf5e-fbeb-4e86-950d-b92107a8e556/plantedandsimple-logo.png" alt="PlantedAndSimple logo" className="h-full w-full scale-[2.4] object-cover object-[50%_36%]" loading="lazy" />
         </Link>
         <div className="text-left">
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-charcoal/50">Posted by</p>
