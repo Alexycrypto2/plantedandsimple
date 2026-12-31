@@ -54,7 +54,7 @@ function Recipes() {
         <p className="mt-1 text-sm text-muted-foreground">{RECIPES.length} nourishing vegan recipes{list.length !== RECIPES.length ? ` · ${list.length} shown` : ""}</p>
       </div>
       {COOKBOOKS.length > 1 && (
-        <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
+        <div className="-mx-4 mb-3 flex gap-2 no-scrollbar overflow-x-auto px-4 pb-1">
           {[{ slug: "all", title: "All cookbooks" }, ...COOKBOOKS].map((b) => <button key={b.slug} className={chip(book === b.slug)} onClick={() => setBook(b.slug)}>{b.title}</button>)}
         </div>
       )}
@@ -69,13 +69,13 @@ function Recipes() {
           <SlidersHorizontal className="h-5 w-5" />
         </button>
       </div>
-      <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1">
+      <div className="-mx-4 mb-3 flex gap-2 no-scrollbar overflow-x-auto px-4 pb-1">
         {["all", ...Object.keys(CATEGORY_LABEL)].map((c) => <button key={c} className={chip(cat === c)} onClick={() => setCat(c)}>{c === "all" ? "All" : CATEGORY_LABEL[c]}</button>)}
         <button className={chip(maxTime === 15)} onClick={() => setMaxTime(maxTime === 15 ? null : 15)}>Under 15 min</button>
         <button className={chip(minProtein === 30)} onClick={() => setMinProtein(minProtein === 30 ? null : 30)}>High Protein</button>
       </div>
       {showFilters && (
-        <div className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1">
+        <div className="-mx-4 mb-6 flex gap-2 no-scrollbar overflow-x-auto px-4 pb-1">
           {PROTEINS.map((p) => <button key={p} className={`${chip(prot === p)} capitalize`} onClick={() => setProt(prot === p ? null : p)}>{p === "bean" ? "Beans" : p}</button>)}
           {[20, 30].map((t) => <button key={t} className={chip(maxTime === t)} onClick={() => setMaxTime(maxTime === t ? null : t)}>{t} min or less</button>)}
           <button className={chip(minProtein === 20)} onClick={() => setMinProtein(minProtein === 20 ? null : 20)}>20g+ protein</button>

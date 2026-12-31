@@ -50,12 +50,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
 
   const isActive = (to: string) => (to === "/prep-app" ? pathname === to : pathname === to || pathname.startsWith(`${to}/`));
-  const onKitchen = isActive("/prep-app/kitchen");
-  // Mobile bottom nav: Home, Planner, Recipes, Grocery, Profile —
-  // on Prep Day the last slot becomes Prep (active) instead of Profile.
-  const mobileNav = onKitchen
-    ? [...MAIN_NAV.slice(0, 4), MAIN_NAV[4]]
-    : [...MAIN_NAV.slice(0, 4), MAIN_NAV[5]];
+  // Mobile bottom nav is always Home, Planner, Recipes, Grocery, Profile.
+  // Prep Day stays reachable from the mobile header and Home Continue Prep.
+  const mobileNav = [...MAIN_NAV.slice(0, 4), MAIN_NAV[5]];
 
   const displayName = profile.data?.display_name || user.data?.email?.split("@")[0] || "Member";
   const planned = plan.data
@@ -96,6 +93,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         .prep-shell .eyebrow{color:#A98A4F;letter-spacing:.18em;text-transform:uppercase}
         .prep-shell main input[type=range]{accent-color:#2A5F3A}
         .prep-shell main ::selection{background:#EAF2E4}
+        .prep-shell .no-scrollbar{scrollbar-width:none;-ms-overflow-style:none}
+        .prep-shell .no-scrollbar::-webkit-scrollbar{display:none}
         .prep-shell .gold{color:#A98A4F}
         @media print{.prep-shell{background:#fff}}
       `}</style>
@@ -161,6 +160,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-30 flex items-center justify-between bg-[#FAF6EE]/90 px-4 py-3 backdrop-blur md:hidden">
         <Link to="/prep-app" aria-label="PlantedAndSimple home"><Logo /></Link>
         <div className="flex items-center gap-1">
+          <Link to="/prep-app/kitchen" className={`relative rounded-full p-2 ${isActive("/prep-app/kitchen") ? "bg-[#2A5F3A] text-white" : "text-[#2A5F3A]"}`} aria-label="Prep Day">
+            <ChefHat className="h-5 w-5" />
+          </Link>
           <Link to="/prep-app/profile" className="relative rounded-full p-2 text-[#2A5F3A]" aria-label="Notifications">
             <Bell className="h-5 w-5" />
           </Link>
@@ -174,7 +176,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1440px] px-4 pb-32 pt-4 md:px-8 md:pb-12 md:pt-10">{children}</main>
+      <main className="mx-auto w-full max-w-[1440px] px-4 pb-40 pt-4 md:px-8 md:pb-12 md:pt-10">{children}</main>
 
       {/* Mobile floating bottom nav */}
       <nav className="fixed inset-x-3 bottom-3 z-30 grid grid-cols-5 rounded-[1.75rem] bg-white/95 px-1 py-1.5 shadow-[0_16px_40px_rgba(42,95,58,.18)] ring-1 ring-[#2A5F3A]/10 backdrop-blur md:hidden" aria-label="Main">

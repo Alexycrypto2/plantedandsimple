@@ -184,13 +184,15 @@ function Dashboard() {
             {hero ? (
               <Link to="/prep-app/planner" className="group relative block overflow-hidden rounded-[1.5rem] shadow-sm">
                 <PrepImage src={hero.image} alt={hero.title} className="h-64 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-72 lg:h-72" />
-                <span className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
-                <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[.14em] text-[#A98A4F] shadow">This Week</span>
-                <span className="absolute bottom-4 left-4 right-16 rounded-2xl bg-white/90 px-4 py-3 text-[#173D26] shadow-lg backdrop-blur">
-                  <span className="block font-display text-2xl leading-tight sm:text-3xl">{plan.data?.name || hero.title}</span>
-                  <span className="mt-1 block text-sm text-[#41584A]">{hero.title} · {heroEntry![1]}× this week · {hero.nutrition.protein}g protein</span>
+                <span className="absolute inset-0 bg-gradient-to-t from-[#173D26]/35 via-transparent to-transparent" />
+                <span className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3 rounded-[1.35rem] border border-white/60 bg-white/70 px-5 py-4 text-[#173D26] shadow-[0_18px_45px_rgba(23,61,38,.28)] backdrop-blur-xl backdrop-saturate-150 sm:right-auto sm:min-w-[19rem]">
+                  <span>
+                    <span className="block text-[10px] font-extrabold uppercase tracking-[.22em] text-[#A98A4F]">This Week</span>
+                    <span className="mt-1 block font-display text-[1.65rem] leading-none sm:text-3xl">{plan.data?.name || "Nourish Bowl Week"}</span>
+                    <span className="mt-1.5 block text-[13px] font-medium text-[#41584A]">{meals} dinners · {budget ? "Budget mode" : hero.title}</span>
+                  </span>
+                  <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-[#2A5F3A] text-white shadow-md"><ArrowRight className="h-5 w-5" /></span>
                 </span>
-                <span className="absolute bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white text-[#2A5F3A]"><ArrowRight className="h-5 w-5" /></span>
               </Link>
             ) : (
               <Link to="/prep-app/planner" className="flex min-h-44 flex-col items-start justify-center rounded-[1.5rem] border border-dashed bg-card p-6">
