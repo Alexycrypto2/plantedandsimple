@@ -148,9 +148,9 @@ function MockupCarousel({ title, screens, wide }: { title: string; screens: type
       <p className="mt-1 text-sm text-charcoal/60">Swipe to check every screen{wide ? " · tap a screen to zoom" : ""}.</p>
       <div ref={trackRef} onScroll={onScroll} className="-mx-6 mt-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {screens.map((screen) => (
-          <figure key={screen.label} className={`shrink-0 snap-center ${wide ? "w-[86%] sm:w-[72%] lg:w-[62%]" : "w-[72%] max-w-[320px] sm:w-[42%] lg:w-[30%]"}`}>
+          <figure key={screen.label} className={`shrink-0 snap-center ${wide ? "w-[86%] sm:w-[72%] lg:w-[62%]" : "w-[62%] max-w-[240px] sm:w-[34%] lg:w-[23%]"}`}>
             <button type="button" onClick={() => setZoom(screen.src)} aria-label={`Zoom ${title} ${screen.label} screen`} className="block w-full cursor-zoom-in overflow-hidden rounded-[1.6rem] bg-white shadow-[0_24px_60px_rgba(42,95,58,.18)] ring-1 ring-forest/10">
-              <img src={screen.src} alt={`${title} ${screen.label} design preview`} loading="lazy" className="w-full object-cover" />
+              <img src={screen.src} alt={`${title} ${screen.label} design preview`} loading="lazy" className={`w-full object-cover object-top ${wide ? "aspect-[16/10]" : "aspect-[9/19.5]"}`} />
             </button>
             <figcaption className="mt-4 text-center">
               <span className="font-display text-xl italic text-forest-deep">{screen.label}</span>
