@@ -108,7 +108,7 @@ function Dashboard() {
   useEffect(() => {
     if (!goalHit) return;
     const k = `prep-goal-${dateForDay(todayKey())}`;
-    try { if (!localStorage.getItem(k)) { localStorage.setItem(k, "1"); toast.success("🎉 Daily protein goal reached!", { description: `${eatenProtein}g of ${target}g — brilliant work today.` }); } } catch { /* storage unavailable */ }
+    try { if (!localStorage.getItem(k)) { localStorage.setItem(k, "1"); toast.success("Daily protein goal reached!", { description: `${eatenProtein}g of ${target}g — brilliant work today.` }); } } catch { /* storage unavailable */ }
   }, [goalHit]);
 
   const doSwap = (slot: Slot, id: string | null) => {
@@ -132,7 +132,7 @@ function Dashboard() {
     <div className="space-y-6">
       {/* Greeting + search (mockup order) */}
       <div>
-        <h1 className="font-display text-4xl leading-tight text-[#173D26]">{greeting}{firstName ? `, ${firstName}` : ""}</h1>
+        <h1 className="font-display text-4xl leading-tight text-[#173D26]">{greeting}{firstName ? <>, <em className="text-[#A98A4F]">{firstName}</em></> : ""}</h1>
         <p className="mt-1 text-sm text-muted-foreground">Ready to prep a week of nourishing plants?</p>
         <form
           className="mt-4 flex items-center gap-2"
@@ -156,11 +156,11 @@ function Dashboard() {
           const isPrepDay = (profile.data?.prep_day ?? "Sunday").toLowerCase() === new Date().toLocaleDateString("en-US", { weekday: "long" }).toLowerCase();
           const left = gCounts.left;
           const banner = tProtein >= target
-            ? { to: "/prep-app/planner" as const, icon: "🎉", text: "Daily protein goal reached! Great work today." }
+            ? { to: "/prep-app/planner" as const, icon: "★", text: "Daily protein goal reached! Great work today." }
             : isPrepDay
-              ? { to: "/prep-app/kitchen" as const, icon: "👨‍🍳", text: "It's prep day. Batch cook your staples for the week." }
+              ? { to: "/prep-app/kitchen" as const, icon: "◆", text: "It's prep day. Batch cook your staples for the week." }
               : left > 0
-                ? { to: "/prep-app/grocery" as const, icon: "🛒", text: `${plural(left, "grocery item")} left before your ${profile.data?.prep_day ?? "Sunday"} prep.` }
+                ? { to: "/prep-app/grocery" as const, icon: "●", text: `${plural(left, "grocery item")} left before your ${profile.data?.prep_day ?? "Sunday"} prep.` }
                 : null;
           return banner ? (
             <Link to={banner.to} className="mt-3 flex items-center gap-3 rounded-2xl border border-gold/40 bg-secondary px-4 py-3 text-sm font-semibold text-primary hover:shadow-sm">
@@ -185,10 +185,10 @@ function Dashboard() {
               <Link to="/prep-app/planner" className="group relative block overflow-hidden rounded-[1.5rem] shadow-sm">
                 <PrepImage src={hero.image} alt={hero.title} className="h-64 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-72 lg:h-72" />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
-                <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-[#2A5F3A]">This Week</span>
-                <span className="absolute bottom-4 left-4 right-16 text-white">
+                <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[.14em] text-[#A98A4F] shadow">This Week</span>
+                <span className="absolute bottom-4 left-4 right-16 rounded-2xl bg-white/90 px-4 py-3 text-[#173D26] shadow-lg backdrop-blur">
                   <span className="block font-display text-2xl leading-tight sm:text-3xl">{plan.data?.name || hero.title}</span>
-                  <span className="mt-1 block text-sm text-white/90">{hero.title} · {heroEntry![1]}× this week · {hero.nutrition.protein}g protein</span>
+                  <span className="mt-1 block text-sm text-[#41584A]">{hero.title} · {heroEntry![1]}× this week · {hero.nutrition.protein}g protein</span>
                 </span>
                 <span className="absolute bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white text-[#2A5F3A]"><ArrowRight className="h-5 w-5" /></span>
               </Link>
@@ -222,7 +222,7 @@ function Dashboard() {
                 <p className="text-sm text-white/80">{budget ? `of $${budget.toFixed(2)} budget` : "no budget set yet"}</p>
               </div>
               <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-black/25" role="progressbar" aria-valuenow={Math.round(estimate)} aria-valuemax={Math.round(budget ?? suggested)} aria-label="Budget estimate against weekly budget">
-                <div className={`h-full rounded-full transition-all ${budget && estimate > budget ? "bg-[#FFC83D]" : "bg-white"}`} style={{ width: `${Math.min(100, (estimate / (budget ?? suggested)) * 100)}%` }} />
+                <div className={`h-full rounded-full transition-all ${budget && estimate > budget ? "bg-[#FFC83D]" : "bg-gradient-to-r from-white to-[#E9D9AE]"}`} style={{ width: `${Math.min(100, (estimate / (budget ?? suggested)) * 100)}%` }} />
               </div>
               {budget && estimate > budget ? <p className="mt-1.5 text-xs font-semibold text-[#FFC83D]">Over your ${budget.toFixed(0)} budget — the yellow bar is full.</p> : !budget ? <p className="mt-1.5 text-xs font-semibold text-white/85">Set your weekly budget to track this. A realistic start for this week: ${suggested}.</p> : null}
               <div className="mt-3 flex items-end justify-between gap-3 text-sm">
@@ -342,7 +342,7 @@ function Dashboard() {
                   <div key={s} className={`flex items-center gap-3 rounded-2xl border p-3 transition-colors ${done ? "border-primary/30 bg-secondary" : "bg-card"}`}>
                     <Link to="/prep-app/recipes/$id" params={{ id: r.id }} className="flex min-w-0 flex-1 items-center gap-3">
                       <PrepImage src={r.image} alt={r.title} className={`h-24 w-24 shrink-0 rounded-2xl object-cover ${done ? "opacity-70" : ""}`} />
-                      <div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{s}</p><p className={`line-clamp-2 text-sm font-semibold text-primary ${done ? "line-through opacity-70" : ""}`}>{r.title}</p><p className="mt-1 flex flex-wrap gap-1.5 text-[11px] font-semibold"><span className="rounded-full bg-primary/10 px-2 py-0.5 text-primary">{r.nutrition.protein}g protein</span><span className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">{r.nutrition.calories} kcal</span>{(() => { const st = storageByTitle.get(r.title); return st ? <span title={st.note ?? undefined} className="rounded-full bg-gold/15 px-2 py-0.5 text-primary">{st.where === "freezer" ? "❄️ Freeze · thaw night before" : `🌿 Eat ${st.eatBy.toLowerCase()}`}</span> : null; })()}</p></div>
+                      <div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{s}</p><p className={`line-clamp-2 text-sm font-semibold text-primary ${done ? "line-through opacity-70" : ""}`}>{r.title}</p><p className="mt-1 flex flex-wrap gap-1.5 text-[11px] font-semibold"><span className="rounded-full bg-primary/10 px-2 py-0.5 text-primary">{r.nutrition.protein}g protein</span><span className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">{r.nutrition.calories} kcal</span>{(() => { const st = storageByTitle.get(r.title); return st ? <span title={st.note ?? undefined} className="rounded-full bg-gold/15 px-2 py-0.5 text-primary">{st.where === "freezer" ? "Freeze · thaw night before" : `Eat ${st.eatBy.toLowerCase()}`}</span> : null; })()}</p></div>
                     </Link>
                     <button type="button" onClick={() => setSwap(s)} aria-label={`Swap ${s}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-full border bg-card text-muted-foreground hover:text-primary">
                       <Shuffle className="h-4 w-4" />
