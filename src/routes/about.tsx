@@ -53,6 +53,21 @@ function AboutPage() {
           </div>
         </div>
 
+        <div id="how-we-work" className="mt-6 rounded-3xl border border-forest/10 bg-white p-6 shadow-sm sm:p-8">
+          <h2 className="font-display text-2xl italic text-forest-deep">Who writes PlantedAndSimple</h2>
+          <p className="mt-3 text-sm leading-relaxed text-charcoal/75">
+            Recipes and guides are published by the PlantedAndSimple Kitchen, our small editorial team. We write for busy home cooks who want plant-based dinners that are filling, affordable and realistic on a weeknight — built around beans, lentils, tofu, tempeh and other ingredients from a regular grocery store.
+          </p>
+          <h2 className="mt-6 font-display text-2xl italic text-forest-deep">How we choose and check recipes</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-charcoal/75">
+            <li>Every dinner needs a real protein source — beans, lentils, tofu, tempeh, edamame or similar — plus vegetables and enough flavor to make again.</li>
+            <li>Amounts, steps and timings are checked for sense before publishing, and roundup lists state how the recipes were chosen.</li>
+            <li>We prefer pantry and supermarket ingredients over specialty products, and say so when a recipe needs something less common.</li>
+            <li>When we update a page in a meaningful way, the Updated date on the page changes. We do not change dates without changing content.</li>
+            <li>Spot a mistake? Email <a className="underline" href="mailto:support@plantedandsimple.com">support@plantedandsimple.com</a> and we will check and fix it.</li>
+          </ul>
+        </div>
+
         <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-[2rem] bg-forest px-6 py-8 text-cream sm:px-10 md:flex-row md:items-center">
           <div>
             <p className="font-display text-2xl italic md:text-3xl">Start with the free guide or browse the shop.</p>
