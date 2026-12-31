@@ -3,7 +3,6 @@ import { pageHead } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
-import { FreeCookbookCover } from "@/components/FreeCookbookCover";
 import { subscribeFreeGuide } from "@/lib/free-guide.functions";
 import { trackEvent } from "@/lib/analytics";
 
@@ -82,7 +81,7 @@ function FreePage() {
       <section className="mx-auto max-w-6xl px-5 pb-16 pt-8 md:pt-16">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-14">
           <div className="order-2 overflow-hidden rounded-[2rem] bg-cream-warm shadow-card lg:order-2">
-<FreeCookbookCover />
+<img src="/assets/free-cookbook-bundle-CMUmhS86.jpg" alt="12 High-Protein Plant Meals in 20 Minutes — free cookbook mockup on phone and tablet" className="h-full w-full object-cover" loading="eager" />
           </div>
           <div className="order-1 lg:order-1">
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.25em] text-sage">Free PDF cookbook</p>
