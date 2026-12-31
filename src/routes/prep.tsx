@@ -4,10 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { SiteLayout } from "@/components/SiteLayout";
 import { withCreemPreload, preloadCreemEmbedIdle, creemWarmHandlers } from "@/lib/creem-embed";
-import actionMealPrep from "@/assets/product-action-meal-prep.jpg";
-import prepFeaturePlanner from "@/assets/prep-feature-planner.jpg";
-import prepFeatureGrocery from "@/assets/prep-feature-grocery.jpg";
 import prepSystemCover from "@/assets/prep-system-cover.jpg";
+import { CalendarDays, Salad, ShoppingBasket, ChefHat, Archive, BookOpen, UtensilsCrossed, MonitorSmartphone, Wallet, Dumbbell, Sprout, Users, ShieldCheck, Check, ArrowRight } from "lucide-react";
 import { phoneHome, phonePlanner, phoneRecipes, phoneGrocery, phonePrepDay, phoneProfile, pcHome, pcPlanner, pcRecipes, pcGrocery, pcPrepDay, pcProfile } from "@/assets/prep-mockup";
 
 
@@ -51,21 +49,21 @@ const STEPS = [
 ];
 
 const INSIDE = [
-  { icon: "🗓️", title: "7-day drag-and-drop planner", body: "Arrange meals around your real life — late meetings, gym days, leftovers." },
-  { icon: "🥗", title: "Live protein & macro totals", body: "See calories, protein, and macros for the full day and the whole week as you build it." },
-  { icon: "🛒", title: "One-tap grocery list", body: "Scaled by servings, grouped by aisle, ready on your phone in the store." },
-  { icon: "🔥", title: "Kitchen batch-cooking mode", body: "Step-by-step prep flow with timers and storage notes for a calm Sunday session." },
-  { icon: "🥫", title: "Pantry tracker", body: "Track your staples so you never run out of the basics mid-week again." },
-  { icon: "📚", title: "4 ready-made weekly plans", body: "Not in the mood to plan? Start from a proven week and tweak it in seconds." },
-  { icon: "🍽️", title: "30 plant-based recipes", body: "High-protein recipes that connect straight into your planner and grocery list." },
-  { icon: "📱", title: "Works on every device", body: "Phone, tablet, or computer — in the kitchen, the store, or on the couch." },
+  { icon: CalendarDays, title: "7-day drag-and-drop planner", body: "Arrange meals around your real life — late meetings, gym days, leftovers." },
+  { icon: Salad, title: "Live protein & macro totals", body: "See calories, protein, and macros for the full day and the whole week as you build it." },
+  { icon: ShoppingBasket, title: "One-tap grocery list", body: "Scaled by servings, grouped by aisle, ready on your phone in the store." },
+  { icon: ChefHat, title: "Kitchen batch-cooking mode", body: "Step-by-step prep flow with timers and storage notes for a calm Sunday session." },
+  { icon: Archive, title: "Pantry tracker", body: "Track your staples so you never run out of the basics mid-week again." },
+  { icon: BookOpen, title: "4 ready-made weekly plans", body: "Not in the mood to plan? Start from a proven week and tweak it in seconds." },
+  { icon: UtensilsCrossed, title: "30 plant-based recipes", body: "High-protein recipes that connect straight into your planner and grocery list." },
+  { icon: MonitorSmartphone, title: "Works on every device", body: "Phone, tablet, or computer — in the kitchen, the store, or on the couch." },
 ];
 
 const MODES = [
-  { icon: "🫘", title: "Budget Vegan", body: "Beans, lentils and chickpeas, one grocery list, the lowest-cost week. Shop once and use what you bought." },
-  { icon: "💪", title: "High-Protein Vegan", body: "Tofu, tempeh and edamame at the centre of the week, so filling dinners are planned, not guessed." },
-  { icon: "🌱", title: "Beginner / Veganuary", body: "Simple, familiar ingredients for your first seven days. No strange products, no daily thinking." },
-  { icon: "👨‍👩‍👧", title: "Family Vegan", body: "Bigger portions and family-friendly dinners, with leftovers built in for lunch tomorrow." },
+  { icon: Wallet, title: "Budget Vegan", body: "Beans, lentils and chickpeas, one grocery list, the lowest-cost week. Shop once and use what you bought." },
+  { icon: Dumbbell, title: "High-Protein Vegan", body: "Tofu, tempeh and edamame at the centre of the week, so filling dinners are planned, not guessed." },
+  { icon: Sprout, title: "Beginner / Veganuary", body: "Simple, familiar ingredients for your first seven days. No strange products, no daily thinking." },
+  { icon: Users, title: "Family Vegan", body: "Bigger portions and family-friendly dinners, with leftovers built in for lunch tomorrow." },
 ];
 
 const FAQ = [
@@ -95,8 +93,7 @@ function PriceTag({ className = "" }: { className?: string }) {
   return (
     <div className={`flex flex-wrap items-center gap-3 ${className}`}>
       <span className="font-display text-5xl font-bold text-forest-deep">$27</span>
-      <span className="rounded-full bg-sage/20 px-3 py-1 text-xs font-semibold text-forest">
-      </span>
+      <span className="rounded-full bg-[#2A5F3A] px-3 py-1 text-xs font-semibold text-[#E9D8A6]">one-time · yours forever</span>
     </div>
   );
 }
@@ -216,39 +213,30 @@ function PrepSalesPage() {
   return (
     <SiteLayout>
       <main>
-        {/* Hero */}
-        <section className="relative isolate flex min-h-[640px] items-end overflow-hidden bg-charcoal sm:min-h-[720px]">
-          <img
-            src={actionMealPrep}
-            alt="A home cook prepping plant-based meals for the week"
-            className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
-            fetchPriority="high"
-          />
-          <div className="absolute inset-0 -z-10 bg-charcoal/60" />
-          <div className="mx-auto w-full max-w-7xl px-6 pb-14 pt-32 text-cream sm:pb-20">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-sage-soft">
-              The Meal Prep System — now open
-            </p>
-            <h1 className="mt-4 max-w-3xl font-display text-5xl italic leading-[1.02] sm:text-7xl">
-              Plan the week. Shop once. Cook once.
-            </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-cream/85 sm:text-lg">
-              A plant-based meal-prep companion that turns Sunday chaos into
-              one calm session — with your protein, calories, and macros
-              handled.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <BuyButton label="Get instant access — $27" cta="hero" />
-              <a
-                href="#how"
-                className="inline-flex min-h-12 items-center justify-center border border-cream/60 px-6 py-3 text-sm font-semibold text-cream transition hover:bg-cream hover:text-forest"
-              >
-                See how it works
-              </a>
+        {/* Hero — cream editorial, real app preview */}
+        <section className="relative overflow-hidden bg-[#FAF6EE] px-6 pb-16 pt-14 sm:pb-24 sm:pt-20">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-[#E9D8A6]/25 blur-3xl" />
+          <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_.95fr]">
+            <div>
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-[#B9975B]">The Meal Prep System — now open</p>
+              <h1 className="mt-5 font-display text-5xl italic leading-[1.02] text-forest-deep sm:text-7xl">Your week of vegan dinners, <span className="text-[#2A5F3A]">already decided.</span></h1>
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-charcoal/70 sm:text-lg">Pick a mode. The week and the grocery list build themselves. You just cook — with protein, calories and budget handled.</p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <BuyButton label="Start my week — $27 once" cta="hero" />
+                <a href="#how" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-forest/25 px-6 py-3 text-sm font-semibold text-forest transition hover:bg-forest hover:text-cream">See how it works <ArrowRight className="h-4 w-4" /></a>
+              </div>
+              <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.18em] text-charcoal/50">Pay once · Not $5 every month · 60-day guarantee</p>
+              <dl className="mt-10 grid max-w-lg grid-cols-4 divide-x divide-forest/10 border-y border-forest/10 py-5 text-center">
+                {[["4","Modes"],["7","Dinners / week"],["1","Grocery list"],["$27","Once"]].map(([v,l]) => (
+                  <div key={l} className="px-2"><dt className="sr-only">{l}</dt><dd className="font-display text-2xl text-forest-deep sm:text-3xl">{v}</dd><dd className="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-charcoal/50">{l}</dd></div>
+                ))}
+              </dl>
             </div>
-            <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.18em] text-cream/70">
-              One-time payment · Yours forever · 60-day guarantee
-            </p>
+            <figure className="relative mx-auto w-full max-w-[340px]">
+              <div aria-hidden="true" className="absolute inset-x-8 top-10 h-full rounded-t-[170px] bg-[#2A5F3A]/10" />
+              <img src={phoneHome} alt="Meal Prep System app home design preview with glass week card" fetchPriority="high" className="relative w-full rounded-[2rem] shadow-[0_32px_80px_rgba(23,63,44,.28)] ring-1 ring-forest/15" />
+              <figcaption className="mt-4 text-center text-xs text-charcoal/50">Design preview. Your week, budget and dates will show your own plan.</figcaption>
+            </figure>
           </div>
         </section>
 
@@ -269,7 +257,7 @@ function PrepSalesPage() {
         {/* App preview — design preview screens, honestly labelled */}
         <section className="bg-[#FAF6EE] px-6 py-16 sm:py-24">
           <div className="mx-auto max-w-7xl">
-            <p className="text-center font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-sage">Inside the app</p>
+            <p className="text-center font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[#B9975B]">Inside the app</p>
             <h2 className="mt-3 text-center font-display text-4xl italic leading-tight text-forest-deep sm:text-5xl">Calm on your phone. Clear all week.</h2>
             <p className="mx-auto mt-4 max-w-2xl text-center text-base leading-relaxed text-charcoal/70">Your week, your grocery budget and shareable list, and your prep day with a freezer plan — in one premium, easy place.</p>
             <MockupCarousel title="On your phone" screens={PHONE_SCREENS} />
@@ -326,10 +314,10 @@ function PrepSalesPage() {
           <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <div className="overflow-hidden rounded-[1.75rem] border border-forest/10 shadow-[var(--shadow-card)]">
               <img
-                src={prepFeaturePlanner}
-                alt="The Planted & Simple weekly meal planner on a laptop"
+                src={pcPlanner}
+                alt="Meal Prep System planner design preview on computer"
                 loading="lazy"
-                className="aspect-[4/3] w-full object-cover"
+                className="w-full object-cover"
               />
             </div>
             <div className="max-w-xl">
@@ -346,9 +334,9 @@ function PrepSalesPage() {
                 added up.
               </p>
               <ul className="mt-6 space-y-2 text-sm text-charcoal/75">
-                <li>✓ Breakfast, lunch, dinner, and snacks — all seven days</li>
-                <li>✓ Live nutrition totals as you plan</li>
-                <li>✓ Swap any meal without breaking the week</li>
+                <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2A5F3A]" />Breakfast, lunch, dinner, and snacks — all seven days</li>
+                <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2A5F3A]" />Live nutrition totals as you plan</li>
+                <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2A5F3A]" />Swap any meal without breaking the week</li>
               </ul>
             </div>
           </div>
@@ -371,15 +359,15 @@ function PrepSalesPage() {
                 ingredients, no 6pm dashes.
               </p>
               <ul className="mt-6 space-y-2 text-sm text-charcoal/75">
-                <li>✓ Every planned recipe merged into one list</li>
-                <li>✓ Quantities scaled to the people you feed</li>
-                <li>✓ Grouped by aisle so you never backtrack</li>
+                <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2A5F3A]" />Every planned recipe merged into one list</li>
+                <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2A5F3A]" />Quantities scaled to the people you feed</li>
+                <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2A5F3A]" />Grouped by aisle so you never backtrack</li>
               </ul>
             </div>
             <div className="order-1 overflow-hidden rounded-[1.75rem] border border-forest/10 shadow-[var(--shadow-card)] lg:order-2">
               <img
-                src={prepFeatureGrocery}
-                alt="A shopper using the aisle-grouped grocery list on a phone in the store"
+                src={phoneGrocery}
+                alt="Meal Prep System grocery list design preview on phone"
                 loading="lazy"
                 className="aspect-[4/3] w-full object-cover"
               />
@@ -399,7 +387,7 @@ function PrepSalesPage() {
             <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {INSIDE.map((item) => (
                 <div key={item.title} className="rounded-2xl border border-forest/10 bg-white p-6 shadow-[var(--shadow-soft)]">
-                  <span className="text-2xl" aria-hidden="true">{item.icon}</span>
+                  <span className="grid h-11 w-11 place-items-center rounded-full bg-[#2A5F3A] text-[#E9D8A6]"><item.icon className="h-5 w-5" aria-hidden="true" /></span>
                   <h3 className="mt-3 font-display text-lg italic text-forest-deep">{item.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-charcoal/65">{item.body}</p>
                 </div>
@@ -424,7 +412,7 @@ function PrepSalesPage() {
             <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {MODES.map((mode) => (
                 <div key={mode.title} className="rounded-2xl border border-forest/10 bg-white p-6 shadow-[var(--shadow-soft)]">
-                  <span className="text-2xl" aria-hidden="true">{mode.icon}</span>
+                  <span className="grid h-11 w-11 place-items-center rounded-full bg-[#2A5F3A] text-[#E9D8A6]"><mode.icon className="h-5 w-5" aria-hidden="true" /></span>
                   <h3 className="mt-3 font-display text-lg italic text-forest-deep">{mode.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-charcoal/65">{mode.body}</p>
                 </div>
@@ -474,12 +462,12 @@ function PrepSalesPage() {
                 </h2>
                 <PriceTag className="mt-5" />
                 <ul className="mt-6 space-y-2 text-sm text-charcoal/75">
-                  <li>✓ 7-day planner with live protein &amp; macro totals</li>
-                  <li>✓ Grocery list builder — scaled &amp; aisle-sorted</li>
-                  <li>✓ Kitchen batch-cooking mode with timers</li>
-                  <li>✓ Pantry tracker + 4 ready-made weekly plans</li>
-                  <li>✓ 30 connected plant-based recipes</li>
-                  <li>✓ Works on phone, tablet &amp; computer</li>
+                  <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2A5F3A]" />7-day planner with live protein &amp; macro totals</li>
+                  <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2A5F3A]" />Grocery list builder — scaled &amp; aisle-sorted</li>
+                  <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2A5F3A]" />Kitchen batch-cooking mode with timers</li>
+                  <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2A5F3A]" />Pantry tracker + 4 ready-made weekly plans</li>
+                  <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2A5F3A]" />30 connected plant-based recipes</li>
+                  <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2A5F3A]" />Works on phone, tablet &amp; computer</li>
                 </ul>
                 <BuyButton
                   label="Get instant access — $27"
@@ -497,7 +485,7 @@ function PrepSalesPage() {
         {/* Guarantee */}
         <section className="bg-forest px-6 py-16 text-cream sm:py-20">
           <div className="mx-auto max-w-3xl text-center">
-            <span className="text-4xl" aria-hidden="true">🛡️</span>
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-cream/10 text-[#E9D8A6] ring-1 ring-[#E9D8A6]/40"><ShieldCheck className="h-7 w-7" aria-hidden="true" /></span>
             <h2 className="mt-4 font-display text-4xl italic sm:text-5xl">
               Try it for 60 days. Love it, or it's free.
             </h2>
