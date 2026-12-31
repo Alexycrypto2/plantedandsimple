@@ -152,21 +152,7 @@ export function PopupView({ cfg, onClose, preview }: { cfg: PopupConfig; onClose
   );
 
   const coverPanel = (
-    <div className="flex h-full w-full flex-col justify-center bg-forest-deep px-5 py-5 text-cream sm:px-6">
-      <div className="flex items-center gap-3">
-        <span className="block h-11 w-11 shrink-0 overflow-hidden rounded-full ring-2 ring-cream/40">
-          <img src="/__l5e/assets-v1/b137bf5e-fbeb-4e86-950d-b92107a8e556/plantedandsimple-logo.png" alt="PlantedAndSimple logo" className="h-full w-full scale-[2.4] object-cover object-[50%_36%]" loading="lazy" />
-        </span>
-        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/70">PlantedAndSimple<br />Free starter cookbook</p>
-      </div>
-      <p className="mt-4 font-display text-[1.65rem] italic leading-[1.05]">12 High-Protein Plant Meals in 20 Minutes</p>
-      <ul className="mt-4 hidden space-y-1.5 text-[13px] text-cream/85 sm:block">
-        <li>· Crispy Tempeh Caesar Wraps</li>
-        <li>· Red Lentil Coconut Dal</li>
-        <li>· Creamy Sun-Dried Tomato Bean Pasta</li>
-      </ul>
-      <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-cream/60">12 recipes · 20 minutes · Free PDF</p>
-    </div>
+    <img src="/assets/free-cookbook-bundle-CMUmhS86.jpg" alt="12 High-Protein Plant Meals in 20 Minutes — free cookbook mockup" className="h-full max-h-56 w-full object-cover object-top sm:max-h-none" loading="lazy" />
   );
 
   const close = (
