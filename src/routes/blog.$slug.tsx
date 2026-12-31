@@ -1,5 +1,5 @@
 import { CookbookPrice } from "@/components/site/CookbookPrice";
-import { pageHead, pageUrl, plainDescription, jsonLd, breadcrumbs, absoluteImage, formatContentDate, isUpdatedAfterPublished, latestDate } from "@/lib/seo";
+import { pageHead, pageUrl, plainDescription, jsonLd, breadcrumbs, absoluteImage, latestDate } from "@/lib/seo";
 import { createFileRoute, Link, notFound, redirect, useRouter } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/SiteLayout";
 import { ContentEndFunnel } from "@/components/site/ContentEndFunnel";
@@ -12,7 +12,8 @@ import { getRecipeBySlug } from "@/lib/library/library.functions";
 import { getPageLinks, type PageLinks } from "@/lib/linking/linking.functions";
 import { RelatedSection, RoundupList, HubPills } from "@/components/site/RelatedLinks";
 import { KitchenNote } from "@/components/site/RecipeTools";
-import { TableOfContents, ShareBar, withHeadingIds, readingMinutes } from "@/components/site/BlogTools";
+import { TableOfContents, withHeadingIds, readingMinutes } from "@/components/site/BlogTools";
+import { AuthorByline } from "@/components/site/AuthorByline";
 
 export const Route = createFileRoute("/blog/$slug")({
   component: PostPage,
@@ -97,13 +98,7 @@ function PostPage() {
         )}
         <HubPills links={links} />
         <h1 className="mt-2 font-display text-[1.75rem] italic leading-[1.15] text-forest-deep sm:mt-3 sm:text-4xl md:text-5xl">{post.title}</h1>
-        <p className="mt-2 text-xs text-charcoal/55 sm:mt-3">
-          By the <Link to="/about" className="underline underline-offset-2">PlantedAndSimple Kitchen</Link>
-          {post.published_at ? <> · Published <time dateTime={post.published_at}>{formatContentDate(post.published_at)}</time></> : null}
-          {isUpdatedAfterPublished(post.published_at, post.updated_at) ? <> · Updated <time dateTime={post.updated_at ?? undefined}>{formatContentDate(post.updated_at)}</time></> : null}
-          {" · "}{minutes} min read
-        </p>
-        <ShareBar title={post.title} image={post.featured_image_url} />
+        <AuthorByline sectionLabel="Blog" sectionPath="/blog" title={post.title} image={post.featured_image_url} publishedAt={post.published_at} updatedAt={post.updated_at} minutes={minutes} />
         {post.featured_image_url && (
           <div className="mx-auto mt-5 aspect-[2/3] w-full max-w-[420px] overflow-hidden rounded-2xl bg-cream-warm sm:mt-10 sm:rounded-[2rem]">
             <img src={cfImage(post.featured_image_url, 1200)} onError={(e) => { if (post.featured_image_url && e.currentTarget.src !== post.featured_image_url) e.currentTarget.src = post.featured_image_url; }} alt={post.title} fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
