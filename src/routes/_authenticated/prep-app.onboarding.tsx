@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Check, Minus, Plus, CalendarDays, ShieldAlert, X } from "lucide-react";
+import { Check, Minus, Plus, CalendarDays, ShieldAlert, X, Dumbbell, Zap, Wallet, Salad } from "lucide-react";
 import { toast } from "sonner";
 import { useProfile, useUpdateProfile } from "@/prep-kit/lib/data";
 import { Input } from "@/components/ui/input";
@@ -11,10 +11,10 @@ export const Route = createFileRoute("/_authenticated/prep-app/onboarding")({
 });
 
 export const GOALS = [
-  { v: "high-protein", l: "Hit more protein", d: "Build meals around tofu, tempeh & legumes", e: "💪" },
-  { v: "save-time", l: "Save time on weekdays", d: "Batch once, eat well all week", e: "⚡" },
-  { v: "budget", l: "Eat well on a budget", d: "Pantry staples, smart leftovers", e: "💰" },
-  { v: "variety", l: "More variety", d: "New flavours every week", e: "🥗" },
+  { v: "high-protein", l: "Hit more protein", d: "Build meals around tofu, tempeh & legumes", e: Dumbbell },
+  { v: "save-time", l: "Save time on weekdays", d: "Batch once, eat well all week", e: Zap },
+  { v: "budget", l: "Eat well on a budget", d: "Pantry staples, smart leftovers", e: Wallet },
+  { v: "variety", l: "More variety", d: "New flavours every week", e: Salad },
 ];
 const DAYS = ["Saturday", "Sunday", "Monday", "Wednesday"];
 const ALLERGENS = ["peanuts", "tree nuts", "soy", "gluten", "sesame"];
@@ -71,7 +71,7 @@ export function ProfileForm({ submitLabel, onDone, wide = false }: { submitLabel
             return (
               <button key={g.v} type="button" onClick={() => setF({ ...f, goal: g.v })} className={`relative rounded-xl border p-3 text-left transition-all ${on ? "border-primary bg-primary/5 ring-2 ring-primary" : "bg-background hover:border-primary/40"}`}>
                 {on && <Check className="absolute right-2 top-2 h-4 w-4 text-primary" />}
-                <span className="text-2xl">{g.e}</span>
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-[#EAF2E4] text-[#2A5F3A]"><g.e className="h-5 w-5" strokeWidth={1.8} /></span>
                 <p className="mt-1 text-sm font-bold text-primary">{g.l}</p>
                 <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{g.d}</p>
               </button>

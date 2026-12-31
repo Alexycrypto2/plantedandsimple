@@ -118,7 +118,7 @@ export function BadgeGallery({ input, open, onClose }: { input: ShelfInput; open
             </div>
           </section>
         )}
-        <div className="mt-6 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Badge categories">
+        <div className="mt-6 no-scrollbar flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Badge categories">
           {BADGE_CATEGORIES.map((c) => (
             <button key={c} type="button" role="tab" aria-selected={cat === c} onClick={() => setCat(c)} className={`flex-none rounded-full px-4 py-2 text-sm font-bold transition-colors ${cat === c ? "bg-[#2A5F3A] text-white shadow" : "bg-white text-[#41584A] ring-1 ring-[#2A5F3A]/15"}`}>{c}</button>
           ))}
