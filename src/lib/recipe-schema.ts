@@ -49,7 +49,7 @@ export function recipeJsonLd(r: Recipe, url: string, image?: string, siteUrl = "
   return {
     "@context": "https://schema.org", "@type": "Recipe",
     name: r.title, description: r.description, image: image ? [image] : undefined, url,
-    author: brand, publisher: brand,
+    author: { "@type": "Organization", name: "PlantedAndSimple Kitchen", url: `${siteUrl}/about` }, publisher: brand,
     datePublished: r.published_at || undefined,
     dateModified: latestDate(r.updated_at, r.published_at),
     recipeYield: r.servings ? `${String(r.servings).replace(/\s*servings?$/i, "")} servings` : undefined,

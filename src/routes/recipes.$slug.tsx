@@ -95,7 +95,7 @@ function RecipeDetail() {
           {r.subtitle ? <p className="mt-2 text-base text-charcoal/65 sm:mt-4 sm:text-lg">{r.subtitle}</p> : null}
           {(r.published_at || r.updated_at) ? (
             <p className="mt-2 text-xs text-charcoal/55">
-              By the PlantedAndSimple Kitchen
+              By the <Link to="/about" className="underline underline-offset-2">PlantedAndSimple Kitchen</Link>
               {r.published_at ? <> · Published <time dateTime={r.published_at}>{formatContentDate(r.published_at)}</time></> : null}
               {isUpdatedAfterPublished(r.published_at, r.updated_at) ? <> · Updated <time dateTime={r.updated_at ?? undefined}>{formatContentDate(r.updated_at)}</time></> : null}
             </p>
