@@ -30,6 +30,14 @@ function dateForDay(d: Day): Date {
 }
 const fmtDay = (d: Day) => dateForDay(d).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
+
+const PRESET_MODES = [
+  { id: "budget", name: "Budget Vegan", blurb: "Beans, lentils, one grocery list", dinners: ["curried-lentil-stew","tuscan-white-bean-skillet","one-pot-lentil-bolognese","lemon-herb-lentil-meal-prep","mediterranean-chickpea-power-bowl","high-protein-burrito-bowls","buffalo-chickpea-wraps"] },
+  { id: "high-protein", name: "High-Protein Vegan", blurb: "Tofu, tempeh and edamame focus", dinners: ["sticky-sesame-tofu-with-broccoli","seitan-steak-fajitas","spicy-peanut-tempeh-stir-fry","bbq-tempeh-sweet-potato-bowls","sheet-pan-tofu-veggies","crispy-tofu-banh-mi-bowl","edamame-soba-noodle-salad"] },
+  { id: "beginner", name: "Beginner / Veganuary", blurb: "Simple first week, familiar food", dinners: ["high-protein-burrito-bowls","one-pot-lentil-bolognese","sticky-sesame-tofu-with-broccoli","buffalo-chickpea-wraps","tuscan-white-bean-skillet","mediterranean-quinoa-jars","curried-lentil-stew"] },
+  { id: "family", name: "Family Vegan", blurb: "Big dinners, leftovers built in", dinners: ["one-pot-lentil-bolognese","seitan-steak-fajitas","sheet-pan-tofu-veggies","bbq-tempeh-sweet-potato-bowls","lentil-walnut-meatball-subs","high-protein-burrito-bowls","sticky-sesame-tofu-with-broccoli"] },
+] as const;
+
 function Planner() {
   const plan = useCurrentPlan();
   const save = useSavePlan();
@@ -90,6 +98,15 @@ function Planner() {
         toast.success("Your suggested week is ready");
       }
     } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't build a plan — try Cookbook weeks."); } finally { planning.current = false; setAiBusy(false); }
+  }
+
+
+  async function loadMode(mode: (typeof PRESET_MODES)[number]) {
+    if (Object.values(slots).some((d) => Object.values(d ?? {}).some(Boolean)) && !window.confirm(`Load the ${mode.name} week? Your current meals will be replaced; saved weeks stay available.`)) return;
+    const next: PlanSlots = {};
+    DAYS.forEach((d, i) => { next[d] = { dinner: mode.dinners[i] }; });
+    const ok = await write(next, { name: `${mode.name} week`, source: `mode-${mode.id}`, reset: true });
+    if (ok) { setAiReason(null); toast.success(`${mode.name} week loaded — grocery list updated`); }
   }
 
   const dayProtein = (d: Day) => SLOTS.reduce((sum, slot) => { const id = slots[d]?.[slot]; return sum + (id ? RECIPE_BY_ID[id]?.nutrition.protein ?? 0 : 0); }, 0);
@@ -156,6 +173,20 @@ function Planner() {
           Start from one of the cookbook's weekly plans, let us suggest one, or tap any <Plus className="inline h-3.5 w-3.5" /> below to build your own.
         </div>
       )}
+
+
+      <section aria-label="Preset weeks" className="mb-5 rounded-[1.25rem] border bg-[#FAF6EE] p-4">
+        <h2 className="font-display text-xl text-[#173D26]">Pick the week that fits your life</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Tap a mode to load 7 dinners. Your grocery list builds itself — swap any meal after.</p>
+        <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
+          {PRESET_MODES.map((m) => (
+            <button key={m.id} type="button" onClick={() => loadMode(m)} className="rounded-2xl border bg-white p-3 text-left shadow-sm transition-colors hover:border-[#2A5F3A]">
+              <span className="block font-display text-base font-bold text-[#2A5F3A]">{m.name}</span>
+              <span className="mt-0.5 block text-xs text-muted-foreground">{m.blurb}</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       {/* Day pills */}
       <nav aria-label="Choose a day" className="mb-4 grid grid-cols-7 gap-1.5">
