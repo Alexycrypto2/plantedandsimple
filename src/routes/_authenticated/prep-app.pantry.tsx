@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { X } from "lucide-react";
 import { PageHeader } from "@/prep-kit/components/AppShell";
+import { LibraryTabs } from "@/prep-kit/components/ProfileKit";
 import { Input } from "@/components/ui/input";
 import { useCurrentPlan, usePantry, usePantryMutations } from "@/prep-kit/lib/data";
 import { RECIPES } from "@/prep-kit/data/recipes";
@@ -34,8 +35,10 @@ function Pantry() {
   }, [keys.join("|")]);
 
   return (
-    <div className="space-y-8">
-      <PageHeader eyebrow="Plan around what you already have" title="Pantry" />
+    <div className="mx-auto max-w-4xl space-y-8">
+      <PageHeader eyebrow="My Library" title="Pantry" />
+      <div className="-mt-2"><LibraryTabs active="/prep-app/pantry" /></div>
+      <p className="-mt-4 text-sm text-[#41584A]">Plan around what you already have — items here are left off your grocery list.</p>
       <form onSubmit={(e) => { e.preventDefault(); add.mutate(text.split(",")); setText(""); }} className="flex gap-2">
         <Input placeholder="Add items, separated by commas" value={text} onChange={(e) => setText(e.target.value)} />
         <button className="rounded-full bg-primary px-5 font-semibold text-primary-foreground">Add</button>

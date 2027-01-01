@@ -49,14 +49,20 @@ import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedPrepAppIndexRouteImport } from './routes/_authenticated/prep-app.index'
+import { Route as AuthenticatedPrepAppAccountRouteImport } from './routes/_authenticated/prep-app.account'
+import { Route as AuthenticatedPrepAppBudgetRouteImport } from './routes/_authenticated/prep-app.budget'
 import { Route as AuthenticatedPrepAppFavouritesRouteImport } from './routes/_authenticated/prep-app.favourites'
+import { Route as AuthenticatedPrepAppFreezerRouteImport } from './routes/_authenticated/prep-app.freezer'
 import { Route as AuthenticatedPrepAppGroceryRouteImport } from './routes/_authenticated/prep-app.grocery'
 import { Route as AuthenticatedPrepAppGuidesRouteImport } from './routes/_authenticated/prep-app.guides'
 import { Route as AuthenticatedPrepAppKitchenRouteImport } from './routes/_authenticated/prep-app.kitchen'
+import { Route as AuthenticatedPrepAppNotificationsRouteImport } from './routes/_authenticated/prep-app.notifications'
 import { Route as AuthenticatedPrepAppOnboardingRouteImport } from './routes/_authenticated/prep-app.onboarding'
 import { Route as AuthenticatedPrepAppPantryRouteImport } from './routes/_authenticated/prep-app.pantry'
+import { Route as AuthenticatedPrepAppPasswordRouteImport } from './routes/_authenticated/prep-app.password'
 import { Route as AuthenticatedPrepAppPlannerRouteImport } from './routes/_authenticated/prep-app.planner'
 import { Route as AuthenticatedPrepAppPlansRouteImport } from './routes/_authenticated/prep-app.plans'
+import { Route as AuthenticatedPrepAppPreferencesRouteImport } from './routes/_authenticated/prep-app.preferences'
 import { Route as AuthenticatedPrepAppProfileRouteImport } from './routes/_authenticated/prep-app.profile'
 import { Route as ApiPublicMcpRouteImport } from './routes/api/public/mcp'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
@@ -282,10 +288,28 @@ const AuthenticatedPrepAppIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedPrepAppRoute,
   } as any)
+const AuthenticatedPrepAppAccountRoute =
+  AuthenticatedPrepAppAccountRouteImport.update({
+    id: '/account',
+    path: '/account',
+    getParentRoute: () => AuthenticatedPrepAppRoute,
+  } as any)
+const AuthenticatedPrepAppBudgetRoute =
+  AuthenticatedPrepAppBudgetRouteImport.update({
+    id: '/budget',
+    path: '/budget',
+    getParentRoute: () => AuthenticatedPrepAppRoute,
+  } as any)
 const AuthenticatedPrepAppFavouritesRoute =
   AuthenticatedPrepAppFavouritesRouteImport.update({
     id: '/favourites',
     path: '/favourites',
+    getParentRoute: () => AuthenticatedPrepAppRoute,
+  } as any)
+const AuthenticatedPrepAppFreezerRoute =
+  AuthenticatedPrepAppFreezerRouteImport.update({
+    id: '/freezer',
+    path: '/freezer',
     getParentRoute: () => AuthenticatedPrepAppRoute,
   } as any)
 const AuthenticatedPrepAppGroceryRoute =
@@ -306,6 +330,12 @@ const AuthenticatedPrepAppKitchenRoute =
     path: '/kitchen',
     getParentRoute: () => AuthenticatedPrepAppRoute,
   } as any)
+const AuthenticatedPrepAppNotificationsRoute =
+  AuthenticatedPrepAppNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedPrepAppRoute,
+  } as any)
 const AuthenticatedPrepAppOnboardingRoute =
   AuthenticatedPrepAppOnboardingRouteImport.update({
     id: '/onboarding',
@@ -318,6 +348,12 @@ const AuthenticatedPrepAppPantryRoute =
     path: '/pantry',
     getParentRoute: () => AuthenticatedPrepAppRoute,
   } as any)
+const AuthenticatedPrepAppPasswordRoute =
+  AuthenticatedPrepAppPasswordRouteImport.update({
+    id: '/password',
+    path: '/password',
+    getParentRoute: () => AuthenticatedPrepAppRoute,
+  } as any)
 const AuthenticatedPrepAppPlannerRoute =
   AuthenticatedPrepAppPlannerRouteImport.update({
     id: '/planner',
@@ -328,6 +364,12 @@ const AuthenticatedPrepAppPlansRoute =
   AuthenticatedPrepAppPlansRouteImport.update({
     id: '/plans',
     path: '/plans',
+    getParentRoute: () => AuthenticatedPrepAppRoute,
+  } as any)
+const AuthenticatedPrepAppPreferencesRoute =
+  AuthenticatedPrepAppPreferencesRouteImport.update({
+    id: '/preferences',
+    path: '/preferences',
     getParentRoute: () => AuthenticatedPrepAppRoute,
   } as any)
 const AuthenticatedPrepAppProfileRoute =
@@ -489,14 +531,20 @@ export interface FileRoutesByFullPath {
   '/recipes/': typeof RecipesIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/prep-app/account': typeof AuthenticatedPrepAppAccountRoute
+  '/prep-app/budget': typeof AuthenticatedPrepAppBudgetRoute
   '/prep-app/favourites': typeof AuthenticatedPrepAppFavouritesRoute
+  '/prep-app/freezer': typeof AuthenticatedPrepAppFreezerRoute
   '/prep-app/grocery': typeof AuthenticatedPrepAppGroceryRoute
   '/prep-app/guides': typeof AuthenticatedPrepAppGuidesRoute
   '/prep-app/kitchen': typeof AuthenticatedPrepAppKitchenRoute
+  '/prep-app/notifications': typeof AuthenticatedPrepAppNotificationsRoute
   '/prep-app/onboarding': typeof AuthenticatedPrepAppOnboardingRoute
   '/prep-app/pantry': typeof AuthenticatedPrepAppPantryRoute
+  '/prep-app/password': typeof AuthenticatedPrepAppPasswordRoute
   '/prep-app/planner': typeof AuthenticatedPrepAppPlannerRoute
   '/prep-app/plans': typeof AuthenticatedPrepAppPlansRoute
+  '/prep-app/preferences': typeof AuthenticatedPrepAppPreferencesRoute
   '/prep-app/profile': typeof AuthenticatedPrepAppProfileRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -555,14 +603,20 @@ export interface FileRoutesByTo {
   '/recipes': typeof RecipesIndexRoute
   '/shop': typeof ShopIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/prep-app/account': typeof AuthenticatedPrepAppAccountRoute
+  '/prep-app/budget': typeof AuthenticatedPrepAppBudgetRoute
   '/prep-app/favourites': typeof AuthenticatedPrepAppFavouritesRoute
+  '/prep-app/freezer': typeof AuthenticatedPrepAppFreezerRoute
   '/prep-app/grocery': typeof AuthenticatedPrepAppGroceryRoute
   '/prep-app/guides': typeof AuthenticatedPrepAppGuidesRoute
   '/prep-app/kitchen': typeof AuthenticatedPrepAppKitchenRoute
+  '/prep-app/notifications': typeof AuthenticatedPrepAppNotificationsRoute
   '/prep-app/onboarding': typeof AuthenticatedPrepAppOnboardingRoute
   '/prep-app/pantry': typeof AuthenticatedPrepAppPantryRoute
+  '/prep-app/password': typeof AuthenticatedPrepAppPasswordRoute
   '/prep-app/planner': typeof AuthenticatedPrepAppPlannerRoute
   '/prep-app/plans': typeof AuthenticatedPrepAppPlansRoute
+  '/prep-app/preferences': typeof AuthenticatedPrepAppPreferencesRoute
   '/prep-app/profile': typeof AuthenticatedPrepAppProfileRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -627,14 +681,20 @@ export interface FileRoutesById {
   '/recipes/': typeof RecipesIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/_authenticated/prep-app/account': typeof AuthenticatedPrepAppAccountRoute
+  '/_authenticated/prep-app/budget': typeof AuthenticatedPrepAppBudgetRoute
   '/_authenticated/prep-app/favourites': typeof AuthenticatedPrepAppFavouritesRoute
+  '/_authenticated/prep-app/freezer': typeof AuthenticatedPrepAppFreezerRoute
   '/_authenticated/prep-app/grocery': typeof AuthenticatedPrepAppGroceryRoute
   '/_authenticated/prep-app/guides': typeof AuthenticatedPrepAppGuidesRoute
   '/_authenticated/prep-app/kitchen': typeof AuthenticatedPrepAppKitchenRoute
+  '/_authenticated/prep-app/notifications': typeof AuthenticatedPrepAppNotificationsRoute
   '/_authenticated/prep-app/onboarding': typeof AuthenticatedPrepAppOnboardingRoute
   '/_authenticated/prep-app/pantry': typeof AuthenticatedPrepAppPantryRoute
+  '/_authenticated/prep-app/password': typeof AuthenticatedPrepAppPasswordRoute
   '/_authenticated/prep-app/planner': typeof AuthenticatedPrepAppPlannerRoute
   '/_authenticated/prep-app/plans': typeof AuthenticatedPrepAppPlansRoute
+  '/_authenticated/prep-app/preferences': typeof AuthenticatedPrepAppPreferencesRoute
   '/_authenticated/prep-app/profile': typeof AuthenticatedPrepAppProfileRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -699,14 +759,20 @@ export interface FileRouteTypes {
     | '/recipes/'
     | '/shop/'
     | '/.lovable/oauth/consent'
+    | '/prep-app/account'
+    | '/prep-app/budget'
     | '/prep-app/favourites'
+    | '/prep-app/freezer'
     | '/prep-app/grocery'
     | '/prep-app/guides'
     | '/prep-app/kitchen'
+    | '/prep-app/notifications'
     | '/prep-app/onboarding'
     | '/prep-app/pantry'
+    | '/prep-app/password'
     | '/prep-app/planner'
     | '/prep-app/plans'
+    | '/prep-app/preferences'
     | '/prep-app/profile'
     | '/api/public/mcp'
     | '/lovable/email/suppression'
@@ -765,14 +831,20 @@ export interface FileRouteTypes {
     | '/recipes'
     | '/shop'
     | '/.lovable/oauth/consent'
+    | '/prep-app/account'
+    | '/prep-app/budget'
     | '/prep-app/favourites'
+    | '/prep-app/freezer'
     | '/prep-app/grocery'
     | '/prep-app/guides'
     | '/prep-app/kitchen'
+    | '/prep-app/notifications'
     | '/prep-app/onboarding'
     | '/prep-app/pantry'
+    | '/prep-app/password'
     | '/prep-app/planner'
     | '/prep-app/plans'
+    | '/prep-app/preferences'
     | '/prep-app/profile'
     | '/api/public/mcp'
     | '/lovable/email/suppression'
@@ -836,14 +908,20 @@ export interface FileRouteTypes {
     | '/recipes/'
     | '/shop/'
     | '/.lovable/oauth/consent'
+    | '/_authenticated/prep-app/account'
+    | '/_authenticated/prep-app/budget'
     | '/_authenticated/prep-app/favourites'
+    | '/_authenticated/prep-app/freezer'
     | '/_authenticated/prep-app/grocery'
     | '/_authenticated/prep-app/guides'
     | '/_authenticated/prep-app/kitchen'
+    | '/_authenticated/prep-app/notifications'
     | '/_authenticated/prep-app/onboarding'
     | '/_authenticated/prep-app/pantry'
+    | '/_authenticated/prep-app/password'
     | '/_authenticated/prep-app/planner'
     | '/_authenticated/prep-app/plans'
+    | '/_authenticated/prep-app/preferences'
     | '/_authenticated/prep-app/profile'
     | '/api/public/mcp'
     | '/lovable/email/suppression'
@@ -1200,11 +1278,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPrepAppIndexRouteImport
       parentRoute: typeof AuthenticatedPrepAppRoute
     }
+    '/_authenticated/prep-app/account': {
+      id: '/_authenticated/prep-app/account'
+      path: '/account'
+      fullPath: '/prep-app/account'
+      preLoaderRoute: typeof AuthenticatedPrepAppAccountRouteImport
+      parentRoute: typeof AuthenticatedPrepAppRoute
+    }
+    '/_authenticated/prep-app/budget': {
+      id: '/_authenticated/prep-app/budget'
+      path: '/budget'
+      fullPath: '/prep-app/budget'
+      preLoaderRoute: typeof AuthenticatedPrepAppBudgetRouteImport
+      parentRoute: typeof AuthenticatedPrepAppRoute
+    }
     '/_authenticated/prep-app/favourites': {
       id: '/_authenticated/prep-app/favourites'
       path: '/favourites'
       fullPath: '/prep-app/favourites'
       preLoaderRoute: typeof AuthenticatedPrepAppFavouritesRouteImport
+      parentRoute: typeof AuthenticatedPrepAppRoute
+    }
+    '/_authenticated/prep-app/freezer': {
+      id: '/_authenticated/prep-app/freezer'
+      path: '/freezer'
+      fullPath: '/prep-app/freezer'
+      preLoaderRoute: typeof AuthenticatedPrepAppFreezerRouteImport
       parentRoute: typeof AuthenticatedPrepAppRoute
     }
     '/_authenticated/prep-app/grocery': {
@@ -1228,6 +1327,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPrepAppKitchenRouteImport
       parentRoute: typeof AuthenticatedPrepAppRoute
     }
+    '/_authenticated/prep-app/notifications': {
+      id: '/_authenticated/prep-app/notifications'
+      path: '/notifications'
+      fullPath: '/prep-app/notifications'
+      preLoaderRoute: typeof AuthenticatedPrepAppNotificationsRouteImport
+      parentRoute: typeof AuthenticatedPrepAppRoute
+    }
     '/_authenticated/prep-app/onboarding': {
       id: '/_authenticated/prep-app/onboarding'
       path: '/onboarding'
@@ -1242,6 +1348,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPrepAppPantryRouteImport
       parentRoute: typeof AuthenticatedPrepAppRoute
     }
+    '/_authenticated/prep-app/password': {
+      id: '/_authenticated/prep-app/password'
+      path: '/password'
+      fullPath: '/prep-app/password'
+      preLoaderRoute: typeof AuthenticatedPrepAppPasswordRouteImport
+      parentRoute: typeof AuthenticatedPrepAppRoute
+    }
     '/_authenticated/prep-app/planner': {
       id: '/_authenticated/prep-app/planner'
       path: '/planner'
@@ -1254,6 +1367,13 @@ declare module '@tanstack/react-router' {
       path: '/plans'
       fullPath: '/prep-app/plans'
       preLoaderRoute: typeof AuthenticatedPrepAppPlansRouteImport
+      parentRoute: typeof AuthenticatedPrepAppRoute
+    }
+    '/_authenticated/prep-app/preferences': {
+      id: '/_authenticated/prep-app/preferences'
+      path: '/preferences'
+      fullPath: '/prep-app/preferences'
+      preLoaderRoute: typeof AuthenticatedPrepAppPreferencesRouteImport
       parentRoute: typeof AuthenticatedPrepAppRoute
     }
     '/_authenticated/prep-app/profile': {
@@ -1407,14 +1527,20 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedPrepAppRouteChildren {
+  AuthenticatedPrepAppAccountRoute: typeof AuthenticatedPrepAppAccountRoute
+  AuthenticatedPrepAppBudgetRoute: typeof AuthenticatedPrepAppBudgetRoute
   AuthenticatedPrepAppFavouritesRoute: typeof AuthenticatedPrepAppFavouritesRoute
+  AuthenticatedPrepAppFreezerRoute: typeof AuthenticatedPrepAppFreezerRoute
   AuthenticatedPrepAppGroceryRoute: typeof AuthenticatedPrepAppGroceryRoute
   AuthenticatedPrepAppGuidesRoute: typeof AuthenticatedPrepAppGuidesRoute
   AuthenticatedPrepAppKitchenRoute: typeof AuthenticatedPrepAppKitchenRoute
+  AuthenticatedPrepAppNotificationsRoute: typeof AuthenticatedPrepAppNotificationsRoute
   AuthenticatedPrepAppOnboardingRoute: typeof AuthenticatedPrepAppOnboardingRoute
   AuthenticatedPrepAppPantryRoute: typeof AuthenticatedPrepAppPantryRoute
+  AuthenticatedPrepAppPasswordRoute: typeof AuthenticatedPrepAppPasswordRoute
   AuthenticatedPrepAppPlannerRoute: typeof AuthenticatedPrepAppPlannerRoute
   AuthenticatedPrepAppPlansRoute: typeof AuthenticatedPrepAppPlansRoute
+  AuthenticatedPrepAppPreferencesRoute: typeof AuthenticatedPrepAppPreferencesRoute
   AuthenticatedPrepAppProfileRoute: typeof AuthenticatedPrepAppProfileRoute
   AuthenticatedPrepAppIndexRoute: typeof AuthenticatedPrepAppIndexRoute
   AuthenticatedPrepAppRecipesIdRoute: typeof AuthenticatedPrepAppRecipesIdRoute
@@ -1422,14 +1548,21 @@ interface AuthenticatedPrepAppRouteChildren {
 }
 
 const AuthenticatedPrepAppRouteChildren: AuthenticatedPrepAppRouteChildren = {
+  AuthenticatedPrepAppAccountRoute: AuthenticatedPrepAppAccountRoute,
+  AuthenticatedPrepAppBudgetRoute: AuthenticatedPrepAppBudgetRoute,
   AuthenticatedPrepAppFavouritesRoute: AuthenticatedPrepAppFavouritesRoute,
+  AuthenticatedPrepAppFreezerRoute: AuthenticatedPrepAppFreezerRoute,
   AuthenticatedPrepAppGroceryRoute: AuthenticatedPrepAppGroceryRoute,
   AuthenticatedPrepAppGuidesRoute: AuthenticatedPrepAppGuidesRoute,
   AuthenticatedPrepAppKitchenRoute: AuthenticatedPrepAppKitchenRoute,
+  AuthenticatedPrepAppNotificationsRoute:
+    AuthenticatedPrepAppNotificationsRoute,
   AuthenticatedPrepAppOnboardingRoute: AuthenticatedPrepAppOnboardingRoute,
   AuthenticatedPrepAppPantryRoute: AuthenticatedPrepAppPantryRoute,
+  AuthenticatedPrepAppPasswordRoute: AuthenticatedPrepAppPasswordRoute,
   AuthenticatedPrepAppPlannerRoute: AuthenticatedPrepAppPlannerRoute,
   AuthenticatedPrepAppPlansRoute: AuthenticatedPrepAppPlansRoute,
+  AuthenticatedPrepAppPreferencesRoute: AuthenticatedPrepAppPreferencesRoute,
   AuthenticatedPrepAppProfileRoute: AuthenticatedPrepAppProfileRoute,
   AuthenticatedPrepAppIndexRoute: AuthenticatedPrepAppIndexRoute,
   AuthenticatedPrepAppRecipesIdRoute: AuthenticatedPrepAppRecipesIdRoute,
