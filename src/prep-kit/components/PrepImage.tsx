@@ -18,8 +18,11 @@ export function PrepImage({ src, fallbackSrc, alt, className = "", style, fallba
   fallbackNode?: ReactNode;
 }) {
   const candidates = [...new Set(
+    // Note: /__l5e/ asset URLs are valid for bundled cookbook photos
+    // (verified 200 live) — never blanket-reject them here; the onError
+    // chain below handles any that are truly dead.
     [cfImage(src, 1000), src, cfImage(fallbackSrc, 1000), fallbackSrc]
-      .filter((u): u is string => !!u && !u.includes("/__l5e/")),
+      .filter((u): u is string => !!u),
   )];
   const key = candidates.join("|");
   const [attempt, setAttempt] = useState(0);
