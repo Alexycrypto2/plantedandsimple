@@ -183,15 +183,15 @@ function Dashboard() {
           <div className="grid items-start gap-4 lg:grid-cols-[1.7fr_1fr]">
             {hero ? (
               <Link to="/prep-app/planner" className="group relative block overflow-hidden rounded-[1.5rem] shadow-sm">
-                <PrepImage src={hero.image} alt={hero.title} className="h-64 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-72 lg:h-72" />
-                <span className="absolute inset-0 bg-gradient-to-t from-[#173D26]/35 via-transparent to-transparent" />
-                <span className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3 rounded-[1.35rem] border border-white/60 bg-white/70 px-5 py-4 text-[#173D26] shadow-[0_18px_45px_rgba(23,61,38,.28)] backdrop-blur-xl backdrop-saturate-150 sm:right-auto sm:min-w-[19rem]">
-                  <span>
-                    <span className="block text-[10px] font-extrabold uppercase tracking-[.22em] text-[#A98A4F]">This Week</span>
-                    <span className="mt-1 block font-display text-[1.65rem] leading-none sm:text-3xl">{plan.data?.name || "Nourish Bowl Week"}</span>
-                    <span className="mt-1.5 block text-[13px] font-medium text-[#41584A]">{meals} dinners · {budget ? "Budget mode" : hero.title}</span>
+                <PrepImage src={hero.image} alt={hero.title} className="h-[25rem] w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-[27rem] lg:h-80" />
+                <span className="absolute inset-0 bg-gradient-to-t from-[#173D26]/25 via-transparent to-transparent" />
+                <span className="absolute inset-x-3 bottom-3 top-[47%] flex flex-col justify-center rounded-[1.5rem] border border-white/70 bg-white/70 px-6 py-5 text-[#173D26] shadow-[0_22px_55px_rgba(23,61,38,.32)] backdrop-blur-xl backdrop-saturate-150 sm:inset-x-4 sm:bottom-4 sm:px-7 lg:top-[42%]">
+                  <span className="block text-[11px] font-extrabold uppercase tracking-[.24em] text-[#A98A4F]">This Week</span>
+                  <span className="mt-2 block font-display text-4xl leading-[1.02] sm:text-5xl lg:text-4xl">{plan.data?.name || "Nourish Bowl Week"}</span>
+                  <span className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-sm font-semibold text-[#41584A]">{meals} dinners{budget ? " · Budget mode" : ` · ${hero.title}`}</span>
+                    <span className="inline-flex flex-none items-center gap-2 rounded-full bg-[#2A5F3A] px-4 py-2.5 text-sm font-bold text-white shadow-md">{budget ? "Budget mode" : "View week"}<ArrowRight className="h-4 w-4" /></span>
                   </span>
-                  <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-[#2A5F3A] text-white shadow-md"><ArrowRight className="h-5 w-5" /></span>
                 </span>
               </Link>
             ) : (
@@ -201,7 +201,7 @@ function Dashboard() {
                 <span className="mt-1 text-sm text-muted-foreground">Add your first meal and your week will appear here.</span>
               </Link>
             )}
-            <div className="hidden h-60 grid-cols-3 gap-3 lg:grid">
+            <div className="hidden h-80 grid-cols-3 gap-3 lg:grid">
               {glanceStats.map(({ icon: Icon, value, label, sub }) => (
                 <div key={label} className="flex flex-col items-start justify-center rounded-[1.25rem] border bg-card p-4">
                   <span className="grid h-10 w-10 place-items-center rounded-full bg-[#EAF2E4]"><Icon className="h-5 w-5 text-[#2A5F3A]" /></span>
