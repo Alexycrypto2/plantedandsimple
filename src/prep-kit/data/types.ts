@@ -22,8 +22,14 @@ export interface Recipe {
   tips: { substitutions?: string; serving?: string; variations?: string };
   cookbookPage: number;
   image: string;
-  /** cookbook slug this recipe belongs to ("core" = built-in) */
+  /** cookbook slug this recipe belongs to ("core" = built-in, "site" = synced site recipe) */
   cookbook?: string;
+  /** Converter extras for site-synced recipes: mode tags, estimated budget
+   *  level, original site tags, and merged grocery items by aisle. */
+  modes?: string[];
+  budgetLevel?: "low" | "medium" | "high";
+  tags?: string[];
+  groceryItems?: Array<{ item: string; aisle: string; quantities: string[]; optional: boolean }>;
 }
 
 export const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
