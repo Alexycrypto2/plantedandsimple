@@ -59,11 +59,14 @@ async function loadSiteRecipes(
     if (!data || data.length < 500) break;
   }
   sync.sitePublished = rows.length;
-  const media = await mediaMap(supabaseAdmin, rows.map((r) => r.hero_image_id));
+  const stepImageIds = rows.flatMap((r) =>
+    (Array.isArray(r.instructions) ? r.instructions : [])
+      .map((s: any) => (s && typeof s === "object" ? s.image_id : null)));
+  const media = await mediaMap(supabaseAdmin, [...rows.map((r) => r.hero_image_id), ...stepImageIds]);
   const recipes: Recipe[] = [];
   for (const row of rows) {
     const imageUrl = row.hero_image_id ? (media.get(row.hero_image_id) ?? "") : "";
-    const converted = convertSiteRecipe(row as SiteRecipe, imageUrl, existingIds);
+    const converted = convertSiteRecipe(row as SiteRecipe, imageUrl, existingIds, (id) => media.get(id) ?? "");
     if (converted.quality.verdict !== "pass") {
       sync.siteHold += 1;
       for (const hold of converted.quality.holds) {
