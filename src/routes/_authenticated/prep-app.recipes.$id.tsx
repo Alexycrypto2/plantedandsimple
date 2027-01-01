@@ -4,6 +4,7 @@ import { ArrowLeft, Heart, ChefHat, X, ChevronLeft, ChevronRight, Minus, Plus, P
 import { RECIPE_BY_ID, CATEGORY_LABEL } from "@/prep-kit/data/content";
 import { useFavorites, useToggleFavorite } from "@/prep-kit/lib/data";
 import { swapSuggestions } from "@/prep-kit/components/RecipePicker";
+import { PrepImage } from "@/prep-kit/components/PrepImage";
 
 export const Route = createFileRoute("/_authenticated/prep-app/recipes/$id")({
   loader: ({ params }) => {
@@ -56,7 +57,7 @@ function RecipeDetail() {
     <article className="space-y-8">
       <Link to="/prep-app/recipes" className="inline-flex items-center gap-1 text-sm font-semibold text-primary"><ArrowLeft className="h-4 w-4" /> Recipes</Link>
       <div className="grid gap-6 md:grid-cols-2">
-        <img src={r.image} alt={r.title} className="aspect-[4/3] w-full rounded-2xl object-cover shadow-md" />
+        <PrepImage src={r.image} alt={r.title} className="aspect-[4/3] w-full rounded-2xl object-cover shadow-md" />
         <div>
           <p className="eyebrow">Recipe No. {r.num} · {CATEGORY_LABEL[r.category]} · Cookbook p.{r.cookbookPage}</p>
           <h1 className="mt-2 text-3xl font-extrabold leading-tight text-primary">{r.title}</h1>
@@ -136,7 +137,7 @@ function RecipeDetail() {
         <div className="grid gap-3 sm:grid-cols-3">
           {similar.map((s) => (
             <Link key={s.id} to="/prep-app/recipes/$id" params={{ id: s.id }} className="flex items-center gap-3 rounded-xl border bg-card p-2">
-              <img src={s.image} alt="" className="h-14 w-14 rounded-lg object-cover" />
+              <PrepImage src={s.image} alt={s.title} className="h-14 w-14 flex-none rounded-lg object-cover" />
               <div><p className="line-clamp-2 text-sm font-semibold text-primary">{s.title}</p><p className="text-xs text-muted-foreground">{s.nutrition.protein}g protein</p></div>
             </Link>
           ))}
@@ -205,7 +206,22 @@ function CookingMode({ recipe: r, ingredients, fav, onFav, onClose }: {
     window.speechSynthesis.speak(u);
   };
   const go = (next: number) => { stopVoice(); setI(Math.min(steps.length - 1, Math.max(0, next))); };
-  const image = r.stepImages?.[i] || r.image;
+  useEffect(() => {
+    const next = r.stepImages?.[i + 1];
+    if (next) { const img = new Image(); img.src = next; }
+  }, [i, r.stepImages]);
+  // Honest step photos: the step's own distinct photo when the site has
+  // one; the hero only on the first and last step; a clean no-photo panel
+  // in between — never the same picture repeated on every step.
+  const stepImage: string | null = r.stepImages?.[i] ?? null;
+  const edgeStep = i === 0 || i === steps.length - 1;
+  const noPhotoPanel = (
+    <div className="mt-4 flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-[1.75rem] border border-[#2A5F3A]/15 bg-white shadow-md" role="img" aria-label={`Step ${i + 1}`}>
+      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#2A5F3A]/10 font-display text-2xl font-bold text-[#2A5F3A]">{i + 1}</span>
+      <p className="px-6 text-center text-sm font-semibold text-[#173F2C]/70">{r.stepTitles?.[i] ?? `Step ${i + 1}`}</p>
+      <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#B98A2F]">Follow the words below</p>
+    </div>
+  );
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-[#FAF6EE] text-[#173F2C]">
@@ -218,7 +234,7 @@ function CookingMode({ recipe: r, ingredients, fav, onFav, onClose }: {
 
         {phase === "ingredients" && (
           <>
-            <img src={r.image} alt={r.title} className="mt-4 aspect-[4/3] w-full rounded-[1.75rem] object-cover shadow-md" />
+            <PrepImage src={r.image} alt={r.title} className="mt-4 aspect-[4/3] w-full rounded-[1.75rem] object-cover shadow-md" />
             <p className="mt-6 text-xs font-bold uppercase tracking-[0.22em] text-[#B98A2F]">Before you start</p>
             <h2 className="mt-1 font-display text-3xl font-bold">Ingredients checklist</h2>
             <p className="mt-1 text-sm text-[#173F2C]/70">Tick each one as you get it ready. {checked.size} of {ingredients.length} ready.</p>
@@ -244,7 +260,9 @@ function CookingMode({ recipe: r, ingredients, fav, onFav, onClose }: {
             <div className="mt-5 h-2 overflow-hidden rounded-full bg-[#2A5F3A]/15">
               <div className="h-full rounded-full bg-[#C9A227] transition-all" style={{ width: `${((i + 1) / steps.length) * 100}%` }} />
             </div>
-            <img src={image} alt={r.stepTitles?.[i] ?? `Step ${i + 1}`} className="mt-4 aspect-[4/3] w-full rounded-[1.75rem] object-cover shadow-md" />
+            {stepImage || edgeStep
+              ? <PrepImage src={stepImage} fallbackSrc={edgeStep ? r.image : null} alt={r.stepTitles?.[i] ?? `Step ${i + 1}`} className="mt-4 aspect-[4/3] w-full rounded-[1.75rem] object-cover shadow-md" fallbackNode={noPhotoPanel} />
+              : noPhotoPanel}
             <p className="mt-6 text-xs font-bold uppercase tracking-[0.22em] text-[#B98A2F]">Step {i + 1} of {steps.length}</p>
             {r.stepTitles?.[i] && <h2 className="mt-1 font-display text-2xl font-bold">{r.stepTitles[i]}</h2>}
             <p className="mt-3 text-xl font-medium leading-relaxed">{steps[i]}</p>
@@ -284,7 +302,7 @@ function CookingMode({ recipe: r, ingredients, fav, onFav, onClose }: {
                 <span key={k} className="absolute left-1/2 top-1/2 h-4 w-2.5 rounded-full bg-[#C9A227]"
                   style={{ ["--r" as string]: `${k * 36}deg`, animation: `cook-petal 1.4s ease-out ${k * 0.05}s both` }} />
               ))}
-              <img src={r.image} alt={r.title} className="h-44 w-44 rounded-full border-4 border-[#C9A227] object-cover shadow-lg"
+              <PrepImage src={r.image} alt={r.title} className="h-44 w-44 rounded-full border-4 border-[#C9A227] object-cover shadow-lg"
                 style={{ animation: "cook-bloom .9s cubic-bezier(.2,1.4,.4,1) both" }} />
             </div>
             <p className="mt-7 text-xs font-bold uppercase tracking-[0.22em] text-[#B98A2F]">You did it</p>
