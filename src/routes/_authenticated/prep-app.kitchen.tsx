@@ -97,20 +97,20 @@ function Prep() {
             </div>
           </div>
           {mode === "timeline" ? (
-            <ol className="rounded-3xl border border-[#2A5F3A]/10 bg-white p-4 shadow-[0_10px_30px_rgba(42,95,58,.06)] sm:p-5">
+            <ol className="relative rounded-3xl border border-[#2A5F3A]/10 bg-white p-4 shadow-[0_10px_30px_rgba(42,95,58,.06)] sm:p-5">
               {p.tasks.map((t, i) => {
                 const on = done.has(t.id);
                 return (
                   <li key={t.id} className="relative flex gap-3 pb-4 last:pb-0">
-                    {i < p.tasks.length - 1 && <span className="absolute bottom-0 left-[52px] top-6 border-l-2 border-dotted border-[#2A5F3A]/30" aria-hidden="true" />}
+                    {i < p.tasks.length - 1 && <span className="absolute -bottom-4 left-[52px] top-6 w-0.5 bg-[#2A5F3A]/35" aria-hidden="true" />}
                     <span className="w-11 flex-none pt-0.5 text-right text-xs font-bold text-[#41584A]">+{fmt(t.start ?? 0)}</span>
                     <button onClick={() => toggle(t.id)} className="flex min-w-0 flex-1 items-start gap-3 text-left" aria-label={on ? `Mark ${t.title} not done` : `Mark ${t.title} done`}>
                       <span className="min-w-0 flex-1">
                         <span className={`block text-sm font-bold text-[#173D26] ${on ? "opacity-50 line-through" : ""}`}>{t.title}</span>
                         <span className="mt-0.5 line-clamp-2 block text-xs text-[#41584A]">{t.detail}</span>
                         {(t.active > 0 || t.passive > 0) && <span className="mt-1 block text-[11px] font-semibold text-[#2A5F3A]">{[t.active > 0 ? `${t.active}m hands-on` : "", t.passive > 0 ? `${t.passive}m unattended` : ""].filter(Boolean).join(" · ")}</span>}
-                        {t.amounts.length > 0 && <span className="mt-1.5 flex flex-wrap gap-1">{t.amounts.map((a) => <span key={a} className="rounded-full bg-[#FAF6EE] px-2 py-0.5 text-[11px] font-semibold text-[#173D26]">{a}</span>)}</span>}
-                        {t.recipes.length > 1 && <span className="mt-1 block text-[11px] text-[#41584A]">For: {t.recipes.join(" · ")}</span>}
+                        {t.amounts.length > 0 && <span className="mt-1.5 flex flex-wrap gap-1">{t.amounts.map((a) => <span key={a} className="rounded-full border border-[#2A5F3A]/20 bg-[#EAF2E4] px-2.5 py-1 text-xs font-bold text-[#173D26]">{a}</span>)}</span>}
+                        {t.recipes.length > 1 && <span className="mt-1.5 block text-xs font-semibold text-[#2A5F3A]">For: {t.recipes.join(" · ")}</span>}
                       </span>
                       <span className={`mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-full border-2 ${on ? "border-[#2A5F3A] bg-[#2A5F3A] text-white" : "border-[#2A5F3A]/35 bg-white"}`}>{on && <Check className="h-4 w-4" />}</span>
                     </button>

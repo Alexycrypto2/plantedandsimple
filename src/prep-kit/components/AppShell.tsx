@@ -92,12 +92,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         .prep-shell main input,.prep-shell main select,.prep-shell main textarea{background:#fff;color:#1E2B22;border-radius:999px;border-color:rgba(42,95,58,.14);box-shadow:0 4px 16px rgba(42,95,58,.05)}
         .prep-shell main button{transition:transform .15s ease,opacity .15s ease}
         .prep-shell main button:active{transform:scale(.98)}
-        .prep-shell .eyebrow{color:#A98A4F;letter-spacing:.18em;text-transform:uppercase}
+        .prep-shell .eyebrow{color:#7A5510;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
         .prep-shell main input[type=range]{accent-color:#2A5F3A}
         .prep-shell main ::selection{background:#EAF2E4}
         .prep-shell .no-scrollbar{scrollbar-width:none;-ms-overflow-style:none}
         .prep-shell .no-scrollbar::-webkit-scrollbar{display:none}
-        .prep-shell .gold{color:#A98A4F}
+        .prep-shell .gold{color:#7A5510}
         @media print{.prep-shell{background:#fff}}
       `}</style>
 

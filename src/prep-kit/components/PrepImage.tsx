@@ -47,6 +47,7 @@ export function PrepImage({ src, fallbackSrc, alt, className = "", style, fallba
       alt={alt}
       loading="lazy"
       onError={() => setAttempt((a) => a + 1)}
+      onLoad={(e) => { if (e.currentTarget.naturalWidth < 2) setAttempt((a) => a + 1); }}
       className={className}
       style={style}
     />
