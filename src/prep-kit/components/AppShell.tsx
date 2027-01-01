@@ -5,6 +5,7 @@ import { useEffect, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentPlan, useFavorites, useProfile, useUser } from "@/prep-kit/lib/data";
 import { BadgeWatcher } from "@/prep-kit/components/BadgeShelf";
+import { useAvatar } from "@/prep-kit/components/ProfileKit";
 import { buildGrocery, groceryCounts } from "@/prep-kit/lib/grocery";
 import { buildPrepPlan } from "@/prep-kit/lib/prep";
 import { DAYS, SLOTS } from "@/prep-kit/data/types";
@@ -55,6 +56,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const mobileNav = [...MAIN_NAV.slice(0, 4), MAIN_NAV[5]];
 
   const displayName = profile.data?.display_name || user.data?.email?.split("@")[0] || "Member";
+  const avatar = useAvatar();
   const planned = plan.data
     ? DAYS.reduce((n, d) => n + SLOTS.filter((s) => plan.data!.slots[d]?.[s]).length, 0)
     : 0;
@@ -144,7 +146,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <Link to="/prep-app/profile" className="mt-4 flex items-center gap-3 rounded-[1.25rem] px-2 py-2 transition-colors hover:bg-white/10">
-            <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-white font-display text-sm font-bold text-[#2A5F3A]">{initials(displayName)}</span>
+            {avatar ? <img src={avatar} alt="" className="h-10 w-10 flex-none rounded-full object-cover ring-2 ring-[#C9A86A]" /> : <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-white font-display text-sm font-bold text-[#2A5F3A]">{initials(displayName)}</span>}
             <span className="min-w-0">
               <span className="block truncate text-sm font-bold">{displayName}</span>
               {user.data?.email && <span className="block truncate text-xs text-white/70">{user.data.email}</span>}
@@ -163,15 +165,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link to="/prep-app/kitchen" className={`relative rounded-full p-2 ${isActive("/prep-app/kitchen") ? "bg-[#2A5F3A] text-white" : "text-[#2A5F3A]"}`} aria-label="Prep Day">
             <ChefHat className="h-5 w-5" />
           </Link>
-          <Link to="/prep-app/profile" className="relative rounded-full p-2 text-[#2A5F3A]" aria-label="Notifications">
+          <Link to="/prep-app/notifications" className="relative rounded-full p-2 text-[#2A5F3A]" aria-label="Notifications">
             <Bell className="h-5 w-5" />
           </Link>
           <Link
             to="/prep-app/profile"
             aria-label={`Profile — ${displayName}`}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2A5F3A] font-display text-[13px] font-bold text-white ring-2 ring-white"
+            className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-[#2A5F3A] font-display text-[13px] font-bold text-white ring-2 ring-[#C9A86A]"
           >
-            {initials(displayName)}
+            {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : initials(displayName)}
           </Link>
         </div>
       </header>
