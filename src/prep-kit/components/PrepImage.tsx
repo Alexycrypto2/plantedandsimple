@@ -1,12 +1,35 @@
-import { useState } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Leaf } from "lucide-react";
+import { cfImage } from "@/lib/cf-image";
 
-/** Recipe photo with a branded fallback — never a blank/white box. */
-export function PrepImage({ src, alt, className = "" }: { src?: string; alt: string; className?: string }) {
-  const [bad, setBad] = useState(false);
-  if (!src || bad) {
+/**
+ * Recipe photo that can never show a broken-image icon or a blank box.
+ * Tries, in order: Cloudflare-transformed copy, the raw URL, the fallback
+ * photo (transformed, then raw), then a branded placeholder panel.
+ * State resets whenever the photo changes, so one broken step photo can
+ * never hide the next step's good photo.
+ */
+export function PrepImage({ src, fallbackSrc, alt, className = "", style, fallbackNode }: {
+  src?: string | null;
+  fallbackSrc?: string | null;
+  alt: string;
+  className?: string;
+  style?: CSSProperties;
+  fallbackNode?: ReactNode;
+}) {
+  const candidates = [...new Set(
+    [cfImage(src, 1000), src, cfImage(fallbackSrc, 1000), fallbackSrc]
+      .filter((u): u is string => !!u && !u.includes("/__l5e/")),
+  )];
+  const key = candidates.join("|");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => { setAttempt(0); }, [key]);
+
+  const current = candidates[attempt];
+  if (!current) {
+    if (fallbackNode) return <>{fallbackNode}</>;
     return (
-      <span className={`flex items-center justify-center bg-gradient-to-br from-[#2A5F3A] to-[#173D26] text-white ${className}`} role="img" aria-label={alt}>
+      <span className={`flex items-center justify-center bg-gradient-to-br from-[#2A5F3A] to-[#173D26] text-white ${className}`} style={style} role="img" aria-label={alt}>
         <span className="flex flex-col items-center gap-1 px-2 text-center">
           <Leaf className="h-6 w-6 opacity-90" />
           <span className="line-clamp-2 text-[11px] font-bold leading-tight">{alt}</span>
@@ -14,5 +37,15 @@ export function PrepImage({ src, alt, className = "" }: { src?: string; alt: str
       </span>
     );
   }
-  return <img src={src} alt={alt} loading="lazy" onError={() => setBad(true)} className={className} />;
+  return (
+    <img
+      key={current}
+      src={current}
+      alt={alt}
+      loading="lazy"
+      onError={() => setAttempt((a) => a + 1)}
+      className={className}
+      style={style}
+    />
+  );
 }

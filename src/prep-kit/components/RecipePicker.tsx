@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { RECIPES } from "@/prep-kit/data/recipes";
 import { RECIPE_BY_ID } from "@/prep-kit/data/content";
 import type { Recipe, Slot } from "@/prep-kit/data/types";
+import { PrepImage } from "@/prep-kit/components/PrepImage";
 
 /** Similar recipes for a swap: same meal type first, then shared protein sources. */
 export function swapSuggestions(currentId: string | null | undefined, slot: Slot, avoid: string[] = []): Recipe[] {
@@ -52,7 +53,7 @@ export function RecipePicker({
               onClick={() => { onPick(r.id); onOpenChange(false); }}
               className="flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-muted"
             >
-              <img src={r.image} alt="" className="h-12 w-12 flex-none rounded-lg object-cover" />
+              <PrepImage src={r.image} alt={r.title} className="h-12 w-12 flex-none rounded-lg object-cover" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-primary">{r.title}</p>
                 <p className="text-xs text-muted-foreground">{r.nutrition.protein}g protein · {r.totalMinutes} min · p.{r.cookbookPage}</p>

@@ -86,6 +86,18 @@ function categoryFor(title: string, tags: string[]): string {
   return "dinner";
 }
 
+
+/** A step photo URL the app can actually load, or null. */
+export function cleanStepImageUrl(raw: string | null | undefined): string | null {
+  const url = (raw ?? "").trim();
+  if (!url || /^(data|blob|javascript):/i.test(url)) return null;
+  if (url.includes("/__l5e/")) return null; // dead Lovable CDN path (404)
+  if (/^https?:\/\//i.test(url)) return url;
+  if (url.startsWith("/api/public/img/")) return url;
+  if (url.startsWith("/") && !url.startsWith("//")) return url;
+  return null;
+}
+
 export function convertSiteRecipe(site: SiteRecipe, imageUrl: string,
                                   existingIds: ReadonlySet<string> = new Set(),
                                   resolveImage: (id: string) => string = () => ""): ConvertedRecipe {
@@ -98,11 +110,20 @@ export function convertSiteRecipe(site: SiteRecipe, imageUrl: string,
   const rawSteps = (site.instructions ?? []).filter(
     (s) => (typeof s === "string" ? s : s.body ?? "").trim());
   const steps = rawSteps.map((s) => (typeof s === "string" ? s : s.body ?? "").trim());
+  // Step photos: keep only real, distinct site photos. Dead Lovable asset
+  // paths (/__l5e/..., verified 404 after the host move), junk schemes, a
+  // repeat of an earlier step photo, and the hero photo itself all become
+  // null — cooking mode then shows a clean no-photo panel (hero only on the
+  // first/last step) instead of the same picture on every step.
+  const seenStepImages = new Set<string>();
   const stepImages = rawSteps.map((s) => {
     if (typeof s === "string") return null;
-    const url = (s.image_url ?? "").trim();
-    if (url) return url.startsWith("http") || url.startsWith("/") ? url : `/${url}`;
-    return s.image_id ? resolveImage(s.image_id) || null : null;
+    const raw = ((s.image_url ?? "").trim())
+      || (s.image_id ? resolveImage(s.image_id).trim() : "");
+    const url = cleanStepImageUrl(raw);
+    if (!url || url === imageUrl || seenStepImages.has(url)) return null;
+    seenStepImages.add(url);
+    return url;
   });
   const stepTitles = rawSteps.map((s) => (typeof s === "string" ? null : s.title ?? null));
   const nut: Record<string, number> = {};
