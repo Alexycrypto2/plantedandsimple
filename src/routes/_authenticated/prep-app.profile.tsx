@@ -54,6 +54,7 @@ function ProfilePage() {
 
   const [shared, setShared] = useState(false);
   const [badgesOpen, setBadgesOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const badgeInput = { plannedMeals: planned, prepComplete: prepN > 0 && (plan.data?.prep_done.length ?? 0) >= prepN, groceryComplete: groceryN > 0 && ticked >= groceryN, favourites: favN };
   const { badges } = useBadges(badgeInput);
   const earned = badges.filter((b) => b.earned);
@@ -171,7 +172,8 @@ function ProfilePage() {
               <div className="bg-[#EAF2E4]/70"><Row icon={Crown} title="Prep System — $27 once" sub="Lifetime access · no subscription" right={<span className="rounded-full bg-[#2A5F3A] px-2.5 py-1 text-[11px] font-extrabold text-white">Active</span>} /></div>
               <Link to="/prep-app/guides" className="block hover:bg-[#FAF6EE]"><Row icon={Lightbulb} title="Guides & Smoothies" /></Link>
               <button type="button" onClick={shareApp} className="block w-full hover:bg-[#FAF6EE]"><Row icon={Share2} title="Share App" sub={shared ? "Link copied!" : undefined} /></button>
-              <Link to="/contact" className="block hover:bg-[#FAF6EE]"><Row icon={HelpCircle} title="Help & Support" /></Link>
+              <button type="button" onClick={() => setHelpOpen(!helpOpen)} aria-expanded={helpOpen} className="block w-full hover:bg-[#FAF6EE]"><Row icon={HelpCircle} title="Help & Support" sub="Stay in the app" /></button>
+              {helpOpen && <div className="bg-[#FAF6EE] px-5 py-4 text-sm text-[#173D26]"><p className="font-bold">Need a hand?</p><p className="mt-1 text-[#41584A]">Check Guides & Smoothies above, or email <a className="font-bold text-[#2A5F3A] underline" href="mailto:support@plantedandsimple.com">support@plantedandsimple.com</a> and we will help with your account or access.</p></div>}
               <button type="button" onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/prep", replace: true }); }} className="block w-full hover:bg-[#FAF6EE]"><Row icon={LogOut} title="Sign Out" /></button>
             </nav>
           </div>

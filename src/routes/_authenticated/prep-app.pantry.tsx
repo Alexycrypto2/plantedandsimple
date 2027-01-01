@@ -75,7 +75,7 @@ function Pantry() {
           <div className="grid gap-3 sm:grid-cols-2">
             {matches.map(({ r, have, total, missing }) => (
               <Link key={r.id} to="/prep-app/recipes/$id" params={{ id: r.id }} className="flex gap-3 rounded-2xl border bg-card p-3">
-                <PrepImage src={r.image} alt={r.title} className="h-16 w-16 flex-none rounded-lg object-cover" />
+                <PrepImage src={r.image} alt={r.title} className="h-16 w-16 flex-none rounded-lg bg-gradient-to-br from-[#2A5F3A] to-[#173D26] object-cover" />
                 <div className="min-w-0">
                   <p className="font-semibold text-primary">{r.title}</p>
                   <p className="text-xs font-semibold text-gold">You have {have} of {total}</p>

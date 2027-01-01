@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Copy, Trash2, Pencil } from "lucide-react";
 import { PageHeader, Empty } from "@/prep-kit/components/AppShell";
@@ -67,7 +67,7 @@ function Plans() {
                   <p className="text-xs font-semibold text-[#41584A]">{meals} meal{meals===1?"":"s"} · updated {new Date(p.updated_at).toLocaleDateString()}</p>
                 </div>
                 <button onClick={() => { const n = prompt("Rename this week", p.name); if (n?.trim()) save.mutate({ id: p.id, name: n.trim().slice(0, 80) }); }} className="rounded-full p-2 text-primary hover:bg-muted" aria-label="Rename"><Pencil className="h-4 w-4" /></button>
-                {!p.is_current && <button onClick={() => repeat(p.id)} className="flex items-center gap-1 rounded-full bg-[#2A5F3A] px-4 py-2 text-sm font-extrabold text-white shadow"><Copy className="h-4 w-4" /> View week</button>}
+                {p.is_current ? <Link to="/prep-app/planner" className="flex items-center gap-1 rounded-full bg-[#2A5F3A] px-4 py-2 text-sm font-extrabold text-white shadow">View week</Link> : <button onClick={() => repeat(p.id)} className="flex items-center gap-1 rounded-full bg-[#2A5F3A] px-4 py-2 text-sm font-extrabold text-white shadow"><Copy className="h-4 w-4" /> View week</button>}
                 <button onClick={() => { if (confirm("Delete this week?")) del.mutate(p.id); }} className="rounded-full p-2 text-destructive hover:bg-muted" aria-label="Delete"><Trash2 className="h-4 w-4" /></button>
               </li>
             );

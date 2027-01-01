@@ -136,12 +136,12 @@ function Grocery() {
         {shopping ? " Pantry items are hidden." : " Quantities show what each recipe needs (one batch as written in the cookbook)."}
       </p>
 
-      <div className="md:columns-2 md:gap-4 xl:columns-3 2xl:columns-4">
+      <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
         {AISLES.map((aisle) => {
           const list = visible.filter((i) => i.aisle === aisle);
           if (!list.length) return null;
           return (
-            <section key={aisle} className="mb-4 break-inside-avoid rounded-3xl border border-[#2A5F3A]/10 bg-white p-4 shadow-[0_10px_30px_rgba(42,95,58,.06)]">
+            <section key={aisle} className="rounded-3xl border border-[#2A5F3A]/10 bg-white p-4 shadow-[0_10px_30px_rgba(42,95,58,.06)]">
               <div className="mb-2 flex items-center justify-between">
                 <h2 className="font-display text-base font-bold text-[#173D26]">{aisle}</h2>
                 <span className="flex items-center gap-1 text-xs font-semibold text-[#2A5F3A]"><Leaf className="h-3.5 w-3.5" /> {plural(list.filter((i) => !inPantry(i, pantryNames)).length, "item")} to buy{list.some((i) => inPantry(i, pantryNames)) ? ` · ${list.filter((i) => inPantry(i, pantryNames)).length} covered by pantry` : ""}</span>
