@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useState } from "react";
-import { ArrowLeft, Heart, ChefHat, X, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Heart, ChefHat, X, ChevronLeft, ChevronRight, Minus, Plus, Play, Pause, Timer, Check, Star, Volume2 } from "lucide-react";
 import { RECIPE_BY_ID, CATEGORY_LABEL } from "@/prep-kit/data/content";
 import { useFavorites, useToggleFavorite } from "@/prep-kit/lib/data";
 import { swapSuggestions } from "@/prep-kit/components/RecipePicker";
@@ -49,7 +49,7 @@ function RecipeDetail() {
   const [servings, setServings] = useState(baseServes);
   const similar = swapSuggestions(r.id, r.category === "breakfast" ? "breakfast" : r.category === "snack" ? "snack" : "dinner").slice(0, 3);
 
-  if (cooking) return <CookingMode steps={r.steps} title={r.title} onClose={() => setCooking(false)} />;
+  if (cooking) return <CookingMode recipe={r} ingredients={r.ingredients.map((x: string) => scaleIngredient(x, servings / baseServes))} fav={fav} onFav={() => toggle.mutate({ id: r.id, on: !fav })} onClose={() => setCooking(false)} />;
 
   const n = r.nutrition;
   return (
@@ -146,23 +146,165 @@ function RecipeDetail() {
   );
 }
 
-function CookingMode({ steps, title, onClose }: { steps: string[]; title: string; onClose: () => void }) {
+
+function stepSeconds(text: string): number | null {
+  const range = text.match(/(\d+)\s*[–-]\s*(\d+)\s*(minutes?|mins?|seconds?|secs?|hours?)/i);
+  const single = text.match(/(\d+(?:\.\d+)?)\s*(minutes?|mins?|seconds?|secs?|hours?)/i);
+  const m = range ?? single;
+  if (!m) return null;
+  const value = range ? Number(m[2]) : Number(m[1]);
+  const unit = (range ? m[3] : m[2]).toLowerCase();
+  return Math.round(value * (unit.startsWith("hour") ? 3600 : unit.startsWith("min") ? 60 : 1));
+}
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+function CookingMode({ recipe: r, ingredients, fav, onFav, onClose }: {
+  recipe: any; ingredients: string[]; fav: boolean; onFav: () => void; onClose: () => void;
+}) {
+  const steps: string[] = r.steps;
+  const [phase, setPhase] = useState<"ingredients" | "steps" | "finish">("ingredients");
   const [i, setI] = useState(0);
+  const [checked, setChecked] = useState<Set<number>>(new Set());
+  const [speaking, setSpeaking] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [rate, setRate] = useState(1);
+  const [rating, setRating] = useState(() => Number(localStorage.getItem(`prep-rating-${r.id}`) ?? 0));
+  const total = stepSeconds(steps[i] ?? "");
+  const [left, setLeft] = useState<number | null>(null);
+  const [timerOn, setTimerOn] = useState(false);
+  const utter = useRef<SpeechSynthesisUtterance | null>(null);
+
+  const stopVoice = () => { window.speechSynthesis?.cancel(); setSpeaking(false); setPaused(false); };
+  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  useEffect(() => { setLeft(total); setTimerOn(false); }, [i, phase]); // eslint-disable-line
+  useEffect(() => {
+    if (!timerOn || left === null) return;
+    if (left <= 0) {
+      setTimerOn(false);
+      try {
+        const ctx = new AudioContext(); const o = ctx.createOscillator(); const g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination); o.frequency.value = 880; g.gain.value = 0.15;
+        o.start(); o.stop(ctx.currentTime + 0.7);
+      } catch { /* sound is a bonus */ }
+      return;
+    }
+    const id = setTimeout(() => setLeft(left - 1), 1000);
+    return () => clearTimeout(id);
+  }, [timerOn, left]);
+
+  const speak = () => {
+    if (!("speechSynthesis" in window)) return;
+    if (speaking && !paused) { window.speechSynthesis.pause(); setPaused(true); return; }
+    if (speaking && paused) { window.speechSynthesis.resume(); setPaused(false); return; }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(`Step ${i + 1} of ${steps.length}. ${r.stepTitles?.[i] ?? ""} ${steps[i]}`);
+    u.rate = rate; utter.current = u;
+    u.onend = () => { setSpeaking(false); setPaused(false); };
+    u.onerror = () => { setSpeaking(false); setPaused(false); };
+    setSpeaking(true); setPaused(false);
+    window.speechSynthesis.speak(u);
+  };
+  const go = (next: number) => { stopVoice(); setI(Math.min(steps.length - 1, Math.max(0, next))); };
+  const image = r.stepImages?.[i] || r.image;
+
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-primary p-6 text-primary-foreground">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold opacity-80">{title}</p>
-        <button onClick={onClose} aria-label="Close cooking mode" className="rounded-full p-2 hover:bg-primary-foreground/10"><X /></button>
-      </div>
-      <div className="mx-auto flex max-w-2xl flex-1 flex-col justify-center">
-        <p className="eyebrow">Step {i + 1} of {steps.length}</p>
-        <p className="mt-4 text-2xl font-semibold leading-relaxed md:text-3xl">{steps[i]}</p>
-      </div>
-      <div className="mx-auto flex w-full max-w-2xl gap-3">
-        <button disabled={i === 0} onClick={() => setI(i - 1)} className="flex flex-1 items-center justify-center gap-1 rounded-full border border-primary-foreground/30 py-3 font-semibold disabled:opacity-40"><ChevronLeft className="h-4 w-4" /> Back</button>
-        {i < steps.length - 1
-          ? <button onClick={() => setI(i + 1)} className="flex flex-1 items-center justify-center gap-1 rounded-full bg-gold py-3 font-semibold text-gold-foreground">Next <ChevronRight className="h-4 w-4" /></button>
-          : <button onClick={onClose} className="flex-1 rounded-full bg-gold py-3 font-semibold text-gold-foreground">Done — enjoy!</button>}
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#FAF6EE] text-[#173F2C]">
+      <style>{`@keyframes cook-bloom{0%{transform:scale(.3) rotate(-14deg);opacity:0}60%{transform:scale(1.12) rotate(4deg);opacity:1}100%{transform:scale(1);opacity:1}}@keyframes cook-petal{0%{transform:translate(-50%,-50%) rotate(var(--r)) translateY(0) scale(.4);opacity:0}40%{opacity:1}100%{transform:translate(-50%,-50%) rotate(var(--r)) translateY(-110px) scale(1);opacity:0}}`}</style>
+      <div className="mx-auto flex min-h-full w-full max-w-xl flex-col px-5 pb-8 pt-5">
+        <div className="flex items-center justify-between gap-3">
+          <p className="truncate font-display text-lg font-bold">{r.title}</p>
+          <button onClick={() => { stopVoice(); onClose(); }} aria-label="Close cooking mode" className="rounded-full border border-[#2A5F3A]/20 bg-white p-2"><X className="h-5 w-5" /></button>
+        </div>
+
+        {phase === "ingredients" && (
+          <>
+            <img src={r.image} alt={r.title} className="mt-4 aspect-[4/3] w-full rounded-[1.75rem] object-cover shadow-md" />
+            <p className="mt-6 text-xs font-bold uppercase tracking-[0.22em] text-[#B98A2F]">Before you start</p>
+            <h2 className="mt-1 font-display text-3xl font-bold">Ingredients checklist</h2>
+            <p className="mt-1 text-sm text-[#173F2C]/70">Tick each one as you get it ready. {checked.size} of {ingredients.length} ready.</p>
+            <ul className="mt-4 divide-y divide-[#2A5F3A]/10 rounded-[1.5rem] border border-[#2A5F3A]/10 bg-white px-4">
+              {ingredients.map((ing, k) => (
+                <li key={k}>
+                  <button onClick={() => setChecked((prev) => { const n = new Set(prev); n.has(k) ? n.delete(k) : n.add(k); return n; })}
+                    className="flex w-full items-center gap-3 py-3 text-left text-sm">
+                    <span className={`flex h-6 w-6 flex-none items-center justify-center rounded-full border ${checked.has(k) ? "border-[#2A5F3A] bg-[#2A5F3A] text-white" : "border-[#2A5F3A]/30 text-transparent"}`}><Check className="h-4 w-4" /></span>
+                    <span className={checked.has(k) ? "line-through opacity-50" : ""}>{ing}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button onClick={() => setPhase("steps")} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#2A5F3A] py-4 font-bold text-white shadow-md">
+              <ChefHat className="h-5 w-5" /> Start cooking
+            </button>
+          </>
+        )}
+
+        {phase === "steps" && (
+          <>
+            <div className="mt-5 h-2 overflow-hidden rounded-full bg-[#2A5F3A]/15">
+              <div className="h-full rounded-full bg-[#C9A227] transition-all" style={{ width: `${((i + 1) / steps.length) * 100}%` }} />
+            </div>
+            <img src={image} alt={r.stepTitles?.[i] ?? `Step ${i + 1}`} className="mt-4 aspect-[4/3] w-full rounded-[1.75rem] object-cover shadow-md" />
+            <p className="mt-6 text-xs font-bold uppercase tracking-[0.22em] text-[#B98A2F]">Step {i + 1} of {steps.length}</p>
+            {r.stepTitles?.[i] && <h2 className="mt-1 font-display text-2xl font-bold">{r.stepTitles[i]}</h2>}
+            <p className="mt-3 text-xl font-medium leading-relaxed">{steps[i]}</p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button onClick={speak} className="flex items-center gap-2 rounded-full bg-[#2A5F3A] px-5 py-3 font-bold text-white shadow-md">
+                {speaking && !paused ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
+                {speaking ? (paused ? "Resume voice" : "Pause voice") : "Listen to step"}
+              </button>
+              <span className="flex items-center gap-1 text-sm font-semibold"><Volume2 className="h-4 w-4 text-[#B98A2F]" />
+                {[0.75, 1, 1.25].map((v) => (
+                  <button key={v} onClick={() => { setRate(v); if (speaking) stopVoice(); }}
+                    className={`rounded-full px-2.5 py-1 ${rate === v ? "bg-[#C9A227] text-white" : "bg-white text-[#173F2C]/70"}`}>{v}×</button>
+                ))}
+              </span>
+              {total !== null && left !== null && (
+                <button onClick={() => { if (left <= 0) setLeft(total); setTimerOn(!timerOn); }}
+                  className={`flex items-center gap-2 rounded-full px-5 py-3 font-bold shadow-md ${left <= 0 ? "bg-[#C9A227] text-white" : "bg-white text-[#173F2C]"}`}>
+                  <Timer className="h-5 w-5" /> {left <= 0 ? "Time up — tap to reset" : `${timerOn ? "Pause" : "Start"} timer ${clock(left)}`}
+                </button>
+              )}
+            </div>
+
+            <div className="mt-auto flex gap-3 pt-8">
+              <button disabled={i === 0} onClick={() => go(i - 1)} className="flex flex-1 items-center justify-center gap-1 rounded-full border border-[#2A5F3A]/30 bg-white py-4 font-bold disabled:opacity-40"><ChevronLeft className="h-5 w-5" /> Back</button>
+              {i < steps.length - 1
+                ? <button onClick={() => go(i + 1)} className="flex flex-1 items-center justify-center gap-1 rounded-full bg-[#C9A227] py-4 font-bold text-white shadow-md">Next <ChevronRight className="h-5 w-5" /></button>
+                : <button onClick={() => { stopVoice(); setPhase("finish"); }} className="flex-1 rounded-full bg-[#C9A227] py-4 font-bold text-white shadow-md">Finish</button>}
+            </div>
+          </>
+        )}
+
+        {phase === "finish" && (
+          <div className="flex flex-1 flex-col items-center justify-center text-center">
+            <div className="relative">
+              {Array.from({ length: 10 }).map((_, k) => (
+                <span key={k} className="absolute left-1/2 top-1/2 h-4 w-2.5 rounded-full bg-[#C9A227]"
+                  style={{ ["--r" as string]: `${k * 36}deg`, animation: `cook-petal 1.4s ease-out ${k * 0.05}s both` }} />
+              ))}
+              <img src={r.image} alt={r.title} className="h-44 w-44 rounded-full border-4 border-[#C9A227] object-cover shadow-lg"
+                style={{ animation: "cook-bloom .9s cubic-bezier(.2,1.4,.4,1) both" }} />
+            </div>
+            <p className="mt-7 text-xs font-bold uppercase tracking-[0.22em] text-[#B98A2F]">You did it</p>
+            <h2 className="mt-1 font-display text-3xl font-bold">{r.title} is ready</h2>
+            <p className="mt-2 text-sm text-[#173F2C]/70">Rate it, save it to favourites, and enjoy.</p>
+            <div className="mt-5 flex gap-1" aria-label="Rate this recipe">
+              {[1, 2, 3, 4, 5].map((v) => (
+                <button key={v} aria-label={`${v} stars`} onClick={() => { setRating(v); localStorage.setItem(`prep-rating-${r.id}`, String(v)); }}>
+                  <Star className={`h-9 w-9 ${v <= rating ? "fill-[#C9A227] text-[#C9A227]" : "text-[#173F2C]/30"}`} />
+                </button>
+              ))}
+            </div>
+            <div className="mt-7 flex w-full gap-3">
+              <button onClick={onFav} className="flex flex-1 items-center justify-center gap-2 rounded-full border border-[#2A5F3A]/30 bg-white py-4 font-bold">
+                <Heart className={`h-5 w-5 ${fav ? "fill-[#C9A227] text-[#C9A227]" : ""}`} /> {fav ? "Saved" : "Add to favourites"}
+              </button>
+              <button onClick={onClose} className="flex-1 rounded-full bg-[#2A5F3A] py-4 font-bold text-white shadow-md">Done — enjoy!</button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

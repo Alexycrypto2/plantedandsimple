@@ -18,6 +18,9 @@ export interface Recipe {
   why: string[];
   ingredients: string[];
   steps: string[];
+  /** Per-step photos synced from the site recipe (null = use hero). */
+  stepImages?: Array<string | null>;
+  stepTitles?: Array<string | null>;
   storage: { fridge?: string; freezer?: string; reheat?: string };
   tips: { substitutions?: string; serving?: string; variations?: string };
   cookbookPage: number;

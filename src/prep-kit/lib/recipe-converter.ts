@@ -7,7 +7,7 @@ import { aisleFor, type Aisle } from "./grocery";
 export interface SiteRecipe {
   slug: string; title: string; description?: string | null;
   ingredients?: Array<string | { group?: string | null; items?: string[] }> | null;
-  instructions?: Array<string | { title?: string | null; body?: string }> | null;
+  instructions?: Array<string | { title?: string | null; body?: string; image_url?: string | null; image_id?: string | null }> | null;
   nutrition?: Array<{ label: string; value: string }> | null;
   tips?: string[] | null; prep_minutes?: number | null; cook_minutes?: number | null;
   servings?: string | null; difficulty?: string | null; tags?: string[] | null;
@@ -87,15 +87,24 @@ function categoryFor(title: string, tags: string[]): string {
 }
 
 export function convertSiteRecipe(site: SiteRecipe, imageUrl: string,
-                                  existingIds: ReadonlySet<string> = new Set()): ConvertedRecipe {
+                                  existingIds: ReadonlySet<string> = new Set(),
+                                  resolveImage: (id: string) => string = () => ""): ConvertedRecipe {
   const title = (site.title ?? "").trim();
   const parsed: ParsedIngredient[] = [], flat: string[] = [];
   for (const g of site.ingredients ?? []) {
     if (typeof g === "string") { parsed.push(parseIngredient(g, null)); flat.push(g); }
     else for (const item of g.items ?? []) { parsed.push(parseIngredient(item, g.group ?? null)); flat.push(item); }
   }
-  const steps = (site.instructions ?? [])
-    .map((s) => (typeof s === "string" ? s : s.body ?? "").trim()).filter(Boolean);
+  const rawSteps = (site.instructions ?? []).filter(
+    (s) => (typeof s === "string" ? s : s.body ?? "").trim());
+  const steps = rawSteps.map((s) => (typeof s === "string" ? s : s.body ?? "").trim());
+  const stepImages = rawSteps.map((s) => {
+    if (typeof s === "string") return null;
+    const url = (s.image_url ?? "").trim();
+    if (url) return url.startsWith("http") || url.startsWith("/") ? url : `/${url}`;
+    return s.image_id ? resolveImage(s.image_id) || null : null;
+  });
+  const stepTitles = rawSteps.map((s) => (typeof s === "string" ? null : s.title ?? null));
   const nut: Record<string, number> = {};
   for (const r of site.nutrition ?? []) {
     const m = String(r.value).match(/[\d.]+/);
@@ -197,7 +206,7 @@ export function convertSiteRecipe(site: SiteRecipe, imageUrl: string,
                  fiber: Math.round(nut["fiber"] ?? 0) },
     prep: `${site.prep_minutes ?? 0} min`, cook: `${site.cook_minutes ?? 0} min`,
     totalMinutes: total, serves, level: (site.difficulty ?? "easy").replace(/^./, (c) => c.toUpperCase()),
-    mealPrep, freezer, proteins, why, ingredients: flat, steps, storage, tips: tipMap,
+    mealPrep, freezer, proteins, why, ingredients: flat, steps, stepImages, stepTitles, storage, tips: tipMap,
     cookbookPage: 0, image: imageUrl, cookbook: "site", modes, budgetLevel, tags,
     groceryItems: [...grocery.values()],
   };
