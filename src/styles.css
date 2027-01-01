@@ -68,6 +68,15 @@
   --color-cream: var(--cream);
   --color-cream-warm: var(--cream-warm);
   --color-charcoal: var(--charcoal);
+  --color-prep-canvas: var(--prep-canvas);
+  --color-prep-surface: var(--prep-surface);
+  --color-prep-forest: var(--prep-forest);
+  --color-prep-deep: var(--prep-deep);
+  --color-prep-brass: var(--prep-brass);
+  --color-prep-ink: var(--prep-ink);
+  --color-prep-muted: var(--prep-muted);
+  --color-prep-line: var(--prep-line);
+  --color-prep-soft: var(--prep-soft);
   --font-display: "Instrument Serif", ui-serif, Georgia, serif;
   --font-sans:
     "Work Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -88,6 +97,15 @@
   --cream: #faf8f3;
   --cream-warm: #f2ede2;
   --charcoal: #1a1c19;
+  --prep-canvas: oklch(0.968 0.015 82);
+  --prep-surface: oklch(0.993 0.008 89);
+  --prep-forest: oklch(0.355 0.055 153);
+  --prep-deep: oklch(0.265 0.052 153);
+  --prep-brass: oklch(0.64 0.12 76);
+  --prep-ink: oklch(0.27 0.025 153);
+  --prep-muted: oklch(0.48 0.025 150);
+  --prep-line: oklch(0.90 0.02 85);
+  --prep-soft: oklch(0.93 0.025 145);
 
   --background: var(--cream);
   --foreground: var(--charcoal);

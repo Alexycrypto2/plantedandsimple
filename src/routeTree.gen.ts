@@ -21,6 +21,7 @@ import { Route as FreeCookbookRouteImport } from './routes/free-cookbook'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PlanningKitRouteImport } from './routes/planning-kit'
 import { Route as PrepRouteImport } from './routes/prep'
+import { Route as PrepDesignPreviewRouteImport } from './routes/prep-design-preview'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RecipesRouteImport } from './routes/recipes'
 import { Route as RefundRouteImport } from './routes/refund'
@@ -142,6 +143,11 @@ const PlanningKitRoute = PlanningKitRouteImport.update({
 const PrepRoute = PrepRouteImport.update({
   id: '/prep',
   path: '/prep',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrepDesignPreviewRoute = PrepDesignPreviewRouteImport.update({
+  id: '/prep-design-preview',
+  path: '/prep-design-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -504,6 +510,7 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/planning-kit': typeof PlanningKitRoute
   '/prep': typeof PrepRoute
+  '/prep-design-preview': typeof PrepDesignPreviewRoute
   '/privacy': typeof PrivacyRoute
   '/recipes': typeof RecipesRouteWithChildren
   '/refund': typeof RefundRoute
@@ -579,6 +586,7 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/planning-kit': typeof PlanningKitRoute
   '/prep': typeof PrepRoute
+  '/prep-design-preview': typeof PrepDesignPreviewRoute
   '/privacy': typeof PrivacyRoute
   '/refund': typeof RefundRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -654,6 +662,7 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/planning-kit': typeof PlanningKitRoute
   '/prep': typeof PrepRoute
+  '/prep-design-preview': typeof PrepDesignPreviewRoute
   '/privacy': typeof PrivacyRoute
   '/recipes': typeof RecipesRouteWithChildren
   '/refund': typeof RefundRoute
@@ -732,6 +741,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/planning-kit'
     | '/prep'
+    | '/prep-design-preview'
     | '/privacy'
     | '/recipes'
     | '/refund'
@@ -807,6 +817,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/planning-kit'
     | '/prep'
+    | '/prep-design-preview'
     | '/privacy'
     | '/refund'
     | '/reset-password'
@@ -881,6 +892,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/planning-kit'
     | '/prep'
+    | '/prep-design-preview'
     | '/privacy'
     | '/recipes'
     | '/refund'
@@ -959,6 +971,7 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   PlanningKitRoute: typeof PlanningKitRoute
   PrepRoute: typeof PrepRoute
+  PrepDesignPreviewRoute: typeof PrepDesignPreviewRoute
   PrivacyRoute: typeof PrivacyRoute
   RecipesRoute: typeof RecipesRouteWithChildren
   RefundRoute: typeof RefundRoute
@@ -1080,6 +1093,13 @@ declare module '@tanstack/react-router' {
       path: '/prep'
       fullPath: '/prep'
       preLoaderRoute: typeof PrepRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prep-design-preview': {
+      id: '/prep-design-preview'
+      path: '/prep-design-preview'
+      fullPath: '/prep-design-preview'
+      preLoaderRoute: typeof PrepDesignPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -1652,6 +1672,7 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   PlanningKitRoute: PlanningKitRoute,
   PrepRoute: PrepRoute,
+  PrepDesignPreviewRoute: PrepDesignPreviewRoute,
   PrivacyRoute: PrivacyRoute,
   RecipesRoute: RecipesRouteWithChildren,
   RefundRoute: RefundRoute,
