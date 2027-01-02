@@ -20,7 +20,9 @@ export type TrackKind =
   | "free_cookbook_view"
   | "free_cookbook_download"
   | "free_cookbook_signup"
-  | "upsell_click";
+  | "upsell_click"
+  | "client_error"
+  | "performance";
 
 const SESSION_KEY = "ps_session_id";
 const CHANNEL_KEY = "ps_channel";
@@ -74,4 +76,19 @@ export async function trackEvent(
   } catch {
     /* analytics must never break the page */
   }
+}
+
+let healthInstalled=false;
+export function installLightweightHealthCapture(){
+  if(typeof window==="undefined"||healthInstalled)return; healthInstalled=true;
+  const device=window.innerWidth<768?"mobile":window.innerWidth<1200?"tablet":"desktop";
+  window.addEventListener("error",(e)=>{void trackEvent("client_error",{metadata:{message:String(e.message||"Client error").slice(0,180),device}});});
+  window.addEventListener("unhandledrejection",(e)=>{void trackEvent("client_error",{metadata:{message:String((e.reason as any)?.message||"Unhandled rejection").slice(0,180),device}});});
+  try{
+    let lcp=0,cls=0,inp=0;
+    new PerformanceObserver((l)=>{for(const e of l.getEntries())lcp=Math.round(e.startTime);}).observe({type:"largest-contentful-paint",buffered:true} as any);
+    new PerformanceObserver((l)=>{for(const e of l.getEntries() as any[])if(!e.hadRecentInput)cls+=e.value;}).observe({type:"layout-shift",buffered:true} as any);
+    new PerformanceObserver((l)=>{for(const e of l.getEntries() as any[])inp=Math.max(inp,Math.round(e.duration||0));}).observe({type:"event",buffered:true,durationThreshold:40} as any);
+    window.setTimeout(()=>{if(lcp||cls||inp)void trackEvent("performance",{metadata:{lcp_ms:lcp||null,inp_ms:inp||null,cls_x1000:Math.round(cls*1000),device}});},8000);
+  }catch{/* performance capture must never break page */}
 }
