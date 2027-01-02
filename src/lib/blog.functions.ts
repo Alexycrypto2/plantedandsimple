@@ -81,6 +81,24 @@ export const listPublishedPosts = createServerFn({ method: "GET" }).handler(
   },
 );
 
+// Card lists (home, /blog) must not ship every post body: selecting `content`
+// for all published posts added ~800KB to those pages' HTML (Jan 2 speed audit).
+const cardSelect =
+  "id, slug, title, excerpt, featured_image_url, category, tags, seo_title, seo_description, published_at, updated_at";
+
+export const listPublishedPostCards = createServerFn({ method: "GET" }).handler(
+  async (): Promise<PublicPost[]> => {
+    const sb = serverPublic();
+    const { data, error } = await sb
+      .from("blog_posts" as any)
+      .select(cardSelect)
+      .eq("status", "published")
+      .order("published_at", { ascending: false, nullsFirst: false });
+    if (error) throw new Error(error.message);
+    return (data ?? []).map(mapPublic);
+  },
+);
+
 export const getPublishedPostBySlug = createServerFn({ method: "GET" })
   .inputValidator((d: { slug: string }) => d)
   .handler(async ({ data }): Promise<PublicPost | null> => {
