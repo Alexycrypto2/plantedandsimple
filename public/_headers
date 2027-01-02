@@ -1,2 +1,4 @@
 /prep-mockup/*
   Cache-Control: public, max-age=31536000, immutable
+/step-images/*
+  Cache-Control: public, max-age=31536000, immutable
