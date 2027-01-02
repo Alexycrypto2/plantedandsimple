@@ -127,6 +127,7 @@ type Tab =
   | "popup"
   | "approvals"
   | "analytics"
+  | "technical-dashboard"
   | "settings";
 
 function AdminPage() {
@@ -207,6 +208,7 @@ function AdminPage() {
         "popup",
         "approvals",
         "analytics",
+        "technical-dashboard",
         "settings",
       ]
     : ["analytics"];
@@ -248,7 +250,8 @@ function AdminPage() {
       {activeTab === "audience" && isBoss && <AudienceSection />}
       {activeTab === "popup" && isBoss && <PopupPanel />}
       {activeTab === "approvals" && isBoss && <ApprovalQueuePanel />}
-      {activeTab === "analytics" && <AnalyticsSection isBoss={isBoss} />}
+      {activeTab === "analytics" && <AnalyticsSection isBoss={isBoss} onNavigate={(t) => setTab(t as Tab)} />}
+      {activeTab === "technical-dashboard" && isBoss && <TechnicalDashboard />}
       {activeTab === "settings" && isBoss && <SettingsSection meId={me.userId} />}
     </AdminShell>
   );
@@ -386,12 +389,13 @@ function AudienceSection() {
   );
 }
 
-function AnalyticsSection({ isBoss }: { isBoss: boolean }) {
+function AnalyticsSection({ isBoss, onNavigate }: { isBoss: boolean; onNavigate: (t: string) => void }) {
   if (!isBoss) return <SalesPanel />;
   return (
+    <div>
+      <button onClick={() => onNavigate("technical-dashboard")} className="mb-4 rounded-full bg-forest px-5 py-2.5 text-sm font-semibold text-cream hover:bg-forest-deep">Open Technical Dashboard →</button>
     <Section
       tabs={[
-        { id: "technical", label: "Technical dashboard", icon: TrendingUp },
         { id: "traffic", label: "Traffic & channels", icon: TrendingUp },
         { id: "performance", label: "Performance", icon: TrendingUp },
         { id: "learning", label: "Learned patterns", icon: Brain },
@@ -399,13 +403,13 @@ function AnalyticsSection({ isBoss }: { isBoss: boolean }) {
     >
       {(t) => (
         <>
-          {t === "technical" && <TechnicalDashboard />}
           {t === "traffic" && <AnalyticsDashboard />}
           {t === "performance" && <SalesPanel />}
           {t === "learning" && <IntelligencePanel />}
         </>
       )}
     </Section>
+    </div>
   );
 }
 
