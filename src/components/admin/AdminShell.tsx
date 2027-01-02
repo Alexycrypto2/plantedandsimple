@@ -23,6 +23,7 @@ export const NAV_META: Record<string, { label: string; icon: LucideIcon; group: 
   popup: { label: "Popups", icon: Sparkles, group: "Growth" },
   approvals: { label: "Approval Queue", icon: CheckCircle2, group: "Growth" },
   analytics: { label: "Analytics", icon: TrendingUp, group: "Growth" },
+  "technical-dashboard": { label: "Technical Dashboard", icon: Zap, group: "Growth" },
   settings: { label: "Settings", icon: Settings2, group: "Configure" },
 };
 
@@ -41,6 +42,7 @@ export const WORKSPACE_THEME: Record<string, { accent: string; tint: string; moo
   popup:     { accent: "#2f6b45", tint: "#a7d7b0", mood: "Catch every visitor" },
   approvals: { accent: "#8a5a13", tint: "#efc07a", mood: "Nothing ships without you" },
   analytics: { accent: "#2f5a7a", tint: "#93c2dd", mood: "Proof that it's working" },
+  "technical-dashboard": { accent: "#173f2c", tint: "#c9a24b", mood: "Traffic, errors, performance and AI insights" },
   settings:  { accent: "#4a4f49", tint: "#a9b1a6", mood: "The quiet machinery" },
 };
 
@@ -94,6 +96,7 @@ export const WORKSPACE_INTRO: Record<string, { headline: string; sub: string }> 
   popup:       { headline: "Catch every visitor.", sub: "Design the free guide popup, its wording and when it appears." },
   approvals:   { headline: "Nothing ships without you.", sub: "Preview, understand and approve everything the AI prepared." },
   analytics:   { headline: "Proof that it's working.", sub: "Traffic, pins, downloads and revenue — connected end to end." },
+  "technical-dashboard": { headline: "Technical Dashboard", sub: "Overview, traffic, funnel, content, performance, errors, system, security and AI insights — real data only." },
   settings:    { headline: "The quiet machinery.", sub: "Keys, integrations and the rules your AI works within." },
 };
 
