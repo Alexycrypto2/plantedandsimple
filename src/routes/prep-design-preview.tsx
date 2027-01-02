@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import type { ReactNode } from "react";
 import {
-  Archive, ArrowDownRight, ArrowRight, Bell, BookOpen, Check, ChefHat,
-  ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Clock3, Coffee,
-  Heart, Home, Leaf, LockKeyhole, Plus, Search, Settings2, ShoppingBasket,
-  Snowflake, Sparkles, Star, TrendingUp, User, Utensils, Wallet,
+  ArrowRight, Bell, BookOpen, Check, ChefHat, ChevronDown, ChevronLeft,
+  ChevronRight, CircleHelp, Clock3, Heart, Home, Leaf, LockKeyhole, Plus,
+  Search, Settings2, ShoppingBasket, Snowflake, Sparkles, User, Wallet,
 } from "lucide-react";
 import { RECIPES } from "@/prep-kit/data/recipes";
 
@@ -292,7 +292,7 @@ function MealLine({ recipe, slot }: { recipe: (typeof RECIPES)[number]; slot: st
 }
 
 function SettingsScreen({ header, card, title, eyebrow, subtitle, rows, action }: {
-  header: (eyebrow: string, title: string, subtitle?: string) => React.ReactNode;
+  header: (eyebrow: string, title: string, subtitle?: string) => ReactNode;
   card: string;
   title: string;
   eyebrow: string;

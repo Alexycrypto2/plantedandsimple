@@ -50,7 +50,7 @@ export const Route = createFileRoute("/sitemap.xml")({
             if (published) query = query.eq("status", "published");
             const { data, error } = await query;
             if (error) throw new Error(`Sitemap content query failed: ${table} (${error.code})`);
-            const rows = (data ?? []) as Array<Record<string, unknown>>;
+            const rows = (data ?? []) as unknown as Array<Record<string, unknown>>;
             result.push(...rows.filter(row => row.slug).map(row => ({ slug: String(row.slug), lastmod: lastmodOf(row) })));
             if (rows.length < pageSize) break;
           }
