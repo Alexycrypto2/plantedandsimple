@@ -19,6 +19,7 @@ import { BlogStudioPanel, PinterestStudioPanel } from "@/components/admin/BlogSt
 import { PinPublisher } from "@/components/admin/PinPublisher";
 import { CampaignPanel } from "@/components/admin/CampaignPanel";
 import { AnalyticsDashboard } from "@/components/admin/AnalyticsPanel";
+import { TechnicalDashboard } from "@/components/admin/TechnicalDashboard";
 import { AiBlogWriterModal, type AiBlogDraft } from "@/components/admin/AiBlogWriter";
 import { TrendingPanel } from "@/components/admin/TrendingPanel";
 import { SeoDoctor } from "@/components/admin/SeoDoctor";
@@ -390,6 +391,7 @@ function AnalyticsSection({ isBoss }: { isBoss: boolean }) {
   return (
     <Section
       tabs={[
+        { id: "technical", label: "Technical dashboard", icon: TrendingUp },
         { id: "traffic", label: "Traffic & channels", icon: TrendingUp },
         { id: "performance", label: "Performance", icon: TrendingUp },
         { id: "learning", label: "Learned patterns", icon: Brain },
@@ -397,6 +399,7 @@ function AnalyticsSection({ isBoss }: { isBoss: boolean }) {
     >
       {(t) => (
         <>
+          {t === "technical" && <TechnicalDashboard />}
           {t === "traffic" && <AnalyticsDashboard />}
           {t === "performance" && <SalesPanel />}
           {t === "learning" && <IntelligencePanel />}

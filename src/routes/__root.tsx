@@ -12,6 +12,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { installLightweightHealthCapture } from "../lib/analytics";
 
 function NotFoundComponent() {
   return (
@@ -190,6 +191,7 @@ function useGooglePageViews() {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useGooglePageViews();
+  useEffect(() => { installLightweightHealthCapture(); }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
