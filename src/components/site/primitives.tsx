@@ -129,6 +129,7 @@ export function EditorialCard({
   title,
   meta,
   ratio,
+  priority = false,
 }: {
   to: string;
   params?: Record<string, string>;
@@ -138,6 +139,7 @@ export function EditorialCard({
   title: string;
   meta?: string | null;
   ratio?: string;
+  priority?: boolean;
 }) {
   return (
     <Link
@@ -145,7 +147,7 @@ export function EditorialCard({
       params={params as any}
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-forest/10 bg-white shadow-[var(--shadow-soft)] transition duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-card)] sm:rounded-[1.75rem]"
     >
-      <MediaImage src={image} alt={alt} ratio={ratio ?? "aspect-[3/4]"} />
+      <MediaImage src={image} alt={alt} ratio={ratio ?? "aspect-[3/4]"} priority={priority} />
       <div className="flex flex-1 flex-col p-3 sm:p-5 md:p-6">
         {eyebrow ? (
           <p className="truncate font-mono text-[9px] font-semibold uppercase tracking-[0.2em] text-sage sm:text-[10px] sm:tracking-[0.24em]">

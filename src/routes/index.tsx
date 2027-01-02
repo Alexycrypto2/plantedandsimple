@@ -14,7 +14,7 @@ import { Reveal, SectionHeader, MediaImage, EditorialCard } from "@/components/s
 import { FlagshipWithCompanions, FLAGSHIP_SLUG, productImage } from "@/components/site/ProductFamily";
 import heroEditorial from "@/assets/hero-editorial.jpg";
 import { listPublishedProducts, type PublicProduct } from "@/lib/products.functions";
-import { listPublishedPosts, type PublicPost } from "@/lib/blog.functions";
+import { listPublishedPostCards, type PublicPost } from "@/lib/blog.functions";
 import { getHomepage, listCollections, listPublishedRecipes } from "@/lib/library/library.functions";
 import type { Collection, HomepageSection, Recipe } from "@/lib/library/types";
 import { trackAffiliateClick } from "@/lib/affiliates.functions";
@@ -47,7 +47,7 @@ export const Route = createFileRoute("/")({
   loader: async (): Promise<LoaderData> => {
     const [home, products, collections, recipes, posts, reviews] = await Promise.allSettled([
       getHomepage(), listPublishedProducts({ data: {} }), listCollections({ data: { featuredOnly: true } }),
-      listPublishedRecipes({ data: { limit: 6 } }), listPublishedPosts(), listApprovedReviews(),
+      listPublishedRecipes({ data: { limit: 6 } }), listPublishedPostCards(), listApprovedReviews(),
     ]).then((results) => [
       results[0].status === "fulfilled" ? results[0].value : { sections: [], settings: {} },
       results[1].status === "fulfilled" ? results[1].value : [],

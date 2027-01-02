@@ -4,7 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { FALLBACK_POSTS } from "@/lib/fallback-content";
 import { SiteLayout } from "@/components/SiteLayout";
-import { listPublishedPosts, type PublicPost } from "@/lib/blog.functions";
+import { listPublishedPostCards, type PublicPost } from "@/lib/blog.functions";
 import { EditorialCard } from "@/components/site/primitives";
 import { getHubs, type Hub } from "@/lib/linking/linking.functions";
 
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/blog/")({
   loader: async (): Promise<{ posts: PublicPost[]; hubs: Hub[] }> => {
     const hubsP = getHubs().catch(() => [] as Hub[]);
     let posts: PublicPost[] = [];
-    try { posts = await listPublishedPosts(); } catch { /* show the editorial fallback while Cloud recovers */ }
+    try { posts = await listPublishedPostCards(); } catch { /* show the editorial fallback while Cloud recovers */ }
     return { posts: posts.length ? posts : FALLBACK_POSTS, hubs: await hubsP };
   },
   head: () => pageHead("/blog", "Plant-Based Cooking Blog & Meal Prep Tips | PlantedAndSimple", "Explore plant-based cooking articles, vegan protein ideas and practical meal prep tips. Find inspiration for your next meal with PlantedAndSimple."),
@@ -77,7 +77,7 @@ function BlogPage() {
           </div>
         ) : (
           <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-6 lg:grid-cols-3">
-            {shown.map((p) => (
+            {shown.map((p, i) => (
               <EditorialCard
                 key={p.id}
                 to="/blog/$slug"
@@ -87,6 +87,7 @@ function BlogPage() {
                 eyebrow={p.category}
                 title={p.title}
                 meta={p.excerpt}
+                priority={i < 2}
               />
             ))}
           </div>
